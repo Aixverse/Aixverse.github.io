@@ -1,0 +1,28 @@
+/* ============================================
+   自定义样式（精简版）
+   深色背景沿用 AnZhiYu 主题原生的 universe 星空粒子特效，
+   这里只做：提亮星空 + 调亮底色 + 缩小首页大图。
+   注意：不设 body 背景，避免盖住星空 canvas。
+   ============================================ */
+
+/* 首页大图：从满屏 100vh 缩小到 45vh，让分类卡片和文章更快出现 */
+#page-header.full_page {
+  height: 45vh !important;
+  min-height: 320px;
+}
+
+#page-header.full_page #site-info {
+  top: 50%;
+}
+
+/* ---------- 提亮星空 ---------- */
+/* 星空 canvas 加亮度滤镜，星点更明显 */
+[data-theme="dark"] #universe {
+  filter: brightness(1.7);
+}
+
+/* 底色深蓝灰：比死黑亮一点，但保留足够对比让星点显出来 */
+[data-theme="dark"] {
+  --global-bg: #141b38;
+  --anzhiyu-background: #141b38;
+}
