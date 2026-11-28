@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+db.json
+*.log
+node_modules/
+public/
+.deploy*/
+_multiconfig.yml
+# 本地备份/脚本中间产物，不进仓库
+*.backup
+_config.yml.anzhiyu-backup
+heo视觉配置.py
+heo风格配置.py
+配置向导.py
+# 主题里嵌的 git 历史不需要上传（主题源码本身保留）
+themes/*/.git/
