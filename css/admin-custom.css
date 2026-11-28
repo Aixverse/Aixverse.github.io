@@ -1,2 +1,14 @@
 /* 由可视化后台生成，请勿手动修改 */
 
+/* homeBg */
+[data-theme="light"] #page-header.full_page { background-image: url("/img/202611/1795894751507-y5rd.png") !important; }
+[data-theme="dark"] #page-header.full_page { background-image: url("/img/202611/1795894751507-y5rd.png") !important; }
+
+/* banner */
+[data-theme="light"] #bannerGroup .banners-title { background-image: url("/img/202611/1795894926766-xlvu.jpg") !important; }
+[data-theme="dark"] #bannerGroup .banners-title { background-image: url("/img/202611/1795894926766-xlvu.jpg") !important; }
+
+/* avatar */
+[data-theme="light"] .author-info__avatar img, #aside-content .card-author img { background-image: url("/img/202611/1795895214753-oy2j.jpg") !important; }
+[data-theme="dark"] .author-info__avatar img, #aside-content .card-author img { background-image: url("/img/202611/1795895199190-4hee.jpg") !important; }
+
