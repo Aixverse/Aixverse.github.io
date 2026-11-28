@@ -258,11 +258,7 @@ template {
   line-height: 16px;
   height: 16px;
 }
-.anzhiyufont,
-hr:before,
-#article-container a.headerlink::before,
-#post .post-outdate-notice:before,
-.note:not(.no-icon)::before {
+.anzhiyufont {
   font-family: "anzhiyufont";
   font-size: 16px;
   font-style: normal;
@@ -2911,6 +2907,10 @@ hr:before {
   -o-transition: all 1s ease-in-out;
   -ms-transition: all 1s ease-in-out;
   transition: all 1s ease-in-out;
+  font-family: "anzhiyufont";
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 html {
   overflow-y: overlay;
@@ -14085,6 +14085,10 @@ blockquote {
   font-size: 1.3rem;
 }
 #article-container a.headerlink::before {
+  font-family: "anzhiyufont";
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   content: '\f0c1';
   float: right;
   color: var(--headline-presudo);
@@ -14499,6 +14503,10 @@ blockquote {
   border-left: 5px solid #ff8080;
 }
 #post .post-outdate-notice:before {
+  font-family: "anzhiyufont";
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   content: '\e66f';
   position: absolute;
   top: 50%;
@@ -18327,6 +18335,10 @@ div.videos[col='4'] iframe {
   top: calc(50% - 0.95em);
   left: 0.8em;
   font-size: larger;
+  font-family: "anzhiyufont";
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .note.default.flat {
   background: #f7f7f7;
