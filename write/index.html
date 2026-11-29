@@ -75,6 +75,9 @@ footer a{color:#425AEF}
 .pv-note-b{font-size:13.5px;color:#4a4f63;line-height:1.75}
 .pv-fold{border:1px solid #e6e9f2;border-radius:9px;padding:10px 12px;margin:10px 0;font-size:13.5px;color:#4a4f63;background:#fbfcff}
 .pv-video{background:#15161c;color:#fff;border-radius:10px;padding:24px 12px;text-align:center;font-size:13px;margin:10px 0}
+.pv-code{background:#1f2233;color:#e8ebf7;border-radius:10px;padding:12px 13px;overflow-x:auto;font:12.5px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;margin:10px 0;white-space:pre}
+.pv-code b{color:#8ab4ff;font-weight:400}
+.preview code{background:#eef0f8;color:#3b3f55;border-radius:5px;padding:1px 5px;font-size:12.5px;font-family:ui-monospace,Menlo,monospace}
 .pv-lead{font-size:19px;line-height:1.7;font-weight:500;margin:14px 0;padding-left:13px;border-left:3px solid #425AEF;color:#1f2233}
 .pv-cap{font-size:12.5px;color:#8b90a4;text-align:center;margin:4px 0 14px}
 </style>
@@ -137,6 +140,7 @@ footer a{color:#425AEF}
       <button onclick="card('lead')"><i class="dot" style="background:#7F77DD"></i>大字引言</button>
       <button onclick="card('cap')"><i class="dot" style="background:#888780"></i>图注</button>
       <button onclick="card('video')"><i class="dot" style="background:#D4537E"></i>视频</button>
+      <button onclick="card('code')"><i class="dot" style="background:#5F5E5A"></i>代码块</button>
       <button onclick="document.getElementById('pic').click()"><i class="dot" style="background:#425AEF"></i>图片</button>
       <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
     </div>
@@ -145,7 +149,7 @@ footer a{color:#425AEF}
       <button id="tabView" onclick="showTab('view')">预览</button>
     </div>
     <div class="preview" id="preview"></div>
-    <p class="ebar-tip">上面的按钮点一下就插好了，不用记语法；选中一段文字再点「加粗 / 居中」会直接套在那段上。</p>
+    <p class="ebar-tip">上面的按钮点一下就插好了，不用记语法；选中一段文字再点「加粗 / 居中」会直接套在那段上。代码块第一行可以写语言名（js、bash、python），发布后右上角自带复制按钮。</p>
     <p class="hint">图片会自动压缩上传并插到光标处。GIF 保留动画；iPhone 的 HEIC 会转成 JPG。</p>
   </div>
 
@@ -373,6 +377,7 @@ function md2html(s){
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img alt="$1" src="$2">')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/`([^`\n]+)`/g,'<code>$1</code>')
     .replace(/^---$/gm,'<hr>')
     .replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
     .replace(/^[-*] (.*)$/gm,'<li>$1</li>')
@@ -382,6 +387,9 @@ function md2html(s){
 function renderPreview(){
   var s=$('#body').value.replace(/\r\n/g,'\n'), box=[];
   function keep(html){box.push(html);return '\u0001'+(box.length-1)+'\u0001'}
+  s=s.replace(/```([\w+-]*)\n?([\s\S]*?)```/g,function(_,lang,code){
+    var body=code.replace(/^\n/,'').replace(/\n$/,'');
+    return keep('<pre class="pv-code">'+(lang?'<b>'+esc(lang)+'</b>\n':'')+esc(body)+'</pre>')});
   s=s.replace(/\{%\s*note\s+(\w+)\s*([^\n%]*?)\s*%\}\n?([\s\S]*?)\n?\{%\s*endnote\s*%\}/g,function(_,c,t,b){
     return keep('<div class="pv-note '+c+'"><div class="pv-note-t">'+esc(t||'提示')+'</div><div class="pv-note-b">'+md2html(b)+'</div></div>')});
   s=s.replace(/\{%\s*folding\s*([^\n%]*?)\s*%\}\n?([\s\S]*?)\n?\{%\s*endfolding\s*%\}/g,function(_,t,b){
@@ -447,6 +455,7 @@ function card(kind){
   if(kind==='fold') return blockInsert('{% folding 点开看更多 %}\n','在这里写折叠起来的内容','\n{% endfolding %}');
   if(kind==='lead') return blockInsert('<p class="q-lead">','把复杂的事说简单，是一种本事。','</p>');
   if(kind==='cap') return blockInsert('<p class="figcap">','图：这里写图片说明','</p>');
+  if(kind==='code') return blockInsert('```\n','在这里粘贴代码','\n```');
   if(kind==='video'){
     var u=prompt('粘贴 B 站视频链接','https://www.bilibili.com/video/');
     if(!u) return;
