@@ -603,6 +603,7 @@ function closePreview(){
 }
 
 // ---------- 编辑器：选中就包住，没选中就插入并选中占位文字 ----------
+var lastPh=null;   // 上一次插入时自动选中的占位文字范围，用来识别「用户还没动它」
 function caret(){var el=$('#body');return {s:el.selectionStart||0,e:el.selectionEnd||0,el:el}}
 function replaceRange(s,e,text,ss,se){
   var el=$('#body'), v=el.value;
@@ -614,16 +615,100 @@ function replaceRange(s,e,text,ss,se){
 }
 function wrapSel(before,after,ph){
   var c=caret(), el=c.el;
-  var inner=c.e>c.s?el.value.slice(c.s,c.e):(ph||'文字');
+  var has=c.e>c.s;
+  var inner=has?el.value.slice(c.s,c.e):(ph||'文字');
   var start=c.s+before.length;
+  lastPh = has ? null : {s:start, e:start+inner.length};
   replaceRange(c.s,c.e,before+inner+after,start,start+inner.length);
 }
+// ---------- 安全插入点 ----------
+// 刚点完「提示框」，光标停在 {% note %} 和 {% endnote %} 中间，这时再点「折叠块」，
+// 新卡片会塞进上一个块的标签里面，出来就是坏的。这里先判断光标是否还在未闭合的块里，
+// 是的话把插入点挪到那个块的收尾之后。
+var BLK_OPEN=[
+  {kind:'endnote',   re:/^\{%\s*note\b/},
+  {kind:'endfolding',re:/^\{%\s*folding\b/},
+  {kind:'p',         re:/^<p class="(?:q-lead|figcap|txt-center)">/}
+];
+var BLK_CLOSE={
+  endnote:/^\{%\s*endnote\s*%\}/,
+  endfolding:/^\{%\s*endfolding\s*%\}/,
+  p:/<\/p>/,
+  fence:/^```/
+};
+function blkOpenKind(t){
+  if(/^```/.test(t)) return 'fence';
+  for(var i=0;i<BLK_OPEN.length;i++) if(BLK_OPEN[i].re.test(t)) return BLK_OPEN[i].kind;
+  return null;
+}
+function blkStackAt(v,pos){
+  var lines=v.split('\n'), off=0, stack=[];
+  for(var i=0;i<lines.length;i++){
+    var ls=off, line=lines[i]; off=ls+line.length+1;
+    if(ls>pos) break;
+    var t=line.trim(), j;
+    if(/^```/.test(t)){
+      if(stack.length && stack[stack.length-1]==='fence') stack.pop();
+      else stack.push('fence');
+      continue;
+    }
+    var k=blkOpenKind(t);
+    if(k){
+      stack.push(k);
+      // 同一行就收尾了（<p ...>文字</p>），不算里面
+      if(BLK_CLOSE[k] && BLK_CLOSE[k].test(t)) stack.pop();
+      continue;
+    }
+    for(j=0;j<BLK_OPEN.length;j++){
+      if(BLK_CLOSE[BLK_OPEN[j].kind].test(t)){
+        var kk=BLK_OPEN[j].kind;
+        for(var z=stack.length-1;z>=0;z--){ if(stack[z]===kk){ stack.length=z; break } }
+        break;
+      }
+    }
+  }
+  return stack;
+}
+function blkCloseEnd(v,from,kind){
+  var lines=v.split('\n'), off=0, depth=1;
+  for(var i=0;i<lines.length;i++){
+    var ls=off, line=lines[i]; off=ls+line.length+1;
+    if(ls+line.length<=from) continue;      // 整行都在插入点之前，跳过
+    var t=line.trim();
+    if(BLK_CLOSE[kind].test(t)){
+      depth--; if(depth===0) return ls+line.length;
+    } else if(kind!=='fence' && kind!=='p' && blkOpenKind(t)===kind){
+      depth++;
+    }
+  }
+  return -1;
+}
+function safePos(v,pos){
+  for(var g=0;g<6;g++){
+    var st=blkStackAt(v,pos);
+    if(!st.length) return pos;
+    var end=blkCloseEnd(v,pos,st[st.length-1]);
+    if(end<0) return v.length;              // 找不到收尾就别往里塞，放到文末
+    pos=end;
+  }
+  return pos;
+}
+function lineEndAt(v,pos){ var i=v.indexOf('\n',pos); return i<0?v.length:i }
 function blockInsert(head,ph,tail){
-  var c=caret(), v=c.el.value, has=c.e>c.s;
+  var c=caret(), v=c.el.value;
+  // 上一次插入的占位文字还没被改过（点完「提示框」没打字又点「折叠块」）：
+  // 不能把它当成选中的内容包起来，要当成新的一块插在后面。
+  var isPh = lastPh && c.s===lastPh.s && c.e===lastPh.e;
+  var has = c.e>c.s && !isPh;
+  if(!has){
+    var sp=safePos(v, isPh?lineEndAt(v,c.e):c.s);
+    if(sp!==c.s){ c={s:sp,e:sp,el:c.el} }
+  }
   var inner=has?v.slice(c.s,c.e):ph;
   var i=v.lastIndexOf('\n',c.s-1), ls=i<0?0:i+1;
   var pre=has?'':((c.s>ls||c.s>0)?(c.s>ls?'\n\n':'\n'):'');
   var fs=c.s+pre.length+head.length;
+  lastPh = has ? null : {s:fs, e:fs+inner.length};
   replaceRange(c.s,c.e,pre+head+inner+tail+(has?'':'\n'),fs,fs+inner.length);
 }
 function fmt(cmd){
