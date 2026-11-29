@@ -7,6 +7,7 @@
 <title>手机写文章</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 body{margin:0;background:#f5f6fa;color:#1f2233;font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;padding:0 0 40px}
 .wrap{max-width:680px;margin:0 auto;padding:16px}
 header{background:#425AEF;color:#fff;padding:22px 18px 18px;border-radius:0 0 18px 18px}
@@ -38,11 +39,30 @@ details summary{cursor:pointer;font-size:14px;color:#425AEF;padding:4px 0}
 .tabs button.on{background:#425AEF;color:#fff}
 footer{text-align:center;font-size:12px;color:#9095a8;margin-top:22px;line-height:1.8}
 footer a{color:#425AEF}
+.switcher{display:flex;gap:8px;margin-bottom:2px}
+.switcher button{flex:1;background:#fff;color:#5b6076;padding:12px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 1px 3px rgba(30,40,90,.06)}
+.switcher button.on{background:#425AEF;color:#fff}
+.post-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eef0f6}
+.post-item:last-child{border-bottom:0;padding-bottom:2px}
+.post-main{flex:1;min-width:0;cursor:pointer;padding:2px 0}
+.post-title{font-size:15px;font-weight:600;color:#1f2233;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.post-meta{font-size:12px;color:#8b90a4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-acts{display:flex;gap:6px;flex:none}
+.post-acts button{padding:10px 11px;font-size:13px;border-radius:9px;background:#f1f2f7;color:#5b6076;min-width:52px}
+.post-acts .danger{background:#fdecec;color:#c0392b}
+.badge-hide{display:inline-block;font-size:11px;font-weight:400;padding:1px 7px;border-radius:8px;background:#fff3d6;color:#9a6b00;margin-left:7px;vertical-align:1px}
+.editbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff8e6;border:1px solid #f2dfae;color:#8a6100;border-radius:12px;padding:11px 13px;margin-top:14px;font-size:13.5px}
+.editbar button{background:none;color:#8a6100;padding:2px 4px;font-size:13px;text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1>手机写文章</h1><p>填好标题正文，点一下发布，约 2 分钟后博客自动更新</p></header>
+<header><h1>手机写文章</h1><p>写新文章，或管理已经发过的文章，约 2 分钟后博客自动更新</p></header>
 <div class="wrap">
+
+  <div class="switcher">
+    <button id="swWrite" class="on" onclick="switchView('write')">✍️ 写文章</button>
+    <button id="swManage" onclick="switchView('manage')">📚 文章管理</button>
+  </div>
 
   <div class="card">
     <h2>第一次用：填一次 GitHub 令牌</h2>
@@ -62,6 +82,8 @@ footer a{color:#425AEF}
       令牌不会发给我或任何第三方，页面只跟 GitHub 官方接口通信。别在公用手机上填；换手机时重新填一次即可。</p>
     </details>
   </div>
+
+  <div id="viewWrite">
 
   <div class="card">
     <h2>写点什么</h2>
@@ -86,12 +108,30 @@ footer a{color:#425AEF}
   </div>
 
   <div class="card">
+    <div class="editbar" id="editBar" hidden>
+      <span id="editBarText"></span>
+      <button onclick="cancelEdit()">取消修改</button>
+    </div>
     <button class="primary" id="btnPub" onclick="publish()">发布到博客</button>
     <div class="row">
       <button class="ghost" onclick="openWebCommit()">不想填令牌？去 GitHub 网页提交</button>
     </div>
     <div class="status" id="status"></div>
     <p class="hint">发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
+  </div>
+
+  </div><!-- /viewWrite -->
+
+  <div id="viewManage" hidden>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <h2 style="margin:0">我的文章 <span id="postCount" class="hint" style="font-weight:400"></span></h2>
+        <button class="ghost" onclick="loadManage()" style="padding:9px 13px;font-size:13px;flex:none">刷新</button>
+      </div>
+      <div id="postList"><p class="hint">加载中…</p></div>
+    </div>
+    <div class="status" id="manageStatus"></div>
+    <p class="hint" style="padding:0 4px">点标题可以改这篇；「隐藏」是让文章从网站上消失但内容保留，随时能恢复；「删除」会先挪到仓库的 _trash 目录，电脑上还能找回来。</p>
   </div>
 
   <footer>内容会先自动存成草稿留在手机里，切到别的应用再回来也不会丢。<br>由你自己的博客管理后台生成</footer>
@@ -165,19 +205,43 @@ async function pickPath(title){
 }
 
 async function publish(){
-  var a=buildArticle();
-  if(!a.title) return toast('先写个标题');
+  if(!token()) return toast('还没填令牌，上面「保存令牌」填一次就行');
+  var title=$('#title').value.trim();
+  if(!title) return toast('先写个标题');
   if(!$('#body').value.trim()) return toast('正文还是空的');
   var btn=$('#btnPub'); btn.disabled=true; btn.textContent='正在提交…';
   status('正在提交到 GitHub…');
   try{
-    var path=await pickPath(a.title);
-    await gh('PUT','/contents/'+encPath(path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
-    status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
-    localStorage.removeItem(DRAFT);
-    $('#body').value=''; $('#title').value='';
-  }catch(e){ toast('发布失败：'+e.message+'<br><br>常见原因：令牌过期或没勾 public_repo。') }
-  finally{ btn.disabled=false; btn.textContent='发布到博客' }
+    if(editing){
+      // 改已有文章：保留 cover、abbrlink、date 等原有字段，只更新标题、分类、标签、正文
+      var meta={}; Object.keys(editing.post.meta).forEach(function(k){meta[k]=editing.post.meta[k]});
+      meta.title=title;
+      var ec=list($('#cats').value), et=list($('#tags').value);
+      if(ec.length) meta.categories=ec; else delete meta.categories;
+      if(et.length) meta.tags=et; else delete meta.tags;
+      if(!meta.date) meta.date=nowStr(new Date());
+      var text=serializeFM(meta)+'\n\n'+$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'')+'\n';
+      await gh('PUT','/contents/'+encPath(editing.path),{
+        message:'修改文章：'+title, content:b64utf8(text), branch:BRANCH, sha:editing.sha});
+      editing=null;
+      $('#editBar').hidden=true;
+      $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+      status('<span class="ok">《'+esc(title)+'》已保存</span>，GitHub 正在重新构建，约 1～3 分钟后网站更新。<br><br><a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+      if(typeof loadManage==='function') loadManage();
+    } else {
+      var a=buildArticle();
+      var path=await pickPath(a.title);
+      await gh('PUT','/contents/'+encPath(path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
+      status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+      localStorage.removeItem(DRAFT);
+      $('#body').value=''; $('#title').value='';
+    }
+  }catch(e){
+    toast('提交失败：'+e.message+'<br><br>如果提示 sha / conflict，说明这篇在电脑上也改过，去「文章管理」刷新后再试。');
+  }finally{
+    btn.disabled=false;
+    btn.textContent = editing ? '保存修改' : '发布到博客';
+  }
 }
 
 function openWebCommit(){
@@ -267,6 +331,182 @@ function loadDraft(){
   }catch(e){}
 }
 ['title','cats','tags','body'].forEach(function(id){$('#'+id).addEventListener('input',saveDraft)});
+
+// ==================== 文章管理（全部走 GitHub，不需要电脑开机）====================
+var POSTS=[], editing=null;
+
+function unq(v){return String(v).replace(/^"(.*)"$/,'$1').replace(/^'(.*)'$/,'$1').trim()}
+function parseFM(text){
+  var m=String(text).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if(!m) return {meta:{},body:String(text)};
+  var meta={}, key=null;
+  m[1].split(/\r?\n/).forEach(function(raw){
+    var line=raw.replace(/\s+$/,'');
+    if(!line) return;
+    var it=line.match(/^\s*-\s+(.*)$/);
+    if(it&&key){ if(!Array.isArray(meta[key])) meta[key]=[]; meta[key].push(unq(it[1])); return }
+    var kv=line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if(!kv) return;
+    key=kv[1];
+    var v=kv[2].trim();
+    if(v==='') meta[key]=[];
+    else if(v==='false') meta[key]=false;
+    else if(v==='true') meta[key]=true;
+    else if(/^\[[\s\S]*\]$/.test(v)){
+      // 兼容 YAML 行内数组：tags: [标签A, 标签B]
+      meta[key]=v.slice(1,-1).split(',').map(function(x){return unq(x)}).filter(function(x){return x!==''});
+    }
+    else meta[key]=unq(v);
+  });
+  return {meta:meta,body:m[2]||''};
+}
+function serializeFM(meta){
+  var order=['title','date','updated','cover','description','categories','tags','abbrlink','top','sticky','published','publish','toc','comments'];
+  var keys=Object.keys(meta).filter(function(k){return meta[k]!==undefined&&meta[k]!==null&&meta[k]!==''})
+    .sort(function(a,b){
+      var ia=order.indexOf(a), ib=order.indexOf(b);
+      if(ia<0&&ib<0) return a<b?-1:1;
+      if(ia<0) return 1; if(ib<0) return -1;
+      return ia-ib;
+    });
+  var lines=['---'];
+  keys.forEach(function(k){
+    var v=meta[k];
+    if(Array.isArray(v)){ if(!v.length) return; lines.push(k+':'); v.forEach(function(x){lines.push('- '+JSON.stringify(String(x)))}); return }
+    if(v===true||v===false){ lines.push(k+': '+v); return }
+    if(/^-?\d+(\.\d+)?$/.test(String(v))){ lines.push(k+': '+v); return }
+    lines.push(k+': '+JSON.stringify(String(v)));
+  });
+  lines.push('---');
+  return lines.join('\n');
+}
+function decodeB64(b64){
+  var bin=atob(String(b64).replace(/\s/g,''));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function mapLimit(items,limit,fn){
+  return new Promise(function(resolve){
+    var out=new Array(items.length), i=0, running=0, done=0;
+    if(!items.length) return resolve(out);
+    function next(){
+      while(running<limit && i<items.length){
+        // 必须用 let：var 在 while 里不形成独立作用域，回调会全部拿到最后一个下标
+        let idx=i++;
+        running++;
+        Promise.resolve(fn(items[idx],idx))
+          .then(function(r){out[idx]=r})
+          .catch(function(e){out[idx]={err:e.message||'读取失败'}})
+          .then(function(){running--;done++;if(done===items.length)resolve(out);else next()});
+      }
+    }
+    next();
+  });
+}
+function switchView(v){
+  $('#viewWrite').hidden = v!=='write';
+  $('#viewManage').hidden = v!=='manage';
+  $('#swWrite').className = v==='write'?'on':'';
+  $('#swManage').className = v==='manage'?'on':'';
+  if(v==='manage'){
+    if(!token()) $('#postList').innerHTML='<p class="hint">管理文章需要令牌，回到「写文章」那页最上面填一次就好。</p>';
+    else loadManage();
+  }
+  window.scrollTo({top:0});
+}
+async function loadManage(){
+  var box=$('#postList');
+  box.innerHTML='<p class="hint">正在读取云端文章…</p>';
+  try{
+    var files=await gh('GET','/contents/source/_posts?ref='+BRANCH);
+    if(!Array.isArray(files)) files=[];
+    var mds=files.filter(function(f){return f.type==='file'&&/\.md$/i.test(f.name)});
+    if(!mds.length){ box.innerHTML='<p class="hint">还没有文章。</p>'; $('#postCount').textContent=''; return }
+    var out=await mapLimit(mds,6,async function(f){
+      var d=await gh('GET','/contents/'+encPath(f.path)+'?ref='+BRANCH);
+      var text=decodeB64(d.content);
+      var p=parseFM(text);
+      return {path:f.path,sha:d.sha,raw:text,meta:p.meta,body:p.body,
+        title:p.meta.title||f.name.replace(/\.md$/,''),
+        date:String(p.meta.date||''),
+        cats:[].concat(p.meta.categories||[]).join(' / '),
+        hidden:p.meta.published===false||p.meta.publish===false};
+    });
+    POSTS=out.filter(function(x){return !x.err});
+    POSTS.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+    renderPosts();
+  }catch(e){
+    box.innerHTML='<p class="hint err">读取失败：'+esc(e.message)+'<br>如果提示 401 / Bad credentials，重新填一次令牌试试。</p>';
+  }
+}
+function renderPosts(){
+  var box=$('#postList');
+  $('#postCount').textContent = POSTS.length?('共 '+POSTS.length+' 篇'):'';
+  if(!POSTS.length){ box.innerHTML='<p class="hint">还没有文章。</p>'; return }
+  box.innerHTML=POSTS.map(function(p,i){
+    return '<div class="post-item">'
+      +'<div class="post-main" onclick="editPost('+i+')">'
+      +'<div class="post-title">'+esc(p.title)+(p.hidden?'<span class="badge-hide">已隐藏</span>':'')+'</div>'
+      +'<div class="post-meta">'+esc(p.date.slice(0,16))+(p.cats?' · '+esc(p.cats):'')+'</div>'
+      +'</div>'
+      +'<div class="post-acts">'
+      +'<button onclick="toggleHidden('+i+')">'+(p.hidden?'显示':'隐藏')+'</button>'
+      +'<button class="danger" onclick="delPost('+i+')">删除</button>'
+      +'</div></div>';
+  }).join('');
+}
+function mstatus(html,cls){var e=$('#manageStatus');e.style.display='block';e.innerHTML=html;e.className='status '+(cls||'')}
+async function toggleHidden(i){
+  var p=POSTS[i]; if(!p) return;
+  var target=!p.hidden;
+  mstatus('正在'+(target?'隐藏':'恢复')+'《'+esc(p.title)+'》…');
+  try{
+    var meta={}; Object.keys(p.meta).forEach(function(k){meta[k]=p.meta[k]});
+    if(target) meta.published=false; else {delete meta.published; delete meta.publish}
+    await gh('PUT','/contents/'+encPath(p.path),{
+      message:(target?'隐藏文章：':'恢复文章：')+p.title,
+      content:b64utf8(serializeFM(meta)+'\n\n'+(p.body||'').replace(/^\n+/,'')),
+      branch:BRANCH, sha:p.sha});
+    p.meta=meta; p.hidden=target; renderPosts();
+    mstatus('<span class="ok">已'+(target?'隐藏':'恢复')+'《'+esc(p.title)+'》</span>，约 1～3 分钟后'+(target?'从网站上消失':'重新出现在网站'),'ok');
+  }catch(e){ mstatus('操作失败：'+esc(e.message),'err') }
+}
+async function delPost(i){
+  var p=POSTS[i]; if(!p) return;
+  if(!confirm('删除《'+p.title+'》？\n\n会先挪到仓库的 _trash 目录，电脑同步后还能找回。')) return;
+  mstatus('正在删除…');
+  try{
+    var stamp=nowStr(new Date()).replace(/[^0-9]/g,'').slice(0,12);
+    var trashPath='_trash/'+stamp+'-'+p.path.split('/').pop();
+    await gh('PUT','/contents/'+encPath(trashPath),{message:'移入回收站：'+p.title,content:b64utf8(p.raw),branch:BRANCH});
+    await gh('DELETE','/contents/'+encPath(p.path),{message:'删除文章：'+p.title,sha:p.sha,branch:BRANCH});
+    POSTS.splice(i,1); renderPosts();
+    mstatus('<span class="ok">已删除《'+esc(p.title)+'》</span>，暂存在 _trash 里，需要时可找回。','ok');
+  }catch(e){ mstatus('删除失败：'+esc(e.message),'err') }
+}
+function editPost(i){
+  var p=POSTS[i]; if(!p) return;
+  editing={path:p.path,sha:p.sha,post:p};
+  $('#title').value=p.title;
+  $('#cats').value=[].concat(p.meta.categories||[]).join(', ');
+  $('#tags').value=[].concat(p.meta.tags||[]).join(', ');
+  $('#body').value=(p.body||'').replace(/^\n+/,'');
+  $('#btnPub').textContent='保存修改';
+  $('#editBar').hidden=false;
+  $('#editBarText').textContent='正在修改《'+p.title+'》';
+  $('#status').style.display='none';
+  switchView('write');
+}
+function cancelEdit(){
+  editing=null;
+  $('#btnPub').textContent='发布到博客';
+  $('#editBar').hidden=true;
+  $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+  try{localStorage.removeItem(DRAFT)}catch(e){}
+  if(token()&&!$('#viewManage').hidden) loadManage();
+}
+
 tokenState(); loadDraft();
 </script>
 </body>
