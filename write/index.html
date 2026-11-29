@@ -43,6 +43,7 @@ details summary{cursor:pointer;font-size:14px;color:#425AEF;padding:4px 0}
 .tokencard .tbody label{margin-top:0}
 .preview{border:1px dashed #dfe2ee;border-radius:10px;padding:12px;margin-top:10px;background:#fbfcff;display:none;font-size:14px}
 .preview img{max-width:100%;border-radius:8px}
+.pv-cover{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;background:#eef0f6}
 .preview h1,.preview h2,.preview h3{margin:.6em 0 .3em}
 .tabs{display:flex;gap:8px;margin-top:10px}
 .tabs button{flex:1;background:#f1f2f7;color:#5b6076;padding:9px}
@@ -102,6 +103,17 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
 .bodybtn-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
 .bodybtn-n{font-size:12px;font-weight:400;color:#8b90a4}
 .bodybtn-p{margin-top:5px;font-size:13px;color:#6b7186;line-height:1.6;max-height:44px;overflow:hidden}
+/* 封面：整块就是一个透明的文件选择器，点哪都能选图（iOS 上 label 转发不可靠，之前图片踩过） */
+.coverbox{position:relative;border:1.5px dashed #d5daea;border-radius:12px;background:#fbfcff;overflow:hidden;min-height:126px;display:flex;align-items:center;justify-content:center}
+.coverbox.has{border-style:solid;border-color:#e0e4ef;background:#eef0f6}
+.cvtip{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:16px;color:#6b7186}
+.cvtip b{font-size:14px;color:#425AEF;font-weight:600}
+.cvtip span{font-size:12px;color:#8b90a4}
+#coverPrev{width:100%;max-height:230px;object-fit:cover;display:block}
+#coverPic{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:120px;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;z-index:1}
+.coverbox .cx{position:absolute;top:8px;right:8px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(31,34,51,.62);color:#fff;font-size:16px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.coverbox .cvstate{position:absolute;left:0;right:0;bottom:0;z-index:2;font-size:11.5px;line-height:22px;text-align:center;color:#fff;background:rgba(66,90,239,.86);display:none}
+.coverbox.busy .cvstate{display:block}
 .efull{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;background:#fff;height:100vh;height:100dvh}
 .efull-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #eef0f6;background:#fff}
 .ef-close{background:#f1f2f7;color:#1f2233;font-size:14px;font-weight:600;padding:8px 16px;border-radius:9px}
@@ -167,12 +179,20 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <input id="cats" placeholder="例如：生活">
     <label>标签（可留空，多个用逗号隔开）</label>
     <input id="tags" placeholder="例如：随笔, 照片">
+    <label>封面图（可留空）</label>
+    <div class="coverbox" id="coverBox">
+      <div class="cvtip" id="coverTip"><b>＋ 选一张封面</b><span>不选就用默认封面；横图更好看</span></div>
+      <img id="coverPrev" alt="" hidden>
+      <span class="cvstate">正在上传封面…</span>
+      <button type="button" class="cx" id="coverX" onclick="clearCover(event)" hidden>×</button>
+      <input type="file" id="coverPic" accept="image/*" onchange="onCoverPick(this)">
+    </div>
     <label>正文</label>
     <div class="bodybtn" onclick="openEditor()">
       <div class="bodybtn-t">写正文<span class="bodybtn-n" id="bodyStat">还没写</span></div>
       <div class="bodybtn-p" id="bodyPrev">点一下进入全屏编辑，排版按钮和样式卡片都在里面</div>
     </div>
-    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中…），下排是样式卡片，底部可以直接预览、存草稿、发布。<br>插图会先压成 JPG 再上传，传完在底部出现一排缩略图（点缩略图可跳回那一行，右上角 × 可去掉）。</p>
+    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中…），下排是样式卡片，底部可以直接预览、存草稿、发布。<br>封面图点一下就能选，不选就用默认封面；摘要不用填，首页会自动取正文开头。<br>插图会先压成 JPG 再上传，传完在底部出现一排缩略图（点缩略图可跳回那一行，右上角 × 可去掉）。</p>
   </div>
 
   <div class="card">
@@ -370,6 +390,7 @@ function buildArticle(kind){
   var fm='---\n'
     +'title: '+JSON.stringify(title)+'\n'
     +'date: '+date+'\n'
+    +(coverUrl?'cover: '+JSON.stringify(coverUrl)+'\n':'')
     +(cats.length?'categories:\n'+cats.map(function(c){return '- '+JSON.stringify(c)}).join('\n')+'\n':'')
     +(tags.length?'tags:\n'+tags.map(function(t){return '- '+JSON.stringify(t)}).join('\n')+'\n':'')
     +'---\n\n'+body+'\n';
@@ -405,6 +426,7 @@ async function publish(){
       // 改已发布文章：保留 cover、abbrlink、date 等原有字段
       var meta={}; Object.keys(editing.post.meta).forEach(function(k){meta[k]=editing.post.meta[k]});
       meta.title=title;
+      if(coverUrl) meta.cover=coverUrl; else delete meta.cover;
       if(ec.length) meta.categories=ec; else delete meta.categories;
       if(et.length) meta.tags=et; else delete meta.tags;
       if(!meta.date) meta.date=nowStr(new Date());
@@ -415,6 +437,7 @@ async function publish(){
       $('#editBar').hidden=true;
       $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
       $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+      coverUrl=''; renderCover();
       status('<span class="ok">《'+esc(title)+'》已保存</span>，GitHub 正在重新构建，约 1～3 分钟后网站更新。<br><br><a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
       loadManage();
@@ -422,6 +445,7 @@ async function publish(){
       // 草稿转正：先写到 _posts，再从 _drafts 删掉原文件
       var meta={}; Object.keys(editing.post.meta||{}).forEach(function(k){meta[k]=editing.post.meta[k]});
       meta.title=title;
+      if(coverUrl) meta.cover=coverUrl; else delete meta.cover;
       if(ec.length) meta.categories=ec; else delete meta.categories;
       if(et.length) meta.tags=et; else delete meta.tags;
       delete meta.published; delete meta.publish;
@@ -433,6 +457,7 @@ async function publish(){
       editing=null;
       $('#editBar').hidden=true; $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
       $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+      coverUrl=''; renderCover();
       status('<span class="ok">草稿《'+esc(title)+'》已发布！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
       loadManage();
@@ -443,6 +468,7 @@ async function publish(){
       status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
       $('#body').value=''; $('#title').value='';
+      coverUrl=''; renderCover();
     }
     // 发布成功后正文已清空：把页面上的字数、缩略图一起刷新，否则还显示上一篇的字数
     updateStat(); renderImgStrip();
@@ -547,7 +573,8 @@ function renderPreview(){
   s=s.replace(/<p class="figcap">([\s\S]*?)<\/p>/g,function(_,t){return keep('<div class="pv-cap">'+t+'</div>')});
   var html='<p>'+md2html(s)+'</p>';
   html=html.replace(/\u0001(\d+)\u0001/g,function(_,i){return box[+i]||''});
-  $('#pvfullBody').innerHTML=$('#body').value.trim()?html:'<p style="color:#9aa0b4">还没写内容</p>';
+  var top = coverUrl ? '<img class="pv-cover" src="'+esc(resolveSrc(coverUrl))+'" alt="">' : '';
+  $('#pvfullBody').innerHTML = top + ($('#body').value.trim()?html:'<p style="color:#9aa0b4">还没写内容</p>');
 }
 // ---------- 全屏编辑 ----------
 function openEditor(){
@@ -955,14 +982,67 @@ async function doInsertImage(file, input){
     status('图片没传上去：'+errText(e)+'<br>图还在你相册里，点一次「图片」可以重试。','err');
   }
 }
+// ---------- 封面图（和正文插图一样：先压成 JPG 再传到仓库 img 目录） ----------
+var coverUrl='', coverBusy=false;
+function renderCover(){
+  var img=$('#coverPrev'), tip=$('#coverTip'), box=$('#coverBox'), x=$('#coverX');
+  if(!img||!box) return;
+  if(coverUrl){
+    img.src=resolveSrc(coverUrl); img.hidden=false;
+    if(tip) tip.hidden=true; box.classList.add('has'); if(x) x.hidden=false;
+  }else{
+    img.hidden=true; img.removeAttribute('src');
+    if(tip) tip.hidden=false; box.classList.remove('has'); if(x) x.hidden=true;
+  }
+}
+function setCover(url){ coverUrl=url||''; renderCover(); saveDraft() }
+function clearCover(ev){
+  if(ev){ ev.preventDefault(); ev.stopPropagation() }
+  if(!coverUrl) return;
+  if(!confirm('去掉封面图？（图片文件还留在仓库里，不影响文章）')) return;
+  setCover('');
+}
+function onCoverPick(input){
+  var f=input&&input.files&&input.files[0];
+  if(!f) return;
+  handleCover(f,input);
+}
+async function handleCover(file,input){
+  if(coverBusy) return;
+  coverBusy=true;
+  var box=$('#coverBox'); if(box) box.classList.add('busy');
+  try{
+    if(!token()) return needToken();
+    if(!file.size) return toast('这张图是空文件（多半还在从 iCloud 下载），等它下完再选一次');
+    var out=null;
+    try{ out=await compress(file) }catch(e){ out=null }
+    if(!out) return toast('这张图片打不开（iPhone 的 HEIC 常见）。在相册里先「编辑 → 完成」存一张 JPG，或者截图后再选。');
+    status('正在上传封面…');
+    var d=new Date(), folder=''+d.getFullYear()+pad(d.getMonth()+1);
+    var fname='cover-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+out.ext;
+    var path='source/img/'+folder+'/'+fname;
+    await gh('PUT','/contents/'+encPath(path),{message:'手机上传封面',content:out.dataUrl.split(',')[1],branch:BRANCH});
+    var src='/img/'+folder+'/'+fname;
+    LOCALIMG[src]=out.dataUrl;
+    setCover(src);
+    status('<span class="ok">封面已设置</span>，发布时会一起提交。约 1 分钟后网站构建完成，封面就能显示。','ok');
+  }catch(e){
+    toast('封面没传上去：'+errText(e));
+  }finally{
+    coverBusy=false;
+    if(box) box.classList.remove('busy');
+    try{ if(input) input.value='' }catch(e){}
+  }
+}
 function saveDraft(){
-  try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}))}catch(e){}
+  try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value,v:coverUrl}))}catch(e){}
   updateStat();
   scheduleStrip();
 }
 function loadDraft(){
   try{var d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;
     $('#title').value=d.t||'';$('#cats').value=d.c||'';$('#tags').value=d.g||'';$('#body').value=d.b||'';
+    coverUrl=d.v||''; renderCover();
   }catch(e){}
 }
 ['title','cats','tags','body'].forEach(function(id){$('#'+id).addEventListener('input',saveDraft)});
@@ -975,10 +1055,14 @@ document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible') return;
   var inp=$('#pic');
   if(inp && inp.files && inp.files.length) handlePick(inp);
+  var ci=$('#coverPic');
+  if(ci && ci.files && ci.files.length) onCoverPick(ci);
 });
 window.addEventListener('focus',function(){
   var inp=$('#pic');
   if(inp && inp.files && inp.files.length) handlePick(inp);
+  var ci=$('#coverPic');
+  if(ci && ci.files && ci.files.length) onCoverPick(ci);
 });
 
 // ==================== 文章管理（全部走 GitHub，不需要电脑开机）====================
@@ -1185,6 +1269,7 @@ function editItem(kind,i){
   $('#cats').value=[].concat(p.meta.categories||[]).join(', ');
   $('#tags').value=[].concat(p.meta.tags||[]).join(', ');
   $('#body').value=(p.body||'').replace(/^\n+/,'');
+  coverUrl=p.meta.cover||''; renderCover();
   pubLabel(kind==='draft' ? '发布这篇草稿' : '保存修改');
   // 已发布的文章直接「保存修改」即可，不再显示「存草稿」，避免误存成两份
   $('#btnDraft').hidden = (kind==='post');
@@ -1204,6 +1289,7 @@ function cancelEdit(){
   if($('#btnWebCommit')) $('#btnWebCommit').hidden=false;
   $('#editBar').hidden=true;
   $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+  coverUrl=''; renderCover();
   try{localStorage.removeItem(DRAFT)}catch(e){}
   updateStat(); renderImgStrip();
   if($('#efull')){ $('#efull').hidden=true; document.body.style.overflow='' }
