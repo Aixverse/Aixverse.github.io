@@ -35,3 +35,8 @@
 .custom-card .custom-card-body{margin-top:8px;font-size:14px;line-height:1.7;opacity:.9}
 .custom-card .custom-card-body p{margin:4px 0}
 @media(max-width:768px){.author-content.custom-cards-row .custom-card{width:100%!important}}
+
+/* 写作页样式卡片用到的排版预设（深色模式靠继承，不写死颜色） */
+.q-lead{font-size:1.16em;line-height:1.8;font-weight:500;margin:1.5em 0;padding-left:14px;border-left:3px solid #425AEF;opacity:.95}
+.figcap{font-size:.85em;opacity:.6;text-align:center;margin:.3em 0 1.4em;line-height:1.7}
+.txt-center{text-align:center}
