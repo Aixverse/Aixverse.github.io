@@ -51,6 +51,9 @@ footer a{color:#425AEF}
 .post-acts button{padding:10px 11px;font-size:13px;border-radius:9px;background:#f1f2f7;color:#5b6076;min-width:52px}
 .post-acts .danger{background:#fdecec;color:#c0392b}
 .badge-hide{display:inline-block;font-size:11px;font-weight:400;padding:1px 7px;border-radius:8px;background:#fff3d6;color:#9a6b00;margin-left:7px;vertical-align:1px}
+.badge-draft{display:inline-block;font-size:11px;font-weight:400;padding:1px 7px;border-radius:8px;background:#e7ebff;color:#3d51c9;margin-left:7px;vertical-align:1px}
+.group-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#5b6076;margin:16px 0 2px;padding-top:12px;border-top:1px solid #eef0f6}
+.group-title:first-child{margin-top:0;padding-top:0;border-top:0}
 .editbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff8e6;border:1px solid #f2dfae;color:#8a6100;border-radius:12px;padding:11px 13px;margin-top:14px;font-size:13.5px}
 .editbar button{background:none;color:#8a6100;padding:2px 4px;font-size:13px;text-decoration:underline}
 </style>
@@ -112,12 +115,15 @@ footer a{color:#425AEF}
       <span id="editBarText"></span>
       <button onclick="cancelEdit()">取消修改</button>
     </div>
-    <button class="primary" id="btnPub" onclick="publish()">发布到博客</button>
+    <div class="row" style="margin-top:0">
+      <button class="primary" id="btnPub" onclick="publish()">发布到博客</button>
+      <button class="soft" id="btnDraft" onclick="saveCloudDraft()">存草稿</button>
+    </div>
     <div class="row">
       <button class="ghost" onclick="openWebCommit()">不想填令牌？去 GitHub 网页提交</button>
     </div>
     <div class="status" id="status"></div>
-    <p class="hint">发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
+    <p class="hint">「存草稿」会把这篇存到博客的草稿箱（<b>不会</b>出现在网站上），下次在「文章管理 → 草稿箱」里点开继续写；「发布到博客」才会公开。<br>发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
   </div>
 
   </div><!-- /viewWrite -->
@@ -131,7 +137,7 @@ footer a{color:#425AEF}
       <div id="postList"><p class="hint">加载中…</p></div>
     </div>
     <div class="status" id="manageStatus"></div>
-    <p class="hint" style="padding:0 4px">点标题可以改这篇；「隐藏」是让文章从网站上消失但内容保留，随时能恢复；「删除」会先挪到仓库的 _trash 目录，电脑上还能找回来。</p>
+    <p class="hint" style="padding:0 4px">「草稿箱」里的不会出现在网站上，写完点「发布」才公开。已发布的文章：点标题可改；「隐藏」是让文章从网站消失但内容保留；「删除」会先挪到仓库的 _trash 目录，电脑后台的「回收站」能看到并恢复。</p>
   </div>
 
   <footer>内容会先自动存成草稿留在手机里，切到别的应用再回来也不会丢。<br>由你自己的博客管理后台生成</footer>
@@ -181,8 +187,8 @@ async function gh(method,path,body){
   return d;
 }
 
-function buildArticle(){
-  var title=$('#title').value.trim(), body=$('#body').value;
+function buildArticle(kind){
+  var title=$('#title').value.trim(), body=$('#body').value.replace(/\r\n/g,'\n');
   var cats=list($('#cats').value), tags=list($('#tags').value);
   var date=nowStr(new Date());
   var fm='---\n'
@@ -190,18 +196,21 @@ function buildArticle(){
     +'date: '+date+'\n'
     +(cats.length?'categories:\n'+cats.map(function(c){return '- '+JSON.stringify(c)}).join('\n')+'\n':'')
     +(tags.length?'tags:\n'+tags.map(function(t){return '- '+JSON.stringify(t)}).join('\n')+'\n':'')
-    +'---\n\n'+body.replace(/\r\n/g,'\n')+'\n';
-  return {title:title,date:date,fm:fm,path:'source/_posts/'+safeName(title)+'.md'};
+    +'---\n\n'+body+'\n';
+  var dir=kind==='draft'?'source/_drafts/':'source/_posts/';
+  return {title:title,date:date,fm:fm,dir:dir,path:dir+safeName(title)+'.md'};
 }
 
-async function pickPath(title){
-  var base='source/_posts/'+safeName(title)+'.md';
+// 目录里已有同名文件时自动加 -1 -2，避免覆盖别人的文章
+async function pickPath(title,kind){
+  var dir=kind==='draft'?'source/_drafts/':'source/_posts/';
+  var name=safeName(title);
   for(var i=1;i<=20;i++){
-    var p=i===1?base:'source/_posts/'+safeName(title)+'-'+i+'.md';
+    var p=dir+(i===1?name:name+'-'+i)+'.md';
     try{ await gh('GET','/contents/'+encPath(p)+'?ref='+BRANCH) }
     catch(e){ return p }
   }
-  return base;
+  return dir+name+'.md';
 }
 
 async function publish(){
@@ -211,26 +220,47 @@ async function publish(){
   if(!$('#body').value.trim()) return toast('正文还是空的');
   var btn=$('#btnPub'); btn.disabled=true; btn.textContent='正在提交…';
   status('正在提交到 GitHub…');
+  var body=$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'');
+  var ec=list($('#cats').value), et=list($('#tags').value);
   try{
-    if(editing){
-      // 改已有文章：保留 cover、abbrlink、date 等原有字段，只更新标题、分类、标签、正文
+    if(editing && editing.kind==='post'){
+      // 改已发布文章：保留 cover、abbrlink、date 等原有字段
       var meta={}; Object.keys(editing.post.meta).forEach(function(k){meta[k]=editing.post.meta[k]});
       meta.title=title;
-      var ec=list($('#cats').value), et=list($('#tags').value);
       if(ec.length) meta.categories=ec; else delete meta.categories;
       if(et.length) meta.tags=et; else delete meta.tags;
       if(!meta.date) meta.date=nowStr(new Date());
-      var text=serializeFM(meta)+'\n\n'+$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'')+'\n';
+      var text=serializeFM(meta)+'\n\n'+body+'\n';
       await gh('PUT','/contents/'+encPath(editing.path),{
         message:'修改文章：'+title, content:b64utf8(text), branch:BRANCH, sha:editing.sha});
       editing=null;
       $('#editBar').hidden=true;
+      $('#btnDraft').hidden=false;
       $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
       status('<span class="ok">《'+esc(title)+'》已保存</span>，GitHub 正在重新构建，约 1～3 分钟后网站更新。<br><br><a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
-      if(typeof loadManage==='function') loadManage();
+      localStorage.removeItem(DRAFT);
+      loadManage();
+    } else if(editing && editing.kind==='draft'){
+      // 草稿转正：先写到 _posts，再从 _drafts 删掉原文件
+      var meta={}; Object.keys(editing.post.meta||{}).forEach(function(k){meta[k]=editing.post.meta[k]});
+      meta.title=title;
+      if(ec.length) meta.categories=ec; else delete meta.categories;
+      if(et.length) meta.tags=et; else delete meta.tags;
+      delete meta.published; delete meta.publish;
+      if(!meta.date) meta.date=nowStr(new Date());
+      var target=await pickPath(title,'post');
+      await gh('PUT','/contents/'+encPath(target),{
+        message:'草稿发布：'+title, content:b64utf8(serializeFM(meta)+'\n\n'+body+'\n'), branch:BRANCH});
+      try{ await gh('DELETE','/contents/'+encPath(editing.path),{message:'草稿转为正式文章：'+title,sha:editing.sha,branch:BRANCH}) }catch(e){}
+      editing=null;
+      $('#editBar').hidden=true; $('#btnDraft').hidden=false;
+      $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+      status('<span class="ok">草稿《'+esc(title)+'》已发布！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+      localStorage.removeItem(DRAFT);
+      loadManage();
     } else {
-      var a=buildArticle();
-      var path=await pickPath(a.title);
+      var a=buildArticle('post');
+      var path=await pickPath(a.title,'post');
       await gh('PUT','/contents/'+encPath(path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
       status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
@@ -240,7 +270,44 @@ async function publish(){
     toast('提交失败：'+e.message+'<br><br>如果提示 sha / conflict，说明这篇在电脑上也改过，去「文章管理」刷新后再试。');
   }finally{
     btn.disabled=false;
-    btn.textContent = editing ? '保存修改' : '发布到博客';
+    btn.textContent = (editing && editing.kind==='post') ? '保存修改' : (editing && editing.kind==='draft' ? '发布这篇草稿' : '发布到博客');
+  }
+}
+
+// 存到仓库的 _drafts 目录：不参与生成，网站上看不到，换手机/换电脑都还在
+async function saveCloudDraft(){
+  if(!token()) return toast('还没填令牌，上面「保存令牌」填一次就行');
+  if(editing && editing.kind==='post') return toast('这篇已经在网站上了；想改完再发，直接点「保存修改」即可。');
+  var title=$('#title').value.trim();
+  if(!title && !$('#body').value.trim()) return toast('先写点东西再存草稿');
+  if(!title) title='无标题草稿';
+  var btn=$('#btnDraft'); btn.disabled=true; btn.textContent='保存中…';
+  status('正在保存草稿…');
+  try{
+    var meta={};
+    if(editing && editing.kind==='draft') Object.keys(editing.post.meta||{}).forEach(function(k){meta[k]=editing.post.meta[k]});
+    meta.title=title;
+    if(!meta.date) meta.date=nowStr(new Date());
+    var ec=list($('#cats').value), et=list($('#tags').value);
+    if(ec.length) meta.categories=ec; else delete meta.categories;
+    if(et.length) meta.tags=et; else delete meta.tags;
+    var text=serializeFM(meta)+'\n\n'+$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'')+'\n';
+    var path, sha;
+    if(editing && editing.kind==='draft'){ path=editing.path; sha=editing.sha }
+    else { path=await pickPath(title,'draft') }
+    var r=await gh('PUT','/contents/'+encPath(path),{
+      message:'保存草稿：'+title, content:b64utf8(text), branch:BRANCH, sha:sha});
+    var newSha=(r&&r.content&&r.content.sha)||sha;
+    editing={kind:'draft',path:path,sha:newSha,post:{meta:meta,title:title,path:path}};
+    $('#btnPub').textContent='发布这篇草稿';
+    $('#editBar').hidden=false;
+    $('#editBarText').textContent='草稿《'+title+'》已保存，不会公开';
+    localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}));
+    status('<span class="ok">已存为草稿《'+esc(title)+'》</span>，它不会出现在网站上。<br>想继续写：回「📚 文章管理 → 草稿箱」点开就行；想现在就公开：点「发布这篇草稿」。','ok');
+  }catch(e){
+    toast('保存草稿失败：'+e.message);
+  }finally{
+    btn.disabled=false; btn.textContent='存草稿';
   }
 }
 
@@ -333,7 +400,7 @@ function loadDraft(){
 ['title','cats','tags','body'].forEach(function(id){$('#'+id).addEventListener('input',saveDraft)});
 
 // ==================== 文章管理（全部走 GitHub，不需要电脑开机）====================
-var POSTS=[], editing=null;
+var POSTS=[], DRAFTS=[], editing=null; // editing: {kind:'post'|'draft', path, sha, post}
 
 function unq(v){return String(v).replace(/^"(.*)"$/,'$1').replace(/^'(.*)'$/,'$1').trim()}
 function parseFM(text){
@@ -419,22 +486,29 @@ async function loadManage(){
   var box=$('#postList');
   box.innerHTML='<p class="hint">正在读取云端文章…</p>';
   try{
-    var files=await gh('GET','/contents/source/_posts?ref='+BRANCH);
-    if(!Array.isArray(files)) files=[];
-    var mds=files.filter(function(f){return f.type==='file'&&/\.md$/i.test(f.name)});
-    if(!mds.length){ box.innerHTML='<p class="hint">还没有文章。</p>'; $('#postCount').textContent=''; return }
-    var out=await mapLimit(mds,6,async function(f){
-      var d=await gh('GET','/contents/'+encPath(f.path)+'?ref='+BRANCH);
-      var text=decodeB64(d.content);
-      var p=parseFM(text);
-      return {path:f.path,sha:d.sha,raw:text,meta:p.meta,body:p.body,
-        title:p.meta.title||f.name.replace(/\.md$/,''),
-        date:String(p.meta.date||''),
-        cats:[].concat(p.meta.categories||[]).join(' / '),
-        hidden:p.meta.published===false||p.meta.publish===false};
-    });
-    POSTS=out.filter(function(x){return !x.err});
+    var readDir=async function(dir){
+      try{
+        var files=await gh('GET','/contents/'+dir+'?ref='+BRANCH);
+        if(!Array.isArray(files)) return [];
+      }catch(e){ return [] }  // 目录还没建（比如从没存过草稿）就是空的，不报错
+      var mds=files.filter(function(f){return f.type==='file'&&/\.md$/i.test(f.name)});
+      if(!mds.length) return [];
+      var out=await mapLimit(mds,6,async function(f){
+        var d=await gh('GET','/contents/'+encPath(f.path)+'?ref='+BRANCH);
+        var text=decodeB64(d.content);
+        var p=parseFM(text);
+        return {path:f.path,sha:d.sha,raw:text,meta:p.meta,body:p.body,
+          title:p.meta.title||f.name.replace(/\.md$/,''),
+          date:String(p.meta.date||''),
+          cats:[].concat(p.meta.categories||[]).join(' / '),
+          hidden:p.meta.published===false||p.meta.publish===false};
+      });
+      return out.filter(function(x){return !x.err});
+    };
+    var res=await Promise.all([readDir('source/_posts'),readDir('source/_drafts')]);
+    POSTS=res[0]; DRAFTS=res[1];
     POSTS.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+    DRAFTS.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
     renderPosts();
   }catch(e){
     box.innerHTML='<p class="hint err">读取失败：'+esc(e.message)+'<br>如果提示 401 / Bad credentials，重新填一次令牌试试。</p>';
@@ -442,19 +516,38 @@ async function loadManage(){
 }
 function renderPosts(){
   var box=$('#postList');
-  $('#postCount').textContent = POSTS.length?('共 '+POSTS.length+' 篇'):'';
-  if(!POSTS.length){ box.innerHTML='<p class="hint">还没有文章。</p>'; return }
-  box.innerHTML=POSTS.map(function(p,i){
-    return '<div class="post-item">'
-      +'<div class="post-main" onclick="editPost('+i+')">'
-      +'<div class="post-title">'+esc(p.title)+(p.hidden?'<span class="badge-hide">已隐藏</span>':'')+'</div>'
-      +'<div class="post-meta">'+esc(p.date.slice(0,16))+(p.cats?' · '+esc(p.cats):'')+'</div>'
-      +'</div>'
-      +'<div class="post-acts">'
-      +'<button onclick="toggleHidden('+i+')">'+(p.hidden?'显示':'隐藏')+'</button>'
-      +'<button class="danger" onclick="delPost('+i+')">删除</button>'
-      +'</div></div>';
-  }).join('');
+  $('#postCount').textContent = (POSTS.length+DRAFTS.length)?('共 '+POSTS.length+' 篇已发布'+(DRAFTS.length?'、'+DRAFTS.length+' 篇草稿':'')):'';
+  if(!POSTS.length && !DRAFTS.length){ box.innerHTML='<p class="hint">还没有文章。</p>'; return }
+  var html='';
+  if(DRAFTS.length){
+    html+='<div class="group-title">✏️ 草稿箱<span class="hint" style="font-weight:400;margin:0">不会出现在网站上</span></div>';
+    html+=DRAFTS.map(function(p,i){
+      return '<div class="post-item">'
+        +'<div class="post-main" onclick="editItem(\'draft\','+i+')">'
+        +'<div class="post-title">'+esc(p.title)+'<span class="badge-draft">草稿</span></div>'
+        +'<div class="post-meta">'+esc(p.date.slice(0,16))+(p.cats?' · '+esc(p.cats):'')+'</div>'
+        +'</div>'
+        +'<div class="post-acts">'
+        +'<button onclick="publishDraft('+i+')">发布</button>'
+        +'<button class="danger" onclick="delItem(\'draft\','+i+')">删除</button>'
+        +'</div></div>';
+    }).join('');
+  }
+  if(POSTS.length){
+    if(DRAFTS.length) html+='<div class="group-title">📄 已发布</div>';
+    html+=POSTS.map(function(p,i){
+      return '<div class="post-item">'
+        +'<div class="post-main" onclick="editItem(\'post\','+i+')">'
+        +'<div class="post-title">'+esc(p.title)+(p.hidden?'<span class="badge-hide">已隐藏</span>':'')+'</div>'
+        +'<div class="post-meta">'+esc(p.date.slice(0,16))+(p.cats?' · '+esc(p.cats):'')+'</div>'
+        +'</div>'
+        +'<div class="post-acts">'
+        +'<button onclick="toggleHidden('+i+')">'+(p.hidden?'显示':'隐藏')+'</button>'
+        +'<button class="danger" onclick="delItem(\'post\','+i+')">删除</button>'
+        +'</div></div>';
+    }).join('');
+  }
+  box.innerHTML=html;
 }
 function mstatus(html,cls){var e=$('#manageStatus');e.style.display='block';e.innerHTML=html;e.className='status '+(cls||'')}
 async function toggleHidden(i){
@@ -472,39 +565,63 @@ async function toggleHidden(i){
     mstatus('<span class="ok">已'+(target?'隐藏':'恢复')+'《'+esc(p.title)+'》</span>，约 1～3 分钟后'+(target?'从网站上消失':'重新出现在网站'),'ok');
   }catch(e){ mstatus('操作失败：'+esc(e.message),'err') }
 }
-async function delPost(i){
-  var p=POSTS[i]; if(!p) return;
-  if(!confirm('删除《'+p.title+'》？\n\n会先挪到仓库的 _trash 目录，电脑同步后还能找回。')) return;
+async function delItem(kind,i){
+  var p=(kind==='draft'?DRAFTS:POSTS)[i]; if(!p) return;
+  if(!confirm('删除《'+p.title+'》？\n\n会先挪到仓库的 _trash 目录，电脑后台「回收站」里能直接恢复。')) return;
   mstatus('正在删除…');
   try{
     var stamp=nowStr(new Date()).replace(/[^0-9]/g,'').slice(0,12);
     var trashPath='_trash/'+stamp+'-'+p.path.split('/').pop();
     await gh('PUT','/contents/'+encPath(trashPath),{message:'移入回收站：'+p.title,content:b64utf8(p.raw),branch:BRANCH});
     await gh('DELETE','/contents/'+encPath(p.path),{message:'删除文章：'+p.title,sha:p.sha,branch:BRANCH});
-    POSTS.splice(i,1); renderPosts();
-    mstatus('<span class="ok">已删除《'+esc(p.title)+'》</span>，暂存在 _trash 里，需要时可找回。','ok');
+    if(kind==='draft') DRAFTS.splice(i,1); else POSTS.splice(i,1);
+    renderPosts();
+    mstatus('<span class="ok">已删除《'+esc(p.title)+'》</span>，暂存在 _trash 里，电脑后台「回收站」可恢复。','ok');
   }catch(e){ mstatus('删除失败：'+esc(e.message),'err') }
 }
-function editPost(i){
-  var p=POSTS[i]; if(!p) return;
-  editing={path:p.path,sha:p.sha,post:p};
+async function publishDraft(i){
+  var p=DRAFTS[i]; if(!p) return;
+  if(!confirm('把草稿《'+p.title+'》发布到博客吗？\n\n发布后会上传到网站，约 1～3 分钟可见。')) return;
+  mstatus('正在发布草稿…');
+  try{
+    var meta={}; Object.keys(p.meta||{}).forEach(function(k){meta[k]=p.meta[k]});
+    delete meta.published; delete meta.publish;
+    if(!meta.date) meta.date=nowStr(new Date());
+    var target=await pickPath(p.title,'post');
+    await gh('PUT','/contents/'+encPath(target),{
+      message:'草稿发布：'+p.title, content:b64utf8(serializeFM(meta)+'\n\n'+(p.body||'').replace(/^\n+/,'')+'\n'), branch:BRANCH});
+    await gh('DELETE','/contents/'+encPath(p.path),{message:'草稿转为正式文章：'+p.title,sha:p.sha,branch:BRANCH});
+    DRAFTS.splice(i,1); renderPosts();
+    mstatus('<span class="ok">《'+esc(p.title)+'》已发布</span>，约 1～3 分钟后上线。','ok');
+  }catch(e){ mstatus('发布失败：'+esc(e.message),'err') }
+}
+function editItem(kind,i){
+  var p=(kind==='draft'?DRAFTS:POSTS)[i]; if(!p) return;
+  editing={kind:kind,path:p.path,sha:p.sha,post:p};
   $('#title').value=p.title;
   $('#cats').value=[].concat(p.meta.categories||[]).join(', ');
   $('#tags').value=[].concat(p.meta.tags||[]).join(', ');
   $('#body').value=(p.body||'').replace(/^\n+/,'');
-  $('#btnPub').textContent='保存修改';
+  $('#btnPub').textContent = kind==='draft' ? '发布这篇草稿' : '保存修改';
+  // 已发布的文章直接「保存修改」即可，不再显示「存草稿」，避免误存成两份
+  $('#btnDraft').hidden = (kind==='post');
   $('#editBar').hidden=false;
-  $('#editBarText').textContent='正在修改《'+p.title+'》';
+  $('#editBarText').textContent = kind==='draft' ? ('正在写草稿《'+p.title+'》，不会公开') : ('正在修改《'+p.title+'》');
   $('#status').style.display='none';
   switchView('write');
 }
 function cancelEdit(){
   editing=null;
   $('#btnPub').textContent='发布到博客';
+  $('#btnDraft').hidden=false;
   $('#editBar').hidden=true;
   $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
   try{localStorage.removeItem(DRAFT)}catch(e){}
   if(token()&&!$('#viewManage').hidden) loadManage();
+}
+function newPost(){
+  cancelEdit();
+  switchView('write');
 }
 
 tokenState(); loadDraft();
