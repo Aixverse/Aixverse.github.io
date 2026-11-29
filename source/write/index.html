@@ -20,7 +20,7 @@ input,textarea{width:100%;border:1px solid #dfe2ee;border-radius:10px;padding:11
 input:focus,textarea:focus{border-color:#425AEF;background:#fff}
 textarea{min-height:240px;resize:vertical;line-height:1.8}
 input[type=file]{display:none}
-#pic{display:block;position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#pic{display:block;position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:120px;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-family:inherit;cursor:pointer}
 .primary{background:#425AEF;color:#fff;font-weight:600;flex:1;min-width:150px}
@@ -73,7 +73,7 @@ button.k-pink{background:#fdeff4;border-color:#f5cedb;color:#993556}
 button.k-slate{background:#eaeef4;border-color:#cdd5e2;color:#33405c}
 button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
 /* 「图片」用 label 直连文件选择框，手机上比脚本模拟点击可靠 */
-.ebar label.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #ccd3fd;background:#eef0ff;color:#3346c0;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ebar label.chip{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:5px;border:1px solid #ccd3fd;background:#eef0ff;color:#3346c0;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ebar label.chip:active{transform:scale(.96);opacity:.85}
 .efoot .ebar label.chip{font-size:12px;padding:6px 9px;gap:4px}
 .pvfull{position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column}
@@ -96,6 +96,10 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
 .efull{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;background:#fff;height:100vh;height:100dvh}
 .efull-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #eef0f6;background:#fff}
 .ef-close{background:#f1f2f7;color:#1f2233;font-size:14px;font-weight:600;padding:8px 16px;border-radius:9px}
+.ef-toast{display:none;margin:0 0 8px;background:#1f2233;color:#fff;font-size:13px;line-height:1.65;padding:9px 12px;border-radius:10px}
+.ef-toast.on{display:block}
+.ef-toast.err{background:#8e2f2f}
+.ef-toast.ok{background:#14694b}
 .ef-stat{font-size:12.5px;color:#8b90a4}
 .efull .ebar.fmt{position:static;margin:0;border-bottom:1px solid #eef0f6;padding:8px 12px;background:#fbfcff}
 #efull textarea{flex:1;min-height:0;border:0;border-radius:0;background:#fff;padding:14px 16px;font-size:16.5px;line-height:1.95;resize:none}
@@ -232,6 +236,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
   </div>
   <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
   <div class="efoot">
+    <div class="ef-toast" id="efToast"></div>
     <div class="istrip" id="imgStrip" hidden></div>
     <div class="ebar cards">
       <button class="k-blue" onclick="card('note')"><i class="dot"></i>提示框</button>
@@ -241,8 +246,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <button class="k-gray" onclick="card('cap')"><i class="dot"></i>图注</button>
       <button class="k-pink" onclick="card('video')"><i class="dot"></i>视频</button>
       <button class="k-slate" onclick="card('code')"><i class="dot"></i>代码块</button>
-      <label class="chip k-indigo" for="pic" onpointerdown="rememberCaret()" ontouchstart="rememberCaret()"><i class="dot"></i>图片</label>
-      <input type="file" id="pic" accept="image/*" onchange="onPick(this)">
+      <label class="chip k-indigo" onpointerdown="armPickWatch()" ontouchstart="armPickWatch()"><i class="dot"></i>图片<input type="file" id="pic" accept="image/*" onchange="onPick(this)" onclick="armPickWatch()"></label>
     </div>
     <div class="ef-acts">
       <button class="soft" onclick="openPreview()">预览</button>
@@ -632,22 +636,56 @@ function compress(file){
     },function(){res(null)});
   });
 }
-var imgCaret=null, bodyTouched=false, LOCALIMG={};
+var imgCaret=null, bodyTouched=false, LOCALIMG={}, imgBusy=false, pickWatch=null, lastPickKey='', lastHandledAt=0;
 function resolveSrc(src){ return LOCALIMG[src] || src }   // 刚传的图站点还没构建好，先用本地数据顶上
 function rememberCaret(){
   var el=$('#body'), c=caret();
   // 没碰过正文时光标默认停在 0，图片会插到文章最上面、屏幕外；这种情况改插到末尾
   imgCaret = bodyTouched ? {s:c.s,e:c.e} : {s:el.value.length,e:el.value.length};
 }
-function pickImage(){                 // 兜底入口；正常走 <label for="pic"> 由系统直接打开相册
+// 编辑器顶部的浮条：贴在顶栏下面，几秒后自动消失，保证「有没有反应」一眼可见
+function efToast(msg,cls){
+  var t=$('#efToast'); if(!t) return;
+  t.className='ef-toast on'+(cls?' '+cls:'');
+  t.innerHTML=msg;
+  clearTimeout(efToast._t);
+  efToast._t=setTimeout(function(){ t.className='ef-toast'+(cls?' '+cls:'') },4600);
+}
+function pickImage(){
   rememberCaret();
   var inp=$('#pic');
-  if(!inp) return status('图片入口没找到，刷新一下页面再试','err');
+  if(!inp) return efToast('图片入口没找到，刷新一下页面再试','err');
   inp.click();
 }
-function onPick(input){
-  var f=input.files&&input.files[0];
-  if(!f) return status('没拿到照片。可能是这张还在从 iCloud 下载，等它下完再选一次。','err');
+// 相册回来后 change 事件有时不派发（iOS / 各家浏览器内核都有），这里轮询文件框兜底
+function armPickWatch(){
+  rememberCaret();
+  if(pickWatch) clearInterval(pickWatch);
+  var t0=Date.now();
+  pickWatch=setInterval(function(){
+    var inp=$('#pic');
+    if(inp && inp.files && inp.files.length){
+      clearInterval(pickWatch); pickWatch=null; handlePick(inp); return;
+    }
+    if(Date.now()-t0>150000){
+      clearInterval(pickWatch); pickWatch=null;
+      if(document.visibilityState!=='hidden') efToast('还没收到照片。可以再点一次「图片」；如果每次都这样，把照片先存进相册再选。','err');
+    }
+  },500);
+}
+function onPick(input){ handlePick(input) }
+function handlePick(input){
+  if(imgBusy) return;
+  if(!input || !input.files || !input.files.length){
+    // 刚处理完又被触发（勾选后 value 已被清空）就别再开轮询，免得几分钟后弹出误报
+    if(Date.now()-(lastHandledAt||0)>4000) armPickWatch();
+    return;
+  }
+  var f=input.files[0];
+  var key=(f.name||'')+'|'+f.size+'|'+(f.lastModified||0);
+  if(key===lastPickKey) return;
+  lastPickKey=key; lastHandledAt=Date.now();
+  if(pickWatch){ clearInterval(pickWatch); pickWatch=null }
   insertImage(f,input);
 }
 function errText(e){
@@ -732,12 +770,20 @@ function imgFail(img){
   if(img.parentNode) img.parentNode.replaceChild(d,img);
 }
 async function insertImage(file, input){
+  if(imgBusy) return;
+  imgBusy=true;
+  try{ await doInsertImage(file, input) }
+  catch(e){ efToast('图片处理出错：'+((e&&e.message)||e),'err') }
+  finally{ imgBusy=false; lastPickKey=''; lastHandledAt=Date.now() }
+}
+async function doInsertImage(file, input){
   var inp = input || $('#pic');
-  if(!file) return status('没拿到照片，再点一次「图片」试试','err');
-  if(!file.size) return status('这张照片是空文件（多半还在从 iCloud 下载），等它下完再选一次','err');
-  if(file.size>25*1024*1024) return status('这张图 '+Math.round(file.size/1048576)+'MB，太大了，手机传容易失败。先截图或压缩再传。','err');
+  if(!file) return efToast('没拿到照片，再点一次「图片」试试','err');
+  if(!file.size) return efToast('这张照片是空文件（多半还在从 iCloud 下载），等它下完再选一次','err');
+  if(file.size>25*1024*1024) return efToast('这张图 '+Math.round(file.size/1048576)+'MB，太大了，手机传容易失败。先截图或压缩再传。','err');
   var ext=((file.name||'').split('.').pop()||'').toLowerCase();
-  if(['mov','mp4','m4v','avi'].includes(ext)) return status('这是实况照片的视频部分，请在相册里导出为 GIF 或截图','err');
+  if(['mov','mp4','m4v','avi'].indexOf(ext)>=0) return efToast('这是实况照片的视频部分，请在相册里导出为 GIF 或截图','err');
+  efToast('收到照片'+(file.name?('：'+file.name):'')+'，正在压缩…');
   status('正在读取并压缩图片…');
   var out=null;
   try{
@@ -746,8 +792,10 @@ async function insertImage(file, input){
   // 读完再清空选择框：iOS 上先清空会让 File 作废，读出来是空的
   try{ if(inp) inp.value='' }catch(e){}
   if(!out){
-    return status('这张图片浏览器打不开（iPhone 的 HEIC / 相机 RAW 常见）。在相册里先「编辑 → 完成」存一张 JPG，或者截个图再选。','err');
+    efToast('这张图片浏览器打不开（iPhone 的 HEIC / 相机 RAW 常见）。在相册里先「编辑 → 完成」存一张 JPG，或者截个图再选。','err');
+    return status('这张图片浏览器打不开，换个格式再试。','err');
   }
+  efToast('正在上传（约 '+Math.max(1,Math.round(out.dataUrl.length*0.75/1024))+' KB）…');
   status('正在上传（约 '+Math.max(1,Math.round(out.dataUrl.length*0.75/1024))+' KB）…');
   try{
     var d=new Date(), folder=''+d.getFullYear()+pad(d.getMonth()+1);
@@ -757,8 +805,10 @@ async function insertImage(file, input){
     var src='/img/'+folder+'/'+fname;
     LOCALIMG[src]=out.dataUrl;          // 站点重新构建前，先用本地这份显示
     insertImageMarkdown(src);
+    efToast('图片已插入，看下面那排缩略图','ok');
     status('<span class="ok">图片已插入</span>（看下面那排缩略图）。约 1 分钟后博客构建完成，预览里也能看到。','ok');
   }catch(e){
+    efToast('图片没传上去：'+errText(e),'err');
     status('图片没传上去：'+errText(e)+'<br>图还在你相册里，点一次「图片」可以重试。','err');
   }
 }
@@ -776,6 +826,16 @@ function loadDraft(){
 // 只有用户真的点过/打过正文，光标才算可信用；否则插图默认放文末
 ['pointerdown','touchstart','keydown'].forEach(function(ev){
   $('#body').addEventListener(ev,function(){ bodyTouched=true });
+});
+// 从相册/文件选择器回到页面时，再检查一次有没有东西被选进来
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible') return;
+  var inp=$('#pic');
+  if(inp && inp.files && inp.files.length) handlePick(inp);
+});
+window.addEventListener('focus',function(){
+  var inp=$('#pic');
+  if(inp && inp.files && inp.files.length) handlePick(inp);
 });
 
 // ==================== 文章管理（全部走 GitHub，不需要电脑开机）====================
