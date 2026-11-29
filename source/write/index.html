@@ -185,7 +185,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <button class="soft" id="btnDraft" onclick="saveCloudDraft()">存草稿</button>
     </div>
     <div class="row">
-      <button class="ghost" onclick="openWebCommit()">不想填令牌？去 GitHub 网页提交</button>
+      <button class="ghost" id="btnWebCommit" onclick="openWebCommit()">不想填令牌？去 GitHub 网页提交</button>
     </div>
     <div class="status" id="status"></div>
     <p class="hint">「存草稿」会把这篇存到博客的草稿箱（<b>不会</b>出现在网站上），下次在「文章管理 → 草稿箱」里点开继续写；「发布到博客」才会公开。<br>发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
@@ -314,10 +314,23 @@ function openTokenCard(){
   c.open=true;
   try{ c.scrollIntoView({behavior:'smooth',block:'center'}) }catch(e){}
 }
+// 缺令牌时：全屏编辑器盖住了页面底部的令牌卡片，先退出来再展开，否则用户照着提示也找不到
+function needToken(){
+  if($('#efull') && !$('#efull').hidden){
+    $('#efull').hidden=true;
+    document.body.style.overflow='';
+    updateStat();
+  }
+  openTokenCard();
+  toast('还没填令牌，已把令牌卡片展开在页面最下面。<br>电脑后台 →「发布中心」→「手机写文章」→「复制令牌」，粘进去点「保存令牌」。<br>内容没丢，填好再点「正文」继续写。');
+}
 function list(s){return s.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean)}
 function pad(n){return String(n).padStart(2,'0')}
 function nowStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
-function safeName(s){return s.replace(/[\\/:*?"<>|\r\n]/g,'').trim().slice(0,40)||'文章'}
+// 文件名：Hexo 会跳过以 _ 或 . 开头的文件，标题这么起会导致「发了但网站上看不到」
+function safeName(s){
+  return String(s).replace(/[\\/:*?"<>|\r\n]/g,'').replace(/^[._\s]+/,'').trim().slice(0,40)||'文章';
+}
 function encPath(p){return p.split('/').map(encodeURIComponent).join('/')}
 function b64utf8(str){
   var bytes=new TextEncoder().encode(str), bin='';
@@ -331,6 +344,11 @@ function status(html,cls){
   });
 }
 function toast(msg){status(msg,'err')}
+// 页面上和全屏编辑器里各有一个发布按钮，文案要一起变，否则两处对不上
+function pubLabel(t){
+  if($('#btnPub')) $('#btnPub').textContent=t;
+  if($('#efPub')) $('#efPub').textContent=t;
+}
 
 async function gh(method,path,body){
   var t=token();
@@ -372,7 +390,7 @@ async function pickPath(title,kind){
 }
 
 async function publish(){
-  if(!token()){ openTokenCard(); return toast('还没填令牌。下面展开的卡片里写了从哪取（电脑后台 → 发布中心 →「手机写文章」→「复制令牌」）'); }
+  if(!token()) return needToken();
   var title=$('#title').value.trim();
   if(!title) return toast('先写个标题');
   if(!$('#body').value.trim()) return toast('正文还是空的');
@@ -426,18 +444,22 @@ async function publish(){
       localStorage.removeItem(DRAFT);
       $('#body').value=''; $('#title').value='';
     }
+    // 发布成功后正文已清空：把页面上的字数、缩略图一起刷新，否则还显示上一篇的字数
+    updateStat(); renderImgStrip();
+    // 改完已发布的文章后，「去 GitHub 网页提交」重新可用（编辑态下它是藏起来的）
+    if(!editing && $('#btnWebCommit')) $('#btnWebCommit').hidden=false;
   }catch(e){
     toast('提交失败：'+e.message+'<br><br>如果提示 sha / conflict，说明这篇在电脑上也改过，去「文章管理」刷新后再试。');
   }finally{
     working=false;
     btn.disabled=false;
-    btn.textContent = (editing && editing.kind==='post') ? '保存修改' : (editing && editing.kind==='draft' ? '发布这篇草稿' : '发布到博客');
+    pubLabel((editing && editing.kind==='post') ? '保存修改' : (editing && editing.kind==='draft' ? '发布这篇草稿' : '发布到博客'));
   }
 }
 
 // 存到仓库的 _drafts 目录：不参与生成，网站上看不到，换手机/换电脑都还在
 async function saveCloudDraft(){
-  if(!token()){ openTokenCard(); return toast('还没填令牌。下面展开的卡片里写了从哪取（电脑后台 → 发布中心 →「手机写文章」→「复制令牌」）'); }
+  if(!token()) return needToken();
   if(editing && editing.kind==='post') return toast('这篇已经在网站上了；想改完再发，直接点「保存修改」即可。');
   var title=$('#title').value.trim();
   if(!title && !$('#body').value.trim()) return toast('先写点东西再存草稿');
@@ -468,6 +490,7 @@ async function saveCloudDraft(){
     var newSha=(r&&r.content&&r.content.sha)||sha;
     editing={kind:'draft',path:path,sha:newSha,post:{meta:meta,title:title,path:path}};
     $('#btnPub').textContent='发布这篇草稿';
+    if($('#efPub')) $('#efPub').textContent='发布这篇草稿';
     $('#editBar').hidden=false;
     $('#editBarText').textContent='草稿《'+title+'》已保存，不会公开';
     localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}));
@@ -500,6 +523,7 @@ function md2html(s){
     })
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')
     .replace(/`([^`\n]+)`/g,'<code>$1</code>')
     .replace(/^---$/gm,'<hr>')
     .replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
@@ -529,6 +553,7 @@ function renderPreview(){
 function openEditor(){
   $('#efull').hidden=false;
   document.body.style.overflow='hidden';
+  var st=$('#efStatus'); if(st){ st.style.display='none'; st.innerHTML='' }  // 清掉上一次的提示，别让人以为又报错了
   bodyTouched=false;
   renderImgStrip();
   updateStat();
@@ -949,7 +974,7 @@ function switchView(v){
   $('#swWrite').className = v==='write'?'on':'';
   $('#swManage').className = v==='manage'?'on':'';
   if(v==='manage'){
-    if(!token()) $('#postList').innerHTML='<p class="hint">管理文章需要令牌。拉到页面最下面展开「GitHub 令牌」，里面写了从哪里取。</p>';
+    if(!token()) $('#postList').innerHTML='<p class="hint">管理文章需要令牌。拉到页面最下面展开「还没填令牌 · 点开看怎么取」那张卡片，里面有取令牌的位置和步骤。</p>';
     else loadManage();
   }
   window.scrollTo({top:0});
@@ -1043,7 +1068,8 @@ async function delItem(kind,i){
   mstatus('正在删除…');
   try{
     var stamp=nowStr(new Date()).replace(/[^0-9]/g,'').slice(0,12);
-    var trashPath='_trash/'+stamp+'-'+p.path.split('/').pop();
+    // 名字里带上来源：D=草稿，P=已发布。否则电脑回收站恢复时会把草稿当成正式文章发出去
+    var trashPath='_trash/'+stamp+(kind==='draft'?'-D-':'-P-')+p.path.split('/').pop();
     await gh('PUT','/contents/'+encPath(trashPath),{message:'移入回收站：'+p.title,content:b64utf8(p.raw),branch:BRANCH});
     await gh('DELETE','/contents/'+encPath(p.path),{message:'删除文章：'+p.title,sha:p.sha,branch:BRANCH});
     if(kind==='draft') DRAFTS.splice(i,1); else POSTS.splice(i,1);
@@ -1074,10 +1100,12 @@ function editItem(kind,i){
   $('#cats').value=[].concat(p.meta.categories||[]).join(', ');
   $('#tags').value=[].concat(p.meta.tags||[]).join(', ');
   $('#body').value=(p.body||'').replace(/^\n+/,'');
-  $('#btnPub').textContent = kind==='draft' ? '发布这篇草稿' : '保存修改';
+  pubLabel(kind==='draft' ? '发布这篇草稿' : '保存修改');
   // 已发布的文章直接「保存修改」即可，不再显示「存草稿」，避免误存成两份
   $('#btnDraft').hidden = (kind==='post');
   $('#efDraft').hidden = (kind==='post');
+  // 编辑已有文章时不能走「网页提交」：那条路会另存成一篇新文章
+  if($('#btnWebCommit')) $('#btnWebCommit').hidden=true;
   $('#editBar').hidden=false;
   $('#editBarText').textContent = kind==='draft' ? ('正在写草稿《'+p.title+'》，不会公开') : ('正在修改《'+p.title+'》');
   $('#status').style.display='none';
@@ -1086,12 +1114,13 @@ function editItem(kind,i){
 }
 function cancelEdit(){
   editing=null;
-  $('#btnPub').textContent='发布到博客';
+  pubLabel('发布到博客');
   $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
+  if($('#btnWebCommit')) $('#btnWebCommit').hidden=false;
   $('#editBar').hidden=true;
   $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
   try{localStorage.removeItem(DRAFT)}catch(e){}
-  updateStat();
+  updateStat(); renderImgStrip();
   if($('#efull')){ $('#efull').hidden=true; document.body.style.overflow='' }
   if(token()&&!$('#viewManage').hidden) loadManage();
 }
