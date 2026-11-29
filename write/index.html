@@ -72,12 +72,16 @@ button.k-gray{background:#f2f2ef;border-color:#dedcd4;color:#55544f}
 button.k-pink{background:#fdeff4;border-color:#f5cedb;color:#993556}
 button.k-slate{background:#eaeef4;border-color:#cdd5e2;color:#33405c}
 button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
+/* 「图片」用 label 直连文件选择框，手机上比脚本模拟点击可靠 */
+.ebar label.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #ccd3fd;background:#eef0ff;color:#3346c0;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ebar label.chip:active{transform:scale(.96);opacity:.85}
+.efoot .ebar label.chip{font-size:12px;padding:6px 9px;gap:4px}
 .pvfull{position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column}
 .pvfull-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #eef0f6;background:#fff}
 .pvfull-bar b{font-size:15px}
 .pvfull-bar button{background:#eef0ff;color:#425AEF;font-size:14px;padding:8px 18px;border-radius:9px;font-weight:500}
 .pvfull-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 18px 90px;font-size:15.5px;line-height:1.9;color:#1f2233}
-.pvfull-body img{max-width:100%;border-radius:10px;display:block;margin:0 auto}
+.pvfull-body img{max-width:100%;max-height:62vh;border-radius:10px;display:block;margin:0 auto;background:#f4f5fa}
 .pvfull-body h2{font-size:18px;margin:1.1em 0 .4em}
 .pvfull-body h3{font-size:16px;margin:.9em 0 .3em}
 .pvfull-body h1{font-size:21px}
@@ -103,6 +107,16 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
 .ef-acts button{flex:1;padding:13px 8px;font-size:15px;font-weight:600}
 .ef-acts .primary{flex:1.3;background:#425AEF;color:#fff}
 .efoot .status{margin-top:9px;font-size:13px;max-height:110px;overflow-y:auto}
+/* 已插入图片的缩略图条：让"我到底有没有插进去"一眼可见 */
+.istrip{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 0 9px;scrollbar-width:none}
+.istrip::-webkit-scrollbar{display:none}
+.ithumb{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:10px;overflow:hidden;background:#eef0f6;border:1px solid #e0e4ef}
+.ithumb img{width:100%;height:100%;object-fit:cover;display:block;background:#eef0f6}
+.ithumb .x{position:absolute;top:0;right:0;width:19px;height:19px;border-radius:0 9px 0 9px;background:rgba(31,34,51,.72);color:#fff;font-size:12px;line-height:19px;text-align:center}
+.ithumb.up::after{content:'上传中';position:absolute;inset:auto 0 0 0;font-size:9px;line-height:14px;text-align:center;color:#fff;background:rgba(66,90,239,.85)}
+.pv-imgfail{border:1px dashed #d9dde9;border-radius:10px;padding:16px 12px;margin:10px 0;text-align:center;font-size:12.5px;color:#9aa0b4;background:#fafbfe;line-height:1.7}
+.pv-imgfail b{display:block;color:#5b6076;margin-bottom:3px}
+.pv-imgfail-p{margin-top:6px;font-size:11.5px;opacity:.7;word-break:break-all}
 .ebar-tip{font-size:12px;color:#9aa0b4;margin:2px 0 0}
 .pv-note{border-left:3px solid #378ADD;background:#f4f8fe;border-radius:0 9px 9px 0;padding:10px 12px;margin:10px 0}
 .pv-note.orange{border-left-color:#EF9F27;background:#fef8ee}
@@ -164,7 +178,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <div class="bodybtn-t">写正文<span class="bodybtn-n" id="bodyStat">还没写</span></div>
       <div class="bodybtn-p" id="bodyPrev">点一下进入全屏编辑，排版按钮和样式卡片都在里面</div>
     </div>
-    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中…），下排是样式卡片，底部可以直接预览、存草稿、发布。图片会自动压缩上传并插到光标处。</p>
+    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中…），下排是样式卡片，底部可以直接预览、存草稿、发布。<br>插图会先压成 JPG 再上传，传完在底部出现一排缩略图（点缩略图可跳回那一行，右上角 × 可去掉）。</p>
   </div>
 
   <div class="card">
@@ -218,6 +232,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
   </div>
   <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
   <div class="efoot">
+    <div class="istrip" id="imgStrip" hidden></div>
     <div class="ebar cards">
       <button class="k-blue" onclick="card('note')"><i class="dot"></i>提示框</button>
       <button class="k-orange" onclick="card('warn')"><i class="dot"></i>警告框</button>
@@ -226,8 +241,8 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <button class="k-gray" onclick="card('cap')"><i class="dot"></i>图注</button>
       <button class="k-pink" onclick="card('video')"><i class="dot"></i>视频</button>
       <button class="k-slate" onclick="card('code')"><i class="dot"></i>代码块</button>
-      <button class="k-indigo" onclick="pickImage()"><i class="dot"></i>图片</button>
-      <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
+      <label class="chip k-indigo" for="pic" onpointerdown="rememberCaret()" ontouchstart="rememberCaret()"><i class="dot"></i>图片</label>
+      <input type="file" id="pic" accept="image/*" onchange="onPick(this)">
     </div>
     <div class="ef-acts">
       <button class="soft" onclick="openPreview()">预览</button>
@@ -443,7 +458,9 @@ function md2html(s){
     .replace(/^### (.*)$/gm,'<h3>$1</h3>')
     .replace(/^## (.*)$/gm,'<h2>$1</h2>')
     .replace(/^# (.*)$/gm,'<h1>$1</h1>')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img alt="$1" src="$2">')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,function(_,alt,src){
+      return '<img alt="'+alt+'" src="'+resolveSrc(src)+'" loading="lazy" onerror="imgFail(this)" data-src="'+src+'">';
+    })
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
     .replace(/`([^`\n]+)`/g,'<code>$1</code>')
@@ -475,6 +492,8 @@ function renderPreview(){
 function openEditor(){
   $('#efull').hidden=false;
   document.body.style.overflow='hidden';
+  bodyTouched=false;
+  renderImgStrip();
   updateStat();
   var t=$('#body'), atEnd=!t.value;
   setTimeout(function(){
@@ -581,7 +600,17 @@ function insertAtCursor(text){
   replaceRange(c.s,c.e,text);
 }
 function readFile(file){
-  return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file)});
+  return new Promise(function(res,rej){
+    var done=false, r=new FileReader();
+    var tm=setTimeout(function(){
+      if(done) return; done=true;
+      try{r.abort()}catch(e){}
+      rej(new Error('读取超时：这张图可能太大，或者还在从 iCloud 下载'));
+    },25000);
+    r.onload=function(){ if(done)return; done=true; clearTimeout(tm); res(r.result) };
+    r.onerror=function(){ if(done)return; done=true; clearTimeout(tm); rej(new Error('系统没让读取这个文件')) };
+    r.readAsDataURL(file);
+  });
 }
 function compress(file){
   return new Promise(function(res){
@@ -603,13 +632,23 @@ function compress(file){
     },function(){res(null)});
   });
 }
-var imgCaret=null;
-function pickImage(){
-  var c=caret();
-  imgCaret={s:c.s,e:c.e};   // 先记住光标位置：选完图回来时它可能已经被系统重置
+var imgCaret=null, bodyTouched=false, LOCALIMG={};
+function resolveSrc(src){ return LOCALIMG[src] || src }   // 刚传的图站点还没构建好，先用本地数据顶上
+function rememberCaret(){
+  var el=$('#body'), c=caret();
+  // 没碰过正文时光标默认停在 0，图片会插到文章最上面、屏幕外；这种情况改插到末尾
+  imgCaret = bodyTouched ? {s:c.s,e:c.e} : {s:el.value.length,e:el.value.length};
+}
+function pickImage(){                 // 兜底入口；正常走 <label for="pic"> 由系统直接打开相册
+  rememberCaret();
   var inp=$('#pic');
-  if(!inp) return toast('图片入口没找到，刷新一下页面再试');
+  if(!inp) return status('图片入口没找到，刷新一下页面再试','err');
   inp.click();
+}
+function onPick(input){
+  var f=input.files&&input.files[0];
+  if(!f) return status('没拿到照片。可能是这张还在从 iCloud 下载，等它下完再选一次。','err');
+  insertImage(f,input);
 }
 function errText(e){
   var m=String((e&&e.message)||e||'未知错误');
@@ -635,31 +674,98 @@ function insertImageMarkdown(src){
   var line='![图片]('+src+')';
   var np=pos+lead.length+line.length+1;
   replaceRange(pos,pos,lead+line+'\n',np,np);
+  scrollBodyTo(pos);
+  renderImgStrip();
+  bodyTouched=true;
 }
-async function insertImage(file){
-  var inp=$('#pic'); if(inp) inp.value='';   // 先清空，才能连着选同一张图
-  if(!file) return;
-  if(file.size>25*1024*1024) return toast('这张图 '+Math.round(file.size/1048576)+'MB，太大了，手机上传容易失败。先截图或压缩再传。');
-  var ext=(file.name.split('.').pop()||'').toLowerCase();
-  if(['mov','mp4','m4v','avi'].includes(ext)) return toast('这是实况照片的视频部分，请在相册里导出为 GIF 或截图');
-  status('正在读取图片…');
+// 插完把正文滚到那一行，否则图插在文章顶部、人还在底部，看起来像没反应
+function scrollBodyTo(pos){
   try{
-    var out=await compress(file);
-    if(!out) throw new Error('这张图片浏览器解码失败（常见于 HEIC），请在相册里导出为 JPG 再传');
-    status('正在上传（约 '+Math.max(1,Math.round(out.dataUrl.length*0.75/1024))+' KB）…');
+    var el=$('#body'), h=el.clientHeight;
+    if(!h) return;
+    var lh=parseFloat(getComputedStyle(el).lineHeight)||30;
+    var line=el.value.slice(0,pos).split('\n').length;
+    el.scrollTop=Math.max(0,line*lh-h*0.45);
+  }catch(e){}
+}
+var stripTimer=null;
+function scheduleStrip(){ clearTimeout(stripTimer); stripTimer=setTimeout(renderImgStrip,450) }
+function renderImgStrip(){
+  var box=$('#imgStrip'); if(!box) return;
+  var v=$('#body').value, re=/!\[[^\]]*\]\(([^)\s]+)\)/g, m, out=[], seen={};
+  while((m=re.exec(v))){
+    var s=m[1]; if(seen[s]) continue; seen[s]=1;
+    out.push('<div class="ithumb" onclick="jumpToImage(this.dataset.src)" data-src="'+s+'">'
+      +'<img src="'+resolveSrc(s)+'" alt="" loading="lazy" onerror="this.style.opacity=.12">'
+      +'<span class="x" data-x="1" onclick="event.stopPropagation();removeImage(this.parentNode.dataset.src)">×</span></div>');
+  }
+  box.hidden = !out.length;
+  box.innerHTML = out.join('');
+}
+function jumpToImage(src){
+  var el=$('#body'), i=el.value.indexOf('('+src+')');
+  if(i<0) return;
+  var p=i+src.length+2;
+  el.focus(); el.selectionStart=el.selectionEnd=p;
+  scrollBodyTo(p);
+}
+function removeImage(src){
+  var el=$('#body'), v=el.value, i=v.indexOf('('+src+')');
+  if(i<0) return;
+  if(!confirm('把这张图片从文章里去掉？（图片文件还留在仓库里，不影响别的文章）')) return;
+  var ls=v.lastIndexOf('\n',i-1)+1, le=v.indexOf('\n',i);
+  var end=(le<0?v.length:le+1);
+  var head=v.slice(0,ls).replace(/\n+$/,'');
+  var tail=v.slice(end).replace(/^\n+/,'');
+  el.value = head==='' ? tail : (tail==='' ? head : head+'\n\n'+tail);
+  el.selectionStart=el.selectionEnd=head.length;
+  saveDraft(); renderImgStrip();
+}
+function imgFail(img){
+  var src=img.getAttribute('data-src')||'';
+  var d=document.createElement('div');
+  d.className='pv-imgfail';
+  var b=document.createElement('b'); b.textContent='这张图暂时显示不出来';
+  var p=document.createElement('div'); p.textContent='刚上传的图要等约 1 分钟构建好；如果一直这样，说明这张没传成功，回编辑器点缩略图右上角 × 删掉重传。';
+  var s=document.createElement('div'); s.className='pv-imgfail-p'; s.textContent=src;
+  d.appendChild(b); d.appendChild(p); d.appendChild(s);
+  if(img.parentNode) img.parentNode.replaceChild(d,img);
+}
+async function insertImage(file, input){
+  var inp = input || $('#pic');
+  if(!file) return status('没拿到照片，再点一次「图片」试试','err');
+  if(!file.size) return status('这张照片是空文件（多半还在从 iCloud 下载），等它下完再选一次','err');
+  if(file.size>25*1024*1024) return status('这张图 '+Math.round(file.size/1048576)+'MB，太大了，手机传容易失败。先截图或压缩再传。','err');
+  var ext=((file.name||'').split('.').pop()||'').toLowerCase();
+  if(['mov','mp4','m4v','avi'].includes(ext)) return status('这是实况照片的视频部分，请在相册里导出为 GIF 或截图','err');
+  status('正在读取并压缩图片…');
+  var out=null;
+  try{
+    out=await compress(file);
+  }catch(e){ out=null }
+  // 读完再清空选择框：iOS 上先清空会让 File 作废，读出来是空的
+  try{ if(inp) inp.value='' }catch(e){}
+  if(!out){
+    return status('这张图片浏览器打不开（iPhone 的 HEIC / 相机 RAW 常见）。在相册里先「编辑 → 完成」存一张 JPG，或者截个图再选。','err');
+  }
+  status('正在上传（约 '+Math.max(1,Math.round(out.dataUrl.length*0.75/1024))+' KB）…');
+  try{
     var d=new Date(), folder=''+d.getFullYear()+pad(d.getMonth()+1);
     var fname=Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+out.ext;
     var path='source/img/'+folder+'/'+fname;
     await gh('PUT','/contents/'+encPath(path),{message:'手机插图',content:out.dataUrl.split(',')[1],branch:BRANCH});
-    insertImageMarkdown('/img/'+folder+'/'+fname);
-    status('<span class="ok">图片已插入</span>，继续写吧。发布文章时会一起上线。','ok');
+    var src='/img/'+folder+'/'+fname;
+    LOCALIMG[src]=out.dataUrl;          // 站点重新构建前，先用本地这份显示
+    insertImageMarkdown(src);
+    status('<span class="ok">图片已插入</span>（看下面那排缩略图）。约 1 分钟后博客构建完成，预览里也能看到。','ok');
   }catch(e){
-    toast('图片没传上去：'+errText(e)+'<br><br>图还在你相册里，可以再点一次「图片」重试。');
+    status('图片没传上去：'+errText(e)+'<br>图还在你相册里，点一次「图片」可以重试。','err');
   }
 }
 function saveDraft(){
   try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}))}catch(e){}
   updateStat();
+  scheduleStrip();
 }
 function loadDraft(){
   try{var d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;
@@ -667,6 +773,10 @@ function loadDraft(){
   }catch(e){}
 }
 ['title','cats','tags','body'].forEach(function(id){$('#'+id).addEventListener('input',saveDraft)});
+// 只有用户真的点过/打过正文，光标才算可信用；否则插图默认放文末
+['pointerdown','touchstart','keydown'].forEach(function(ev){
+  $('#body').addEventListener(ev,function(){ bodyTouched=true });
+});
 
 // ==================== 文章管理（全部走 GitHub，不需要电脑开机）====================
 var POSTS=[], DRAFTS=[], editing=null; // editing: {kind:'post'|'draft', path, sha, post}
