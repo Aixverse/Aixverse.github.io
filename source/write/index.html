@@ -56,14 +56,33 @@ footer a{color:#425AEF}
 .group-title:first-child{margin-top:0;padding-top:0;border-top:0}
 .editbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff8e6;border:1px solid #f2dfae;color:#8a6100;border-radius:12px;padding:11px 13px;margin-top:14px;font-size:13.5px}
 .editbar button{background:none;color:#8a6100;padding:2px 4px;font-size:13px;text-decoration:underline}
-.ebar{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;padding:7px 0;scrollbar-width:none}
-.ebar::-webkit-scrollbar{display:none}
-.ebar button{flex:none;border:1px solid #e3e6f0;background:#fbfcff;color:#3a3f55;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500}
-.ebar button:active{background:#eef0ff;color:#425AEF;border-color:#c9d1ff}
-.ebar.fmt{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid #eef0f6;margin:0 -2px}
+.ebar{display:flex;flex-wrap:wrap;gap:6px;padding:7px 0}
+.ebar button{flex:0 0 auto;border:1px solid #e3e6f0;background:#fbfcff;color:#3a3f55;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:500}
+.ebar button:active{transform:scale(.96);opacity:.85}
+.ebar.fmt{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid #eef0f6;margin:0 -2px;padding:8px 2px}
 .ebar.cards{border-top:1px dashed #eef0f6;margin-top:4px;padding-top:9px}
-.ebar.cards button{display:inline-flex;align-items:center;gap:5px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:2px}
+.ebar.cards button{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:7px 10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:3px;background:currentColor;opacity:.9}
+button.k-blue{background:#eaf1fe;border-color:#cddffb;color:#1c4f9c}
+button.k-orange{background:#fef4e4;border-color:#f6dcb0;color:#8a5a12}
+button.k-green{background:#e9f7f0;border-color:#c6e8d8;color:#0f6e56}
+button.k-purple{background:#f2f0fe;border-color:#d8d3f8;color:#4b41a8}
+button.k-gray{background:#f2f2ef;border-color:#dedcd4;color:#55544f}
+button.k-pink{background:#fdeff4;border-color:#f5cedb;color:#993556}
+button.k-slate{background:#eaeef4;border-color:#cdd5e2;color:#33405c}
+button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
+.pvfull{position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column}
+.pvfull-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #eef0f6;background:#fff}
+.pvfull-bar b{font-size:15px}
+.pvfull-bar button{background:#eef0ff;color:#425AEF;font-size:14px;padding:8px 18px;border-radius:9px;font-weight:500}
+.pvfull-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 18px 90px;font-size:15.5px;line-height:1.9;color:#1f2233}
+.pvfull-body img{max-width:100%;border-radius:10px;display:block;margin:0 auto}
+.pvfull-body h2{font-size:18px;margin:1.1em 0 .4em}
+.pvfull-body h3{font-size:16px;margin:.9em 0 .3em}
+.pvfull-body h1{font-size:21px}
+.pvfull-body blockquote{border-left:3px solid #dfe2ee;margin:12px 0;padding:2px 0 2px 12px;color:#5b6076}
+.pvfull-body hr{border:0;border-top:1px solid #eef0f6;margin:18px 0}
+.pvfull-body li{margin-left:20px}
 .ebar-tip{font-size:12px;color:#9aa0b4;margin:2px 0 0}
 .pv-note{border-left:3px solid #378ADD;background:#f4f8fe;border-radius:0 9px 9px 0;padding:10px 12px;margin:10px 0}
 .pv-note.orange{border-left-color:#EF9F27;background:#fef8ee}
@@ -134,21 +153,20 @@ footer a{color:#425AEF}
     </div>
     <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
     <div class="ebar cards">
-      <button onclick="card('note')"><i class="dot" style="background:#378ADD"></i>提示框</button>
-      <button onclick="card('warn')"><i class="dot" style="background:#EF9F27"></i>警告框</button>
-      <button onclick="card('fold')"><i class="dot" style="background:#1D9E75"></i>折叠块</button>
-      <button onclick="card('lead')"><i class="dot" style="background:#7F77DD"></i>大字引言</button>
-      <button onclick="card('cap')"><i class="dot" style="background:#888780"></i>图注</button>
-      <button onclick="card('video')"><i class="dot" style="background:#D4537E"></i>视频</button>
-      <button onclick="card('code')"><i class="dot" style="background:#5F5E5A"></i>代码块</button>
-      <button onclick="document.getElementById('pic').click()"><i class="dot" style="background:#425AEF"></i>图片</button>
+      <button class="k-blue" onclick="card('note')"><i class="dot"></i>提示框</button>
+      <button class="k-orange" onclick="card('warn')"><i class="dot"></i>警告框</button>
+      <button class="k-green" onclick="card('fold')"><i class="dot"></i>折叠块</button>
+      <button class="k-purple" onclick="card('lead')"><i class="dot"></i>大字引言</button>
+      <button class="k-gray" onclick="card('cap')"><i class="dot"></i>图注</button>
+      <button class="k-pink" onclick="card('video')"><i class="dot"></i>视频</button>
+      <button class="k-slate" onclick="card('code')"><i class="dot"></i>代码块</button>
+      <button class="k-indigo" onclick="document.getElementById('pic').click()"><i class="dot"></i>图片</button>
       <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
     </div>
     <div class="tabs">
       <button id="tabEdit" class="on" onclick="showTab('edit')">编辑</button>
-      <button id="tabView" onclick="showTab('view')">预览</button>
+      <button id="tabView" onclick="showTab('view')">全屏预览</button>
     </div>
-    <div class="preview" id="preview"></div>
     <p class="ebar-tip">上面的按钮点一下就插好了，不用记语法；选中一段文字再点「加粗 / 居中」会直接套在那段上。代码块第一行可以写语言名（js、bash、python），发布后右上角自带复制按钮。</p>
     <p class="hint">图片会自动压缩上传并插到光标处。GIF 保留动画；iPhone 的 HEIC 会转成 JPG。</p>
   </div>
@@ -184,6 +202,11 @@ footer a{color:#425AEF}
   </div>
 
   <footer>内容会先自动存成草稿留在手机里，切到别的应用再回来也不会丢。<br>由你自己的博客管理后台生成</footer>
+</div>
+
+<div class="pvfull" id="pvfull" hidden>
+  <div class="pvfull-bar"><b>预览</b><button onclick="closePreview()">关闭</button></div>
+  <div class="pvfull-body" id="pvfullBody"></div>
 </div>
 
 <script>
@@ -400,13 +423,20 @@ function renderPreview(){
   s=s.replace(/<p class="figcap">([\s\S]*?)<\/p>/g,function(_,t){return keep('<div class="pv-cap">'+t+'</div>')});
   var html='<p>'+md2html(s)+'</p>';
   html=html.replace(/\u0001(\d+)\u0001/g,function(_,i){return box[+i]||''});
-  $('#preview').innerHTML=$('#body').value.trim()?html:'<p style="color:#9aa0b4">还没写内容</p>';
+  $('#pvfullBody').innerHTML=$('#body').value.trim()?html:'<p style="color:#9aa0b4">还没写内容</p>';
 }
-function showTab(which){
-  $('#tabEdit').className=which==='edit'?'on':'';
-  $('#tabView').className=which==='view'?'on':'';
-  if(which==='view'){ renderPreview(); $('#preview').style.display='block'; $('#body').style.display='none' }
-  else{ $('#preview').style.display='none'; $('#body').style.display='block' }
+function showTab(which){ if(which==='view') openPreview(); else closePreview() }
+function openPreview(){
+  renderPreview();
+  $('#tabEdit').className=''; $('#tabView').className='on';
+  $('#pvfull').hidden=false;
+  $('#pvfullBody').scrollTop=0;
+  document.body.style.overflow='hidden';
+}
+function closePreview(){
+  $('#tabEdit').className='on'; $('#tabView').className='';
+  $('#pvfull').hidden=true;
+  document.body.style.overflow='';
 }
 
 // ---------- 编辑器：选中就包住，没选中就插入并选中占位文字 ----------
