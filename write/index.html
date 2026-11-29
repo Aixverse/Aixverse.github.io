@@ -294,7 +294,12 @@ async function saveCloudDraft(){
     var text=serializeFM(meta)+'\n\n'+$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'')+'\n';
     var path, sha;
     if(editing && editing.kind==='draft'){ path=editing.path; sha=editing.sha }
-    else { path=await pickPath(title,'draft') }
+    else {
+      // 同名草稿已存在就更新它，不要另存一份 -1
+      var guess='source/_drafts/'+safeName(title)+'.md';
+      try{ var ex=await gh('GET','/contents/'+encPath(guess)+'?ref='+BRANCH); path=guess; sha=ex.sha }
+      catch(e){ path=await pickPath(title,'draft') }
+    }
     var r=await gh('PUT','/contents/'+encPath(path),{
       message:'保存草稿：'+title, content:b64utf8(text), branch:BRANCH, sha:sha});
     var newSha=(r&&r.content&&r.content.sha)||sha;
