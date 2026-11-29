@@ -83,6 +83,25 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
 .pvfull-body blockquote{border-left:3px solid #dfe2ee;margin:12px 0;padding:2px 0 2px 12px;color:#5b6076}
 .pvfull-body hr{border:0;border-top:1px solid #eef0f6;margin:18px 0}
 .pvfull-body li{margin-left:20px}
+.bodybtn{border:1px solid #dfe2ee;border-radius:12px;background:#fbfcff;padding:13px 14px;cursor:pointer}
+.bodybtn:active{background:#eef0ff;border-color:#c9d1ff}
+.bodybtn-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.bodybtn-n{font-size:12px;font-weight:400;color:#8b90a4}
+.bodybtn-p{margin-top:5px;font-size:13px;color:#6b7186;line-height:1.6;max-height:44px;overflow:hidden}
+.efull{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;background:#fff;height:100vh;height:100dvh}
+.efull-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #eef0f6;background:#fff}
+.ef-close{background:#f1f2f7;color:#1f2233;font-size:14px;font-weight:600;padding:8px 16px;border-radius:9px}
+.ef-stat{font-size:12.5px;color:#8b90a4}
+.efull .ebar.fmt{position:static;margin:0;border-bottom:1px solid #eef0f6;padding:8px 12px;background:#fbfcff}
+#efull textarea{flex:1;min-height:0;border:0;border-radius:0;background:#fff;padding:14px 16px;font-size:16.5px;line-height:1.95;resize:none}
+#efull textarea:focus{background:#fff;border:0}
+.efoot{flex:none;border-top:1px solid #eef0f6;background:#fbfcff;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.efoot .ebar.cards{border:0;margin:0;padding:0 0 9px;gap:6px}
+.efoot .ebar.cards button{font-size:12px;padding:6px 9px;gap:4px}
+.ef-acts{display:flex;gap:8px}
+.ef-acts button{flex:1;padding:13px 8px;font-size:15px;font-weight:600}
+.ef-acts .primary{flex:1.3;background:#425AEF;color:#fff}
+.efoot .status{margin-top:9px;font-size:13px;max-height:110px;overflow-y:auto}
 .ebar-tip{font-size:12px;color:#9aa0b4;margin:2px 0 0}
 .pv-note{border-left:3px solid #378ADD;background:#f4f8fe;border-radius:0 9px 9px 0;padding:10px 12px;margin:10px 0}
 .pv-note.orange{border-left-color:#EF9F27;background:#fef8ee}
@@ -140,35 +159,11 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <label>标签（可留空，多个用逗号隔开）</label>
     <input id="tags" placeholder="例如：随笔, 照片">
     <label>正文</label>
-    <div class="ebar fmt">
-      <button onclick="fmt('h2')">大标题</button>
-      <button onclick="fmt('h3')">小标题</button>
-      <button onclick="fmt('bold')"><b>加粗</b></button>
-      <button onclick="fmt('italic')"><i>斜体</i></button>
-      <button onclick="fmt('list')">列表</button>
-      <button onclick="fmt('quote')">引用</button>
-      <button onclick="fmt('link')">链接</button>
-      <button onclick="fmt('hr')">分割线</button>
-      <button onclick="fmt('center')">居中</button>
+    <div class="bodybtn" onclick="openEditor()">
+      <div class="bodybtn-t">写正文<span class="bodybtn-n" id="bodyStat">还没写</span></div>
+      <div class="bodybtn-p" id="bodyPrev">点一下进入全屏编辑，排版按钮和样式卡片都在里面</div>
     </div>
-    <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
-    <div class="ebar cards">
-      <button class="k-blue" onclick="card('note')"><i class="dot"></i>提示框</button>
-      <button class="k-orange" onclick="card('warn')"><i class="dot"></i>警告框</button>
-      <button class="k-green" onclick="card('fold')"><i class="dot"></i>折叠块</button>
-      <button class="k-purple" onclick="card('lead')"><i class="dot"></i>大字引言</button>
-      <button class="k-gray" onclick="card('cap')"><i class="dot"></i>图注</button>
-      <button class="k-pink" onclick="card('video')"><i class="dot"></i>视频</button>
-      <button class="k-slate" onclick="card('code')"><i class="dot"></i>代码块</button>
-      <button class="k-indigo" onclick="document.getElementById('pic').click()"><i class="dot"></i>图片</button>
-      <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
-    </div>
-    <div class="tabs">
-      <button id="tabEdit" class="on" onclick="showTab('edit')">编辑</button>
-      <button id="tabView" onclick="showTab('view')">全屏预览</button>
-    </div>
-    <p class="ebar-tip">上面的按钮点一下就插好了，不用记语法；选中一段文字再点「加粗 / 居中」会直接套在那段上。代码块第一行可以写语言名（js、bash、python），发布后右上角自带复制按钮。</p>
-    <p class="hint">图片会自动压缩上传并插到光标处。GIF 保留动画；iPhone 的 HEIC 会转成 JPG。</p>
+    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中…），下排是样式卡片，底部可以直接预览、存草稿、发布。图片会自动压缩上传并插到光标处。</p>
   </div>
 
   <div class="card">
@@ -204,6 +199,44 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
   <footer>内容会先自动存成草稿留在手机里，切到别的应用再回来也不会丢。<br>由你自己的博客管理后台生成</footer>
 </div>
 
+<div class="efull" id="efull" hidden>
+  <div class="efull-bar">
+    <button class="ef-close" onclick="closeEditor()">完成</button>
+    <span class="ef-stat" id="efStat">0 字</span>
+  </div>
+  <div class="ebar fmt">
+    <button onclick="fmt('h2')">大标题</button>
+    <button onclick="fmt('h3')">小标题</button>
+    <button onclick="fmt('bold')"><b>加粗</b></button>
+    <button onclick="fmt('italic')"><i>斜体</i></button>
+    <button onclick="fmt('list')">列表</button>
+    <button onclick="fmt('quote')">引用</button>
+    <button onclick="fmt('link')">链接</button>
+    <button onclick="fmt('hr')">分割线</button>
+    <button onclick="fmt('center')">居中</button>
+  </div>
+  <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
+  <div class="efoot">
+    <div class="ebar cards">
+      <button class="k-blue" onclick="card('note')"><i class="dot"></i>提示框</button>
+      <button class="k-orange" onclick="card('warn')"><i class="dot"></i>警告框</button>
+      <button class="k-green" onclick="card('fold')"><i class="dot"></i>折叠块</button>
+      <button class="k-purple" onclick="card('lead')"><i class="dot"></i>大字引言</button>
+      <button class="k-gray" onclick="card('cap')"><i class="dot"></i>图注</button>
+      <button class="k-pink" onclick="card('video')"><i class="dot"></i>视频</button>
+      <button class="k-slate" onclick="card('code')"><i class="dot"></i>代码块</button>
+      <button class="k-indigo" onclick="document.getElementById('pic').click()"><i class="dot"></i>图片</button>
+      <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
+    </div>
+    <div class="ef-acts">
+      <button class="soft" onclick="openPreview()">预览</button>
+      <button class="soft" id="efDraft" onclick="saveCloudDraft()">存草稿</button>
+      <button class="primary" id="efPub" onclick="efPublish()">发布</button>
+    </div>
+    <div class="status" id="efStatus"></div>
+  </div>
+</div>
+
 <div class="pvfull" id="pvfull" hidden>
   <div class="pvfull-bar"><b>预览</b><button onclick="closePreview()">关闭</button></div>
   <div class="pvfull-body" id="pvfullBody"></div>
@@ -213,6 +246,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
 var OWNER='Aixverse', REPO='Aixverse.github.io', BRANCH='source';
 var $=function(s){return document.querySelector(s)};
 var DRAFT='wb_post_draft', TOK='wb_gh_token';
+var working=false;  // 防止全屏编辑器和页面上的按钮各点一次造成重复提交
 
 function token(){return localStorage.getItem(TOK)||''}
 function saveToken(){
@@ -237,7 +271,12 @@ function b64utf8(str){
   for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
-function status(html,cls){var e=$('#status');e.style.display='block';e.innerHTML=html;e.className='status '+(cls||'')}
+function status(html,cls){
+  ['#status','#efStatus'].forEach(function(s){
+    var e=$(s); if(!e) return;
+    e.style.display='block'; e.innerHTML=html; e.className='status '+(cls||'');
+  });
+}
 function toast(msg){status(msg,'err')}
 
 async function gh(method,path,body){
@@ -284,6 +323,8 @@ async function publish(){
   var title=$('#title').value.trim();
   if(!title) return toast('先写个标题');
   if(!$('#body').value.trim()) return toast('正文还是空的');
+  if(working) return;
+  working=true;
   var btn=$('#btnPub'); btn.disabled=true; btn.textContent='正在提交…';
   status('正在提交到 GitHub…');
   var body=$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'');
@@ -335,6 +376,7 @@ async function publish(){
   }catch(e){
     toast('提交失败：'+e.message+'<br><br>如果提示 sha / conflict，说明这篇在电脑上也改过，去「文章管理」刷新后再试。');
   }finally{
+    working=false;
     btn.disabled=false;
     btn.textContent = (editing && editing.kind==='post') ? '保存修改' : (editing && editing.kind==='draft' ? '发布这篇草稿' : '发布到博客');
   }
@@ -347,6 +389,8 @@ async function saveCloudDraft(){
   var title=$('#title').value.trim();
   if(!title && !$('#body').value.trim()) return toast('先写点东西再存草稿');
   if(!title) title='无标题草稿';
+  if(working) return;
+  working=true;
   var btn=$('#btnDraft'); btn.disabled=true; btn.textContent='保存中…';
   status('正在保存草稿…');
   try{
@@ -378,6 +422,7 @@ async function saveCloudDraft(){
   }catch(e){
     toast('保存草稿失败：'+e.message);
   }finally{
+    working=false;
     btn.disabled=false; btn.textContent='存草稿';
   }
 }
@@ -425,18 +470,54 @@ function renderPreview(){
   html=html.replace(/\u0001(\d+)\u0001/g,function(_,i){return box[+i]||''});
   $('#pvfullBody').innerHTML=$('#body').value.trim()?html:'<p style="color:#9aa0b4">还没写内容</p>';
 }
-function showTab(which){ if(which==='view') openPreview(); else closePreview() }
+// ---------- 全屏编辑 ----------
+function openEditor(){
+  $('#efull').hidden=false;
+  document.body.style.overflow='hidden';
+  updateStat();
+  var t=$('#body'), atEnd=!t.value;
+  setTimeout(function(){
+    t.focus();
+    if(atEnd){ t.selectionStart=t.selectionEnd=0 }
+    t.scrollTop=t.scrollHeight;
+  },90);
+}
+function closeEditor(){
+  $('#efull').hidden=true;
+  document.body.style.overflow='';
+  saveDraft();
+  updateStat();
+}
+async function efPublish(){
+  await publish();
+  // 发布成功时 publish() 会把正文清空，这时收回全屏；失败则留在编辑器里，内容不丢
+  if(!$('#body').value.trim() && $('#efull') && !$('#efull').hidden){
+    $('#efull').hidden=true;
+    document.body.style.overflow='';
+    updateStat();
+  }
+}
+function updateStat(){
+  var v=$('#body').value, n=v.replace(/\s/g,'').length, s=v.trim();
+  if($('#efStat')) $('#efStat').textContent = n?(n+' 字'):'空';
+  if($('#bodyStat')) $('#bodyStat').textContent = s?(n+' 字'):'还没写';
+  if($('#bodyPrev')) $('#bodyPrev').textContent = s
+    ? s.replace(/\n+/g,' ').slice(0,56)+(s.length>56?'…':'')
+    : '点一下进入全屏编辑，排版按钮和样式卡片都在里面';
+}
 function openPreview(){
   renderPreview();
-  $('#tabEdit').className=''; $('#tabView').className='on';
   $('#pvfull').hidden=false;
   $('#pvfullBody').scrollTop=0;
   document.body.style.overflow='hidden';
 }
 function closePreview(){
-  $('#tabEdit').className='on'; $('#tabView').className='';
   $('#pvfull').hidden=true;
-  document.body.style.overflow='';
+  if($('#efull') && !$('#efull').hidden){
+    setTimeout(function(){ $('#body').focus() },60);
+  } else {
+    document.body.style.overflow='';
+  }
 }
 
 // ---------- 编辑器：选中就包住，没选中就插入并选中占位文字 ----------
@@ -544,6 +625,7 @@ async function insertImage(file){
 }
 function saveDraft(){
   try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}))}catch(e){}
+  updateStat();
 }
 function loadDraft(){
   try{var d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;
@@ -762,6 +844,7 @@ function editItem(kind,i){
   $('#editBarText').textContent = kind==='draft' ? ('正在写草稿《'+p.title+'》，不会公开') : ('正在修改《'+p.title+'》');
   $('#status').style.display='none';
   switchView('write');
+  openEditor();
 }
 function cancelEdit(){
   editing=null;
@@ -770,6 +853,8 @@ function cancelEdit(){
   $('#editBar').hidden=true;
   $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
   try{localStorage.removeItem(DRAFT)}catch(e){}
+  updateStat();
+  if($('#efull')){ $('#efull').hidden=true; document.body.style.overflow='' }
   if(token()&&!$('#viewManage').hidden) loadManage();
 }
 function newPost(){
@@ -777,7 +862,7 @@ function newPost(){
   switchView('write');
 }
 
-tokenState(); loadDraft();
+tokenState(); loadDraft(); updateStat();
 </script>
 </body>
 </html>
