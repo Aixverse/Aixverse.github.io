@@ -20,6 +20,7 @@ input,textarea{width:100%;border:1px solid #dfe2ee;border-radius:10px;padding:11
 input:focus,textarea:focus{border-color:#425AEF;background:#fff}
 textarea{min-height:240px;resize:vertical;line-height:1.8}
 input[type=file]{display:none}
+#pic{display:block;position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-family:inherit;cursor:pointer}
 .primary{background:#425AEF;color:#fff;font-weight:600;flex:1;min-width:150px}
@@ -225,7 +226,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <button class="k-gray" onclick="card('cap')"><i class="dot"></i>图注</button>
       <button class="k-pink" onclick="card('video')"><i class="dot"></i>视频</button>
       <button class="k-slate" onclick="card('code')"><i class="dot"></i>代码块</button>
-      <button class="k-indigo" onclick="document.getElementById('pic').click()"><i class="dot"></i>图片</button>
+      <button class="k-indigo" onclick="pickImage()"><i class="dot"></i>图片</button>
       <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
     </div>
     <div class="ef-acts">
@@ -342,7 +343,7 @@ async function publish(){
         message:'修改文章：'+title, content:b64utf8(text), branch:BRANCH, sha:editing.sha});
       editing=null;
       $('#editBar').hidden=true;
-      $('#btnDraft').hidden=false;
+      $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
       $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
       status('<span class="ok">《'+esc(title)+'》已保存</span>，GitHub 正在重新构建，约 1～3 分钟后网站更新。<br><br><a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
@@ -360,7 +361,7 @@ async function publish(){
         message:'草稿发布：'+title, content:b64utf8(serializeFM(meta)+'\n\n'+body+'\n'), branch:BRANCH});
       try{ await gh('DELETE','/contents/'+encPath(editing.path),{message:'草稿转为正式文章：'+title,sha:editing.sha,branch:BRANCH}) }catch(e){}
       editing=null;
-      $('#editBar').hidden=true; $('#btnDraft').hidden=false;
+      $('#editBar').hidden=true; $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
       $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
       status('<span class="ok">草稿《'+esc(title)+'》已发布！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
@@ -585,43 +586,76 @@ function readFile(file){
 function compress(file){
   return new Promise(function(res){
     var name=(file.name||'').toLowerCase();
-    if(/\.gif$/i.test(name)){ readFile(file).then(function(u){res({dataUrl:u,ext:'gif'})}); return }
+    if(/\.gif$/i.test(name)){ readFile(file).then(function(u){res({dataUrl:u,ext:'gif'})},function(){res(null)}); return }
     readFile(file).then(function(dataUrl){
       var img=new Image();
       img.onload=function(){
-        var max=1600, w=img.width, h=img.height;
-        if(w>max){h=Math.round(h*max/w);w=max}
-        var c=document.createElement('canvas');c.width=w;c.height=h;
-        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
-        res({dataUrl:c.toDataURL('image/jpeg',0.82),ext:'jpg'});
+        try{
+          var max=1600, w=img.width, h=img.height;
+          if(w>max){h=Math.round(h*max/w);w=max}
+          var c=document.createElement('canvas');c.width=w;c.height=h;
+          var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+          res({dataUrl:c.toDataURL('image/jpeg',0.82),ext:'jpg'});
+        }catch(err){ res(null) }
       };
-      img.onerror=function(){res({dataUrl:dataUrl,ext:(name.split('.').pop()||'jpg').replace('jpeg','jpg')})};
+      img.onerror=function(){res(null)};   // 解不出来就别把坏文件传上去
       img.src=dataUrl;
-    });
+    },function(){res(null)});
   });
 }
-async function insertImage(file){
-  if(!file) return;
-  var ext=(file.name.split('.').pop()||'').toLowerCase();
-  if(['mov','mp4','m4v','avi'].includes(ext)) return toast('实况照片的视频部分不能当图片，请在「照片」里导出为 GIF 或截图');
-  if(['heic','heif'].includes(ext)){
-    try{
-      var d=await readFile(file);
-      var im=await new Promise(function(res){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=d});
-      if(!im) return toast('这张 HEIC 无法在浏览器里读取，请先在「照片」里导出为 JPG');
-    }catch(e){return toast('HEIC 读取失败，请导出为 JPG 再上传')}
+var imgCaret=null;
+function pickImage(){
+  var c=caret();
+  imgCaret={s:c.s,e:c.e};   // 先记住光标位置：选完图回来时它可能已经被系统重置
+  var inp=$('#pic');
+  if(!inp) return toast('图片入口没找到，刷新一下页面再试');
+  inp.click();
+}
+function errText(e){
+  var m=String((e&&e.message)||e||'未知错误');
+  if(/401|Bad credentials/i.test(m)) return '令牌无效或过期了，回上面重新保存一次令牌';
+  if(/403/.test(m)) return '令牌没有写权限，重新生成时要勾选 public_repo';
+  if(/404/.test(m)) return '找不到仓库或分支，检查仓库名是否还是 Aixverse/Aixverse.github.io';
+  if(/41[0-9]|too large|payload/i.test(m)) return '文件太大被 GitHub 拒了，换小一点的图再试';
+  if(/422/.test(m)) return '这张图没有被接受，可能是格式问题，试试截图后再传';
+  if(/Failed to fetch|NetworkError/i.test(m)) return '网络断了，连上再试一次';
+  return m;
+}
+function insertImageMarkdown(src){
+  var el=$('#body'), v=el.value;
+  var pos=(imgCaret&&imgCaret.s>=0&&imgCaret.s<=v.length)?imgCaret.s:v.length;
+  imgCaret=null;
+  // 光标停在句子中间时，把图片挪到这一行之后，别把句子劈成两半
+  if(pos>0 && pos<v.length && v[pos-1]!=='\n'){
+    var nl=v.indexOf('\n',pos);
+    pos = nl<0 ? v.length : nl+1;
   }
-  status('正在压缩并上传图片…');
+  var before=v.slice(0,pos);
+  var lead = before==='' ? '' : (/\n\n$/.test(before) ? '' : (/\n$/.test(before) ? '\n' : '\n\n'));
+  var line='![图片]('+src+')';
+  var np=pos+lead.length+line.length+1;
+  replaceRange(pos,pos,lead+line+'\n',np,np);
+}
+async function insertImage(file){
+  var inp=$('#pic'); if(inp) inp.value='';   // 先清空，才能连着选同一张图
+  if(!file) return;
+  if(file.size>25*1024*1024) return toast('这张图 '+Math.round(file.size/1048576)+'MB，太大了，手机上传容易失败。先截图或压缩再传。');
+  var ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(['mov','mp4','m4v','avi'].includes(ext)) return toast('这是实况照片的视频部分，请在相册里导出为 GIF 或截图');
+  status('正在读取图片…');
   try{
     var out=await compress(file);
-    var d=new Date(), folder=String(d.getFullYear())+pad(d.getMonth()+1);
+    if(!out) throw new Error('这张图片浏览器解码失败（常见于 HEIC），请在相册里导出为 JPG 再传');
+    status('正在上传（约 '+Math.max(1,Math.round(out.dataUrl.length*0.75/1024))+' KB）…');
+    var d=new Date(), folder=''+d.getFullYear()+pad(d.getMonth()+1);
     var fname=Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+out.ext;
     var path='source/img/'+folder+'/'+fname;
     await gh('PUT','/contents/'+encPath(path),{message:'手机插图',content:out.dataUrl.split(',')[1],branch:BRANCH});
-    insertAtCursor('\n![图片](/img/'+folder+'/'+fname+')\n');
+    insertImageMarkdown('/img/'+folder+'/'+fname);
     status('<span class="ok">图片已插入</span>，继续写吧。发布文章时会一起上线。','ok');
-  }catch(e){toast('图片上传失败：'+e.message)}
-  $('#pic').value='';
+  }catch(e){
+    toast('图片没传上去：'+errText(e)+'<br><br>图还在你相册里，可以再点一次「图片」重试。');
+  }
 }
 function saveDraft(){
   try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}))}catch(e){}
@@ -840,6 +874,7 @@ function editItem(kind,i){
   $('#btnPub').textContent = kind==='draft' ? '发布这篇草稿' : '保存修改';
   // 已发布的文章直接「保存修改」即可，不再显示「存草稿」，避免误存成两份
   $('#btnDraft').hidden = (kind==='post');
+  $('#efDraft').hidden = (kind==='post');
   $('#editBar').hidden=false;
   $('#editBarText').textContent = kind==='draft' ? ('正在写草稿《'+p.title+'》，不会公开') : ('正在修改《'+p.title+'》');
   $('#status').style.display='none';
@@ -849,7 +884,7 @@ function editItem(kind,i){
 function cancelEdit(){
   editing=null;
   $('#btnPub').textContent='发布到博客';
-  $('#btnDraft').hidden=false;
+  $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
   $('#editBar').hidden=true;
   $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
   try{localStorage.removeItem(DRAFT)}catch(e){}
