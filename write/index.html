@@ -91,14 +91,14 @@ footer a{color:#425AEF}
       <button class="ghost" onclick="openWebCommit()">不想填令牌？去 GitHub 网页提交</button>
     </div>
     <div class="status" id="status"></div>
-    <p class="hint">发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
+    <p class="hint">发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
   </div>
 
   <footer>内容会先自动存成草稿留在手机里，切到别的应用再回来也不会丢。<br>由你自己的博客管理后台生成</footer>
 </div>
 
 <script>
-var OWNER='Aixverse', REPO='aixverse.github.io', BRANCH='source';
+var OWNER='Aixverse', REPO='Aixverse.github.io', BRANCH='source';
 var $=function(s){return document.querySelector(s)};
 var DRAFT='wb_post_draft', TOK='wb_gh_token';
 
@@ -162,7 +162,7 @@ async function publish(){
   status('正在提交到 GitHub…');
   try{
     await gh('PUT','/contents/'+encPath(a.path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
-    status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+    status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
     localStorage.removeItem(DRAFT);
     $('#body').value=''; $('#title').value='';
   }catch(e){ toast('发布失败：'+e.message+'<br><br>常见原因：令牌过期或没勾 public_repo。') }
