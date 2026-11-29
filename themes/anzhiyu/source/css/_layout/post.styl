@@ -149,7 +149,10 @@ blockquote {
       if hexo-config('icons.fontawesome')
         @extend .fontawesomeIcon
       else
-        @extend .anzhiyufont
+        font-family: "anzhiyufont"
+        font-style: normal
+        -webkit-font-smoothing: antialiased
+        -moz-osx-font-smoothing: grayscale
       content: '\f0c1'
       float: right
       color: var(--headline-presudo)
@@ -392,7 +395,10 @@ blockquote {
           @extend .fontawesomeIcon
           content: '\f071'
         else
-          @extend .anzhiyufont
+          font-family: "anzhiyufont"
+          font-style: normal
+          -webkit-font-smoothing: antialiased
+          -moz-osx-font-smoothing: grayscale
           content: '\e66f'
         position: absolute
         top: 50%

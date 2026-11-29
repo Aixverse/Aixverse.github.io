@@ -1,0 +1,104 @@
+# 内置卡片开关与背景（后台生成）
+items:
+  - id: 'welcome'
+    selector: '.myInfoAndSayHello'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'intro'
+    selector: '.aboutsiteTips'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'hello'
+    selector: '.hello-about'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'skills'
+    selector: '.author-content-item.skills'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'careers'
+    selector: '.author-content-item.careers'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'statistic'
+    selector: '.about-statistic'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'map'
+    selector: '.author-content-item.map'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'selfInfo'
+    selector: '.author-content-item.selfInfo'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'personalities'
+    selector: '.author-content-item.personalities'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'myphoto'
+    selector: '.author-content-item.myphoto'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'maxim'
+    selector: '.author-content-item.maxim'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'buff'
+    selector: '.author-content-item.buff'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'game'
+    selector: '.author-content-item.game-yuanshen'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'comic'
+    selector: '.author-content-item.comic-content'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'like'
+    selector: '.author-content-item.like-technology'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'music'
+    selector: '.author-content-item.like-music'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60
+  - id: 'reward'
+    selector: '.author-content-item.reward'
+    enable: true
+    bgColor: ''
+    bgImage: ''
+    imgOpacity: 60

@@ -94,7 +94,10 @@
         if hexo-config('icons.fontawesome')
           @extend .fontawesomeIcon
         else
-          @extend .anzhiyufont
+          font-family: "anzhiyufont"
+          font-style: normal
+          -webkit-font-smoothing: antialiased
+          -moz-osx-font-smoothing: grayscale
 
   for $type in $note-types
     &.{$type}

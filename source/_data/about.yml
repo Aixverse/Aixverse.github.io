@@ -1,0 +1,88 @@
+# AnZhiYu 主题「关于我」卡片配置（由后台生成，改完记得点发布）
+- subtitle: '记录生活，分享热爱'
+  avatarImg: '/img/avatar.jpg'
+  name: '博主'
+  description: '一名热爱分享的博主，记录生活点滴与技术探索'
+  helloAbout: '你好，很高兴认识你👋'
+  avatarSkills:
+    left:
+      - '热爱生活'
+      - '前端开发'
+    right:
+      - '分享技术'
+      - '持续学习'
+  aboutsiteTips:
+    tips: '一句话介绍'
+    title1: '我是一名'
+    title2: '热爱分享的博主'
+    word:
+      - '保持热爱'
+      - '奔赴山海'
+      - '记录生活'
+      - '分享美好'
+  careers:
+    tips: '追求'
+    title: '源于热爱而去创造'
+    list:
+      - desc: '用技术记录生活'
+        color: '#7389FF'
+      - desc: '把想法变成作品'
+        color: '#49b1f5'
+    img: '/img/covers/cover1.jpg'
+  skillsTips:
+    tips: '技能'
+    title: '开启创造力'
+  statistic:
+    cover: /img/covers/cover2.jpg
+    link: /about/
+    text: 关于本站
+  map:
+    background: /img/bg/home_bg.jpg
+    backgroundDark: /img/bg/home_bg.jpg
+    title: '现在位于'
+    StrengthenTitle: '中国'
+  selfInfo:
+    selfInfoTips1: '出生于'
+    selfInfoContentYear: 2000
+    selfInfoTips2: '现居'
+    selfInfoContent2: '中国'
+    selfInfoTips3: '职业'
+    selfInfoContent3: '博主'
+  personalities:
+    author_name: '博主'
+    personality_type: '探索者'
+    personality_type_color: "#7389FF"
+    photo_url: /img/covers/cover3.jpg
+    personality_img: /img/covers/cover4.jpg
+    name_url: https://www.16personalities.com/
+  maxim:
+    maxim_tips: '座右铭'
+    maxim_top: '保持热爱'
+    maxim_bottom: '奔赴山海'
+  buff:
+    buff_tips: '当前状态'
+    buff_top: '正在'
+    buff_bottom: '持续学习与分享'
+  game:
+    game_tips: '娱乐'
+    game_title: '偶尔游戏'
+    game_uid: '放松一下'
+    game_bg: /img/covers/cover5.jpg
+  comic:
+    comic_tips: 兴趣
+    comic_title: 喜欢的作品
+    comic_list: []
+  like:
+    like_tips: '喜欢'
+    like_title: '热爱技术与设计'
+    like_bottom: '用代码实现想法，用设计表达态度'
+    like_bg: /img/covers/cover1.jpg
+  music:
+    music_tips: '音乐'
+    music_title: '听着歌写代码'
+    music_link: /music/
+    music_bg: /img/covers/cover2.jpg
+  reward_list:
+    - name: '感谢支持'
+      amount: 1
+      datatime: '2026-01-01 00:00:00'

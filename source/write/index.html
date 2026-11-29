@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#425AEF">
+<title>手机写文章</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f5f6fa;color:#1f2233;font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;padding:0 0 40px}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+header{background:#425AEF;color:#fff;padding:22px 18px 18px;border-radius:0 0 18px 18px}
+header h1{margin:0;font-size:19px;font-weight:600}
+header p{margin:6px 0 0;font-size:13px;opacity:.85}
+.card{background:#fff;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(30,40,90,.06)}
+.card h2{font-size:15px;font-weight:600;margin:0 0 10px}
+label{display:block;font-size:13px;color:#5b6076;margin:12px 0 5px}
+input,textarea{width:100%;border:1px solid #dfe2ee;border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit;background:#fbfcff;color:#1f2233;outline:none}
+input:focus,textarea:focus{border-color:#425AEF;background:#fff}
+textarea{min-height:240px;resize:vertical;line-height:1.8}
+input[type=file]{display:none}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-family:inherit;cursor:pointer}
+.primary{background:#425AEF;color:#fff;font-weight:600;flex:1;min-width:150px}
+.soft{background:#eef0ff;color:#425AEF}
+.ghost{background:#f1f2f7;color:#5b6076}
+button:active{opacity:.8}
+.hint{font-size:12.5px;color:#7a7f94;line-height:1.65;margin:9px 0 0}
+.ok{color:#0f7a52}.err{color:#c0392b}
+.status{margin-top:12px;font-size:14px;display:none;padding:11px 12px;border-radius:10px;background:#f4f6fc}
+.status a{color:#425AEF}
+details summary{cursor:pointer;font-size:14px;color:#425AEF;padding:4px 0}
+.preview{border:1px dashed #dfe2ee;border-radius:10px;padding:12px;margin-top:10px;background:#fbfcff;display:none;font-size:14px}
+.preview img{max-width:100%;border-radius:8px}
+.preview h1,.preview h2,.preview h3{margin:.6em 0 .3em}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs button{flex:1;background:#f1f2f7;color:#5b6076;padding:9px}
+.tabs button.on{background:#425AEF;color:#fff}
+footer{text-align:center;font-size:12px;color:#9095a8;margin-top:22px;line-height:1.8}
+footer a{color:#425AEF}
+</style>
+</head>
+<body>
+<header><h1>手机写文章</h1><p>填好标题正文，点一下发布，约 2 分钟后博客自动更新</p></header>
+<div class="wrap">
+
+  <div class="card">
+    <h2>第一次用：填一次 GitHub 令牌</h2>
+    <label>令牌（只存在这台手机的浏览器里）</label>
+    <input id="token" type="password" placeholder="ghp_ 开头的一串字符" autocomplete="off">
+    <div class="row">
+      <button class="soft" onclick="saveToken()">保存令牌</button>
+      <button class="ghost" onclick="clearToken()">清除</button>
+    </div>
+    <p class="hint" id="tokenState"></p>
+    <details>
+      <summary>令牌怎么拿？点开看（只需做一次）</summary>
+      <p class="hint">1. 手机浏览器打开 <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> 并登录<br>
+      2. 选「Generate new token (classic)」，备注填「手机写博客」，有效期选长一点<br>
+      3. 只勾选 <b>public_repo</b> 这一项，拉到最底点生成<br>
+      4. 复制那串 <code>ghp_...</code> 粘到上面，点「保存令牌」<br>
+      令牌不会发给我或任何第三方，页面只跟 GitHub 官方接口通信。别在公用手机上填；换手机时重新填一次即可。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>写点什么</h2>
+    <label>标题</label>
+    <input id="title" placeholder="例如：周末去了海边">
+    <label>分类（可留空，多个用逗号隔开）</label>
+    <input id="cats" placeholder="例如：生活">
+    <label>标签（可留空，多个用逗号隔开）</label>
+    <input id="tags" placeholder="例如：随笔, 照片">
+    <label>正文（支持 Markdown：# 标题、**加粗**、- 列表、&gt; 引用）</label>
+    <textarea id="body" placeholder="今天天气很好……"></textarea>
+    <div class="tabs">
+      <button id="tabEdit" class="on" onclick="showTab('edit')">编辑</button>
+      <button id="tabView" onclick="showTab('view')">预览</button>
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="row">
+      <button class="soft" onclick="document.getElementById('pic').click()">插入图片</button>
+      <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
+    </div>
+    <p class="hint">图片会一起传到博客里，自动插到光标位置。GIF 保留动画；iPhone 的 HEIC 会转成 JPG。</p>
+  </div>
+
+  <div class="card">
+    <button class="primary" id="btnPub" onclick="publish()">发布到博客</button>
+    <div class="row">
+      <button class="ghost" onclick="openWebCommit()">不想填令牌？去 GitHub 网页提交</button>
+    </div>
+    <div class="status" id="status"></div>
+    <p class="hint">发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
+  </div>
+
+  <footer>内容会先自动存成草稿留在手机里，切到别的应用再回来也不会丢。<br>由你自己的博客管理后台生成</footer>
+</div>
+
+<script>
+var OWNER='Aixverse', REPO='aixverse.github.io', BRANCH='source';
+var $=function(s){return document.querySelector(s)};
+var DRAFT='wb_post_draft', TOK='wb_gh_token';
+
+function token(){return localStorage.getItem(TOK)||''}
+function saveToken(){
+  var v=$('#token').value.trim();
+  if(!v) return alert('先把令牌粘进来');
+  localStorage.setItem(TOK,v); $('#token').value=''; tokenState();
+  alert('已保存到这台手机，接下来只要写文章点发布就行');
+}
+function clearToken(){localStorage.removeItem(TOK);$('#token').value='';tokenState()}
+function tokenState(){
+  $('#tokenState').innerHTML = token()
+    ? '<span class="ok">已保存令牌，可以直接发布。</span>'
+    : '<span class="err">还没填令牌。</span> 也可以点最下面「去 GitHub 网页提交」，不用令牌。';
+}
+function list(s){return s.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean)}
+function pad(n){return String(n).padStart(2,'0')}
+function nowStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+function safeName(s){return s.replace(/[\\/:*?"<>|\r\n]/g,'').trim().slice(0,40)||'文章'}
+function encPath(p){return p.split('/').map(encodeURIComponent).join('/')}
+function b64utf8(str){
+  var bytes=new TextEncoder().encode(str), bin='';
+  for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function status(html,cls){var e=$('#status');e.style.display='block';e.innerHTML=html;e.className='status '+(cls||'')}
+function toast(msg){status(msg,'err')}
+
+async function gh(method,path,body){
+  var t=token();
+  if(!t) throw new Error('还没填令牌，点上面「保存令牌」，或用「去 GitHub 网页提交」');
+  var r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+path,{
+    method:method,
+    headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
+    body:body===undefined?undefined:JSON.stringify(body)
+  });
+  var d={}; try{d=await r.json()}catch(e){}
+  if(!r.ok) throw new Error((d.message||'请求失败')+'（'+r.status+'）');
+  return d;
+}
+
+function buildArticle(){
+  var title=$('#title').value.trim(), body=$('#body').value;
+  var cats=list($('#cats').value), tags=list($('#tags').value);
+  var date=nowStr(new Date());
+  var fm='---\n'
+    +'title: '+JSON.stringify(title)+'\n'
+    +'date: '+date+'\n'
+    +(cats.length?'categories:\n'+cats.map(function(c){return '- '+JSON.stringify(c)}).join('\n')+'\n':'')
+    +(tags.length?'tags:\n'+tags.map(function(t){return '- '+JSON.stringify(t)}).join('\n')+'\n':'')
+    +'---\n\n'+body.replace(/\r\n/g,'\n')+'\n';
+  return {title:title,date:date,fm:fm,path:'source/_posts/'+date.slice(0,10)+'-'+safeName(title)+'.md'};
+}
+
+async function publish(){
+  var a=buildArticle();
+  if(!a.title) return toast('先写个标题');
+  if(!$('#body').value.trim()) return toast('正文还是空的');
+  var btn=$('#btnPub'); btn.disabled=true; btn.textContent='正在提交…';
+  status('正在提交到 GitHub…');
+  try{
+    await gh('PUT','/contents/'+encPath(a.path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
+    status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+    localStorage.removeItem(DRAFT);
+    $('#body').value=''; $('#title').value='';
+  }catch(e){ toast('发布失败：'+e.message+'<br><br>常见原因：令牌过期或没勾 public_repo。') }
+  finally{ btn.disabled=false; btn.textContent='发布到博客' }
+}
+
+function openWebCommit(){
+  var a=buildArticle();
+  if(!a.title) return toast('先写个标题');
+  var url='https://github.com/'+OWNER+'/'+REPO+'/new/'+BRANCH
+    +'?filename='+encodeURIComponent(a.path)+'&value='+encodeURIComponent(a.fm);
+  window.open(url,'_blank');
+  status('已打开 GitHub 网页，内容都帮你填好了，拉到最底点绿色「Commit changes」即可。');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function md2html(s){
+  return esc(s)
+    .replace(/^### (.*)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.*)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.*)$/gm,'<h1>$1</h1>')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img alt="$1" src="$2">')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/^[-*] (.*)$/gm,'<li>$1</li>')
+    .replace(/\n\n+/g,'</p><p>').replace(/\n/g,'<br>');
+}
+function showTab(which){
+  $('#tabEdit').className=which==='edit'?'on':'';
+  $('#tabView').className=which==='view'?'on':'';
+  if(which==='view'){$('#preview').style.display='block';$('#preview').innerHTML='<p>'+md2html($('#body').value)+'</p>';$('#body').style.display='none'}
+  else{$('#preview').style.display='none';$('#body').style.display='block'}
+}
+function insertAtCursor(text){
+  var el=$('#body'), s=el.selectionStart||el.value.length;
+  el.value=el.value.slice(0,s)+text+el.value.slice(el.selectionEnd||s);
+  el.focus(); el.selectionStart=el.selectionEnd=s+text.length;
+  saveDraft();
+}
+function readFile(file){
+  return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file)});
+}
+function compress(file){
+  return new Promise(function(res){
+    var name=(file.name||'').toLowerCase();
+    if(/\.gif$/i.test(name)){ readFile(file).then(function(u){res({dataUrl:u,ext:'gif'})}); return }
+    readFile(file).then(function(dataUrl){
+      var img=new Image();
+      img.onload=function(){
+        var max=1600, w=img.width, h=img.height;
+        if(w>max){h=Math.round(h*max/w);w=max}
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+        res({dataUrl:c.toDataURL('image/jpeg',0.82),ext:'jpg'});
+      };
+      img.onerror=function(){res({dataUrl:dataUrl,ext:(name.split('.').pop()||'jpg').replace('jpeg','jpg')})};
+      img.src=dataUrl;
+    });
+  });
+}
+async function insertImage(file){
+  if(!file) return;
+  var ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(['mov','mp4','m4v','avi'].includes(ext)) return toast('实况照片的视频部分不能当图片，请在「照片」里导出为 GIF 或截图');
+  if(['heic','heif'].includes(ext)){
+    try{
+      var d=await readFile(file);
+      var im=await new Promise(function(res){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=d});
+      if(!im) return toast('这张 HEIC 无法在浏览器里读取，请先在「照片」里导出为 JPG');
+    }catch(e){return toast('HEIC 读取失败，请导出为 JPG 再上传')}
+  }
+  status('正在压缩并上传图片…');
+  try{
+    var out=await compress(file);
+    var d=new Date(), folder=String(d.getFullYear())+pad(d.getMonth()+1);
+    var fname=Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+out.ext;
+    var path='source/img/'+folder+'/'+fname;
+    await gh('PUT','/contents/'+encPath(path),{message:'手机插图',content:out.dataUrl.split(',')[1],branch:BRANCH});
+    insertAtCursor('\n![图片](/img/'+folder+'/'+fname+')\n');
+    status('<span class="ok">图片已插入</span>，继续写吧。发布文章时会一起上线。','ok');
+  }catch(e){toast('图片上传失败：'+e.message)}
+  $('#pic').value='';
+}
+function saveDraft(){
+  try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}))}catch(e){}
+}
+function loadDraft(){
+  try{var d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;
+    $('#title').value=d.t||'';$('#cats').value=d.c||'';$('#tags').value=d.g||'';$('#body').value=d.b||'';
+  }catch(e){}
+}
+['title','cats','tags','body'].forEach(function(id){$('#'+id).addEventListener('input',saveDraft)});
+tokenState(); loadDraft();
+</script>
+</body>
+</html>

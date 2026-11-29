@@ -4,8 +4,8 @@
 
 # Site
 title: 我的博客
-subtitle: '记录生活，分享热爱'
-description: '一个属于我自己的小角落'
+subtitle: 记录生活，分享热爱
+description: 一个属于我自己的小角落
 keywords:
 author: 博主
 language: zh-CN
@@ -13,7 +13,8 @@ timezone: ''
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: http://example.com
+url: https://aixverse.github.io
+root: /
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
@@ -29,7 +30,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
-
+  - 'write/**'
 # Writing
 new_post_name: :title.md # File name of new posts
 default_layout: post

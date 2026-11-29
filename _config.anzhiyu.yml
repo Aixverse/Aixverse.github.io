@@ -24,7 +24,7 @@ menu:
 
 # nav相关配置
 nav:
-  enable: false
+  enable: true
   travelling: false
   clock: false
   menu:
@@ -52,7 +52,6 @@ nav:
         - name: 更多项目
           link: /about/
           icon: /img/covers/cover3.jpg
-
 # mourn （哀悼日，指定日期网站简单变灰，不包括滚动条）
 # 注意： 仅网站首页变灰，其他页面正常显示
 mourn:
@@ -264,10 +263,10 @@ post_copyright:
 reward:
   enable: true
   QR_code:
-    - img: https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-weichat.png
+    - img: /img/reward/wechat.png
       link:
       text: 微信
-    - img: https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-alipay.png
+    - img: /img/reward/alipay.png
       link:
       text: 支付宝
 
@@ -445,11 +444,11 @@ crisp:
 footer:
   owner:
     enable: true
-    since: 2020
+    since: 2026
   custom_text:
   runtime:
     enable: false
-    launch_time: 04/01/2021 00:00:00 # 网站上线时间
+    launch_time: "11/25/2026 00:00:00" # 网站上线时间（后台「建站天数」可改）
     work_img: https://npm.elemecdn.com/anzhiyu-blog@2.0.4/img/badge/安知鱼-上班摸鱼中.svg
     work_description: 距离月入25k也就还差一个大佬带我~
     offduty_img: https://npm.elemecdn.com/anzhiyu-blog@2.0.4/img/badge/安知鱼-下班啦.svg
@@ -806,7 +805,7 @@ preloader:
   source: 3
   # pace theme (see https://codebyzach.github.io/pace/)
   pace_css_url:
-  avatar: https://npm.elemecdn.com/anzhiyu-blog-static@1.0.4/img/avatar.jpg # 自定加载动画义头像
+  avatar: /img/202611/1795903449236-prqs.png
 
 # aside (侧边栏)
 # --------------------------------------
@@ -875,7 +874,7 @@ busuanzi:
 # Formal: Month/Day/Year Time or Year/Month/Day Time
 runtimeshow:
   enable: true
-  publish_date: 4/1/2021 00:00:00
+  publish_date: "11/25/2026 00:00:00"
 
 # Console - Newest Comments
 newest_comments:
@@ -1070,21 +1069,27 @@ home_top:
   subTitle: 万物可爱。
   siteText: MY BLOG
   category:
-    - name: 随笔
-      path: /categories/随笔/
-      shadow: var(--anzhiyu-shadow-blue)
-      class: blue
-      icon: anzhiyu-icon-dove
     - name: 生活
       path: /categories/生活/
       shadow: var(--anzhiyu-shadow-red)
       class: red
       icon: anzhiyu-icon-fire
+      color:
+      bg:
+    - name: 随笔
+      path: /categories/随笔/
+      shadow: var(--anzhiyu-shadow-blue)
+      class: blue
+      icon: anzhiyu-icon-dove
+      color:
+      bg:
     - name: 记录
       path: /tags/记录/
       shadow: var(--anzhiyu-shadow-green)
       class: green
       icon: anzhiyu-icon-book
+      color:
+      bg:
   default_descr: 记录所见，所想，所热爱。
   swiper:
     enable: false
@@ -1093,8 +1098,9 @@ home_top:
   banner:
     tips: 欢迎光临
     title: 我的博客
-    image: /img/covers/cover3.jpg
+    image: /img/202611/1795893530985-5343.webp
     link: /about/
+    btnText: 更多推荐
 
 # 朋友圈配置
 friends_vue:
@@ -1137,7 +1143,7 @@ umami:
 diytitle:
   enable: true
   leaveTitle: w(ﾟДﾟ)w 不要走！再看看嘛！
-  backTitle: ♪(^∇^*)欢迎肥来！
+  backTitle: "♪(^∇^*)欢迎肥来！"
 
 # 留言弹幕配置
 comment_barrage_config:
@@ -1245,9 +1251,13 @@ agreementPopup:
   enable: false
   url: /privacy
 
-# 右键菜单
+# 右键菜单（在网页上点右键弹出的菜单）
+# 文字可在管理后台「外观美化 → 右键菜单」里改
 rightClickMenu:
-  enable: false
+  enable: true
+  randomText: 随便逛逛
+  categoriesText: 博客分类
+  tagsText: 文章标签
 
 # 首页随便逛逛people模式 而非技能点模式，关闭后为技能点模式需要配置creativity.yml
 peoplecanvas:
@@ -1269,9 +1279,13 @@ inject:
     - <script>if(!localStorage.getItem('theme-mode-pref')){document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');localStorage.setItem('theme-mode-pref','dark')}</script>
     # 自定义css（仅首页大图高度；深色背景用主题原生 universe 星空）
     - <link rel="stylesheet" href="/css/custom.css">
+    # 后台生成的样式（双图 + 左上角标志）
+    - <link rel="stylesheet" href="/css/admin-custom.css">
 
   bottom:
     - <script src="/js/visitor-track.js"></script>
+    # 后台生成的左上角标志链接
+    - <script src="/js/brand-link.js"></script>
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
     - <canvas id="universe"></canvas>
     - <script src="/js/universe.js"></script>

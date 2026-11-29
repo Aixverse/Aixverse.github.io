@@ -1,3 +1,13 @@
+//- ===== 内置卡片开关 / 背景控制（后台生成） =====
+if site.data.cardControls && site.data.cardControls.items
+  - let ctrlCss = ''
+  - site.data.cardControls.items.forEach(function(ctl){
+    - if (ctl.enable === false && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{display:none!important;}\n'
+    - if (ctl.enable !== false && ctl.bgColor && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{background:' + ctl.bgColor + '!important;}\n'
+    - if (ctl.enable !== false && ctl.bgImage && ctl.selector) { let ov = ctl.imgOpacity != null ? (1 - Number(ctl.imgOpacity)/100).toFixed(2) : '0.5'; ctrlCss += '#about-page ' + ctl.selector + '{background-image:linear-gradient(rgba(0,0,0,' + ov + '),rgba(0,0,0,' + ov + ')),url(' + ctl.bgImage + ')!important;background-size:cover!important;background-position:center!important;}\n'; }
+  - })
+  style!= ctrlCss
+
 if site.data.about
   - let aboutData = site.data.about
   each item in aboutData
@@ -215,6 +225,36 @@ if site.data.about
                 i.anzhiyufont.anzhiyu-icon-arrow-circle-right
                 |  
                 span.banner-button-text=_p('about.more_recommend')
+
+      //- ===== 自定义卡片（后台「关于我 → 自定义卡片」驱动）=====
+      if site.data.aboutCards && site.data.aboutCards.cards && site.data.aboutCards.cards.length
+        - let enabledCards = site.data.aboutCards.cards.filter(c => c.enable !== false).sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0))
+        if enabledCards.length
+          - let groupSize = Number(site.data.aboutCards.group) || 2
+          - let grouped = []
+          - for (let gi = 0; gi < enabledCards.length; gi += groupSize) grouped.push(enabledCards.slice(gi, gi + groupSize))
+          each rowCards in grouped
+            .author-content.custom-cards-row
+              each card in rowCards
+                - let cardW = card.width === 'full' ? 100 : (card.width === 'third' ? (100/groupSize - 1) : (groupSize === 1 ? 100 : (groupSize === 3 ? 32 : 49)))
+                - let bgStyle = ''
+                - if (card.bgImage) bgStyle += `background-image: linear-gradient(rgba(0,0,0,${card.imgOpacity != null ? (1 - Number(card.imgOpacity)/100) : 0.5}), rgba(0,0,0,${card.imgOpacity != null ? (1 - Number(card.imgOpacity)/100) : 0.5})), url(${card.bgImage});background-size:cover;background-position:center;`
+                - else if (card.bgColor) bgStyle += `background:${card.bgColor};`
+                .author-content-item.custom-card(style=`width:${cardW}%;${bgStyle}`)
+                  .card-content
+                    if card.icon
+                      .custom-card-icon=card.icon
+                    if card.title
+                      span.author-content-item-title=card.title
+                    if card.tips
+                      .author-content-item-tips=card.tips
+                    if card.body
+                      .custom-card-body!=card.body
+                    if card.link
+                      .banner-button-group
+                        a.banner-button(href=card.link, target='_blank', rel='noopener')
+                          i.anzhiyufont.anzhiyu-icon-arrow-circle-right
+                          span.banner-button-text=card.linkText || '了解更多'
 
       if page.content
         .author-content
