@@ -56,6 +56,27 @@ footer a{color:#425AEF}
 .group-title:first-child{margin-top:0;padding-top:0;border-top:0}
 .editbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff8e6;border:1px solid #f2dfae;color:#8a6100;border-radius:12px;padding:11px 13px;margin-top:14px;font-size:13.5px}
 .editbar button{background:none;color:#8a6100;padding:2px 4px;font-size:13px;text-decoration:underline}
+.ebar{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;padding:7px 0;scrollbar-width:none}
+.ebar::-webkit-scrollbar{display:none}
+.ebar button{flex:none;border:1px solid #e3e6f0;background:#fbfcff;color:#3a3f55;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500}
+.ebar button:active{background:#eef0ff;color:#425AEF;border-color:#c9d1ff}
+.ebar.fmt{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid #eef0f6;margin:0 -2px}
+.ebar.cards{border-top:1px dashed #eef0f6;margin-top:4px;padding-top:9px}
+.ebar.cards button{display:inline-flex;align-items:center;gap:5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:2px}
+.ebar-tip{font-size:12px;color:#9aa0b4;margin:2px 0 0}
+.pv-note{border-left:3px solid #378ADD;background:#f4f8fe;border-radius:0 9px 9px 0;padding:10px 12px;margin:10px 0}
+.pv-note.orange{border-left-color:#EF9F27;background:#fef8ee}
+.pv-note.green{border-left-color:#1D9E75;background:#f1faf6}
+.pv-note.red{border-left-color:#E24B4A;background:#fdf3f3}
+.pv-note.purple{border-left-color:#7F77DD;background:#f7f6fe}
+.pv-note.pink{border-left-color:#D4537E;background:#fef4f8}
+.pv-note-t{font-weight:600;font-size:13.5px;margin-bottom:3px;color:#1f2233}
+.pv-note-b{font-size:13.5px;color:#4a4f63;line-height:1.75}
+.pv-fold{border:1px solid #e6e9f2;border-radius:9px;padding:10px 12px;margin:10px 0;font-size:13.5px;color:#4a4f63;background:#fbfcff}
+.pv-video{background:#15161c;color:#fff;border-radius:10px;padding:24px 12px;text-align:center;font-size:13px;margin:10px 0}
+.pv-lead{font-size:19px;line-height:1.7;font-weight:500;margin:14px 0;padding-left:13px;border-left:3px solid #425AEF;color:#1f2233}
+.pv-cap{font-size:12.5px;color:#8b90a4;text-align:center;margin:4px 0 14px}
 </style>
 </head>
 <body>
@@ -96,18 +117,36 @@ footer a{color:#425AEF}
     <input id="cats" placeholder="例如：生活">
     <label>标签（可留空，多个用逗号隔开）</label>
     <input id="tags" placeholder="例如：随笔, 照片">
-    <label>正文（支持 Markdown：# 标题、**加粗**、- 列表、&gt; 引用）</label>
-    <textarea id="body" placeholder="今天天气很好……"></textarea>
+    <label>正文</label>
+    <div class="ebar fmt">
+      <button onclick="fmt('h2')">大标题</button>
+      <button onclick="fmt('h3')">小标题</button>
+      <button onclick="fmt('bold')"><b>加粗</b></button>
+      <button onclick="fmt('italic')"><i>斜体</i></button>
+      <button onclick="fmt('list')">列表</button>
+      <button onclick="fmt('quote')">引用</button>
+      <button onclick="fmt('link')">链接</button>
+      <button onclick="fmt('hr')">分割线</button>
+      <button onclick="fmt('center')">居中</button>
+    </div>
+    <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
+    <div class="ebar cards">
+      <button onclick="card('note')"><i class="dot" style="background:#378ADD"></i>提示框</button>
+      <button onclick="card('warn')"><i class="dot" style="background:#EF9F27"></i>警告框</button>
+      <button onclick="card('fold')"><i class="dot" style="background:#1D9E75"></i>折叠块</button>
+      <button onclick="card('lead')"><i class="dot" style="background:#7F77DD"></i>大字引言</button>
+      <button onclick="card('cap')"><i class="dot" style="background:#888780"></i>图注</button>
+      <button onclick="card('video')"><i class="dot" style="background:#D4537E"></i>视频</button>
+      <button onclick="document.getElementById('pic').click()"><i class="dot" style="background:#425AEF"></i>图片</button>
+      <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
+    </div>
     <div class="tabs">
       <button id="tabEdit" class="on" onclick="showTab('edit')">编辑</button>
       <button id="tabView" onclick="showTab('view')">预览</button>
     </div>
     <div class="preview" id="preview"></div>
-    <div class="row">
-      <button class="soft" onclick="document.getElementById('pic').click()">插入图片</button>
-      <input type="file" id="pic" accept="image/*" onchange="insertImage(this.files[0])">
-    </div>
-    <p class="hint">图片会一起传到博客里，自动插到光标位置。GIF 保留动画；iPhone 的 HEIC 会转成 JPG。</p>
+    <p class="ebar-tip">上面的按钮点一下就插好了，不用记语法；选中一段文字再点「加粗 / 居中」会直接套在那段上。</p>
+    <p class="hint">图片会自动压缩上传并插到光标处。GIF 保留动画；iPhone 的 HEIC 会转成 JPG。</p>
   </div>
 
   <div class="card">
@@ -334,21 +373,91 @@ function md2html(s){
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img alt="$1" src="$2">')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/^---$/gm,'<hr>')
     .replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
     .replace(/^[-*] (.*)$/gm,'<li>$1</li>')
     .replace(/\n\n+/g,'</p><p>').replace(/\n/g,'<br>');
 }
+// 预览：先把样式标签换成占位符交给 md2html，最后再塞回成卡片的样子
+function renderPreview(){
+  var s=$('#body').value.replace(/\r\n/g,'\n'), box=[];
+  function keep(html){box.push(html);return '\u0001'+(box.length-1)+'\u0001'}
+  s=s.replace(/\{%\s*note\s+(\w+)\s*([^\n%]*?)\s*%\}\n?([\s\S]*?)\n?\{%\s*endnote\s*%\}/g,function(_,c,t,b){
+    return keep('<div class="pv-note '+c+'"><div class="pv-note-t">'+esc(t||'提示')+'</div><div class="pv-note-b">'+md2html(b)+'</div></div>')});
+  s=s.replace(/\{%\s*folding\s*([^\n%]*?)\s*%\}\n?([\s\S]*?)\n?\{%\s*endfolding\s*%\}/g,function(_,t,b){
+    return keep('<div class="pv-fold"><b>'+esc(t||'展开')+'</b><br>'+md2html(b)+'</div>')});
+  s=s.replace(/\{%\s*bilibili\s+([^\s%]+)[^%]*%\}/g,function(_,id){
+    return keep('<div class="pv-video">B 站视频 '+esc(id)+'<br>发布后这里显示播放器</div>')});
+  s=s.replace(/<p class="q-lead">([\s\S]*?)<\/p>/g,function(_,t){return keep('<div class="pv-lead">'+t+'</div>')});
+  s=s.replace(/<p class="figcap">([\s\S]*?)<\/p>/g,function(_,t){return keep('<div class="pv-cap">'+t+'</div>')});
+  var html='<p>'+md2html(s)+'</p>';
+  html=html.replace(/\u0001(\d+)\u0001/g,function(_,i){return box[+i]||''});
+  $('#preview').innerHTML=$('#body').value.trim()?html:'<p style="color:#9aa0b4">还没写内容</p>';
+}
 function showTab(which){
   $('#tabEdit').className=which==='edit'?'on':'';
   $('#tabView').className=which==='view'?'on':'';
-  if(which==='view'){$('#preview').style.display='block';$('#preview').innerHTML='<p>'+md2html($('#body').value)+'</p>';$('#body').style.display='none'}
-  else{$('#preview').style.display='none';$('#body').style.display='block'}
+  if(which==='view'){ renderPreview(); $('#preview').style.display='block'; $('#body').style.display='none' }
+  else{ $('#preview').style.display='none'; $('#body').style.display='block' }
+}
+
+// ---------- 编辑器：选中就包住，没选中就插入并选中占位文字 ----------
+function caret(){var el=$('#body');return {s:el.selectionStart||0,e:el.selectionEnd||0,el:el}}
+function replaceRange(s,e,text,ss,se){
+  var el=$('#body'), v=el.value;
+  el.value=v.slice(0,s)+text+v.slice(e);
+  el.focus();
+  el.selectionStart=(ss===undefined?s+text.length:ss);
+  el.selectionEnd=(se===undefined?el.selectionStart:se);
+  saveDraft();
+}
+function wrapSel(before,after,ph){
+  var c=caret(), el=c.el;
+  var inner=c.e>c.s?el.value.slice(c.s,c.e):(ph||'文字');
+  var start=c.s+before.length;
+  replaceRange(c.s,c.e,before+inner+after,start,start+inner.length);
+}
+function blockInsert(head,ph,tail){
+  var c=caret(), v=c.el.value, has=c.e>c.s;
+  var inner=has?v.slice(c.s,c.e):ph;
+  var i=v.lastIndexOf('\n',c.s-1), ls=i<0?0:i+1;
+  var pre=has?'':((c.s>ls||c.s>0)?(c.s>ls?'\n\n':'\n'):'');
+  var fs=c.s+pre.length+head.length;
+  replaceRange(c.s,c.e,pre+head+inner+tail+(has?'':'\n'),fs,fs+inner.length);
+}
+function fmt(cmd){
+  if(cmd==='bold') return wrapSel('**','**','加粗的文字');
+  if(cmd==='italic') return wrapSel('*','*','斜体的文字');
+  if(cmd==='h2') return blockInsert('## ','大标题','');
+  if(cmd==='h3') return blockInsert('### ','小标题','');
+  if(cmd==='list') return blockInsert('- ','第一项','');
+  if(cmd==='quote') return blockInsert('> ','引用的话','');
+  if(cmd==='hr'){ var c=caret(); return replaceRange(c.s,c.s,'\n\n---\n\n') }
+  if(cmd==='center') return blockInsert('<p class="txt-center">','居中显示的文字','</p>');
+  if(cmd==='link'){
+    var c2=caret(), el=c2.el, sel=c2.e>c2.s?el.value.slice(c2.s,c2.e):'链接文字';
+    var url=prompt('这个链接指向哪里？','https://');
+    if(!url) return;
+    replaceRange(c2.s,c2.e,'['+sel+']('+url+')',c2.s+1,c2.s+1+sel.length);
+  }
+}
+function card(kind){
+  if(kind==='note') return blockInsert('{% note blue 小提示 %}\n','在这里写要提醒的话','\n{% endnote %}');
+  if(kind==='warn') return blockInsert('{% note orange 注意 %}\n','在这里写要注意的事','\n{% endnote %}');
+  if(kind==='fold') return blockInsert('{% folding 点开看更多 %}\n','在这里写折叠起来的内容','\n{% endfolding %}');
+  if(kind==='lead') return blockInsert('<p class="q-lead">','把复杂的事说简单，是一种本事。','</p>');
+  if(kind==='cap') return blockInsert('<p class="figcap">','图：这里写图片说明','</p>');
+  if(kind==='video'){
+    var u=prompt('粘贴 B 站视频链接','https://www.bilibili.com/video/');
+    if(!u) return;
+    var m=u.match(/BV[0-9A-Za-z]{10}/);
+    if(!m) return alert('没认出 B 站视频号。目前支持 B 站；腾讯视频、优酷暂时不行，可以先用「链接」按钮放个跳转。');
+    return blockInsert('{% bilibili '+m[0]+' %}','','');
+  }
 }
 function insertAtCursor(text){
-  var el=$('#body'), s=el.selectionStart||el.value.length;
-  el.value=el.value.slice(0,s)+text+el.value.slice(el.selectionEnd||s);
-  el.focus(); el.selectionStart=el.selectionEnd=s+text.length;
-  saveDraft();
+  var c=caret();
+  replaceRange(c.s,c.e,text);
 }
 function readFile(file){
   return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file)});
