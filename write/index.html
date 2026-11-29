@@ -32,6 +32,15 @@ button:active{opacity:.8}
 .status{margin-top:12px;font-size:14px;display:none;padding:11px 12px;border-radius:10px;background:#f4f6fc}
 .status a{color:#425AEF}
 details summary{cursor:pointer;font-size:14px;color:#425AEF;padding:4px 0}
+/* 令牌卡片：挪到最下面，平时收起来，不占视线 */
+.tokencard{background:#fbfbfd;border:1px solid #eceef5;box-shadow:none;padding:0;margin-top:20px}
+.tokencard>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;font-size:13.5px;font-weight:600;color:#5b6076}
+.tokencard>summary::-webkit-details-marker{display:none}
+.tokencard>summary::after{content:'展开';font-weight:400;font-size:12px;color:#8b90a4;flex:none}
+.tokencard[open]>summary{border-bottom:1px solid #f0f2f8}
+.tokencard[open]>summary::after{content:'收起'}
+.tokencard .tbody{padding:12px 15px 15px}
+.tokencard .tbody label{margin-top:0}
 .preview{border:1px dashed #dfe2ee;border-radius:10px;padding:12px;margin-top:10px;background:#fbfcff;display:none;font-size:14px}
 .preview img{max-width:100%;border-radius:8px}
 .preview h1,.preview h2,.preview h3{margin:.6em 0 .3em}
@@ -148,25 +157,6 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <button id="swManage" onclick="switchView('manage')">📚 文章管理</button>
   </div>
 
-  <div class="card">
-    <h2>第一次用：填一次 GitHub 令牌</h2>
-    <label>令牌（只存在这台手机的浏览器里）</label>
-    <input id="token" type="password" placeholder="ghp_ 开头的一串字符" autocomplete="off">
-    <div class="row">
-      <button class="soft" onclick="saveToken()">保存令牌</button>
-      <button class="ghost" onclick="clearToken()">清除</button>
-    </div>
-    <p class="hint" id="tokenState"></p>
-    <details>
-      <summary>令牌怎么拿？点开看（只需做一次）</summary>
-      <p class="hint">1. 手机浏览器打开 <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> 并登录<br>
-      2. 选「Generate new token (classic)」，备注填「手机写博客」，有效期选长一点<br>
-      3. 只勾选 <b>public_repo</b> 这一项，拉到最底点生成<br>
-      4. 复制那串 <code>ghp_...</code> 粘到上面，点「保存令牌」<br>
-      令牌不会发给我或任何第三方，页面只跟 GitHub 官方接口通信。别在公用手机上填；换手机时重新填一次即可。</p>
-    </details>
-  </div>
-
   <div id="viewWrite">
 
   <div class="card">
@@ -214,6 +204,27 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <div class="status" id="manageStatus"></div>
     <p class="hint" style="padding:0 4px">「草稿箱」里的不会出现在网站上，写完点「发布」才公开。已发布的文章：点标题可改；「隐藏」是让文章从网站消失但内容保留；「删除」会先挪到仓库的 _trash 目录，电脑后台的「回收站」能看到并恢复。</p>
   </div>
+
+  <details class="card tokencard" id="tokenCard">
+    <summary><span id="tokenSummary">第一次用：填一次 GitHub 令牌</span></summary>
+    <div class="tbody">
+      <label>令牌（只存在这台手机的浏览器里）</label>
+      <input id="token" type="password" placeholder="ghp_ 开头的一串字符" autocomplete="off">
+      <div class="row">
+        <button class="soft" onclick="saveToken()">保存令牌</button>
+        <button class="ghost" onclick="clearToken()">清除</button>
+      </div>
+      <p class="hint" id="tokenState"></p>
+      <details>
+        <summary>令牌怎么拿？点开看（只需做一次）</summary>
+        <p class="hint">1. 手机浏览器打开 <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> 并登录<br>
+        2. 选「Generate new token (classic)」，备注填「手机写博客」，有效期选长一点<br>
+        3. 只勾选 <b>public_repo</b> 这一项，拉到最底点生成<br>
+        4. 复制那串 <code>ghp_...</code> 粘到上面，点「保存令牌」<br>
+        令牌不会发给我或任何第三方，页面只跟 GitHub 官方接口通信。别在公用手机上填；换手机时重新填一次即可。</p>
+      </details>
+    </div>
+  </details>
 
   <footer>内容会先自动存成草稿留在手机里，切到别的应用再回来也不会丢。<br>由你自己的博客管理后台生成</footer>
 </div>
@@ -272,14 +283,31 @@ function token(){return localStorage.getItem(TOK)||''}
 function saveToken(){
   var v=$('#token').value.trim();
   if(!v) return alert('先把令牌粘进来');
-  localStorage.setItem(TOK,v); $('#token').value=''; tokenState();
+  localStorage.setItem(TOK,v); $('#token').value='';
+  tokenInitDone=true; tokenState();
+  var c=$('#tokenCard'); if(c) c.open=false;      // 存好就收起来，别占地方
   alert('已保存到这台手机，接下来只要写文章点发布就行');
 }
-function clearToken(){localStorage.removeItem(TOK);$('#token').value='';tokenState()}
+function clearToken(){
+  localStorage.removeItem(TOK); $('#token').value='';
+  tokenInitDone=true; tokenState();
+  var c=$('#tokenCard'); if(c) c.open=true;
+}
+var tokenInitDone=false;
 function tokenState(){
-  $('#tokenState').innerHTML = token()
+  var has=!!token(), card=$('#tokenCard'), sum=$('#tokenSummary');
+  $('#tokenState').innerHTML = has
     ? '<span class="ok">已保存令牌，可以直接发布。</span>'
-    : '<span class="err">还没填令牌。</span> 也可以点最下面「去 GitHub 网页提交」，不用令牌。';
+    : '<span class="err">还没填令牌。</span> 也可以用发布按钮下面的「去 GitHub 网页提交」，不用令牌。';
+  if(sum) sum.textContent = has ? '令牌已保存 · 点开可以更换' : '第一次用：填一次 GitHub 令牌';
+  // 第一次进来：没令牌就自动展开，已经有就收起来
+  if(card && !tokenInitDone){ tokenInitDone=true; card.open = !has }
+}
+function openTokenCard(){
+  var c=$('#tokenCard'); if(!c) return;
+  tokenInitDone=true;
+  c.open=true;
+  try{ c.scrollIntoView({behavior:'smooth',block:'center'}) }catch(e){}
 }
 function list(s){return s.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean)}
 function pad(n){return String(n).padStart(2,'0')}
@@ -301,7 +329,7 @@ function toast(msg){status(msg,'err')}
 
 async function gh(method,path,body){
   var t=token();
-  if(!t) throw new Error('还没填令牌，点上面「保存令牌」，或用「去 GitHub 网页提交」');
+  if(!t) throw new Error('还没填令牌，页面最下面「保存令牌」，或用「去 GitHub 网页提交」');
   var r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+path,{
     method:method,
     headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
@@ -339,7 +367,7 @@ async function pickPath(title,kind){
 }
 
 async function publish(){
-  if(!token()) return toast('还没填令牌，上面「保存令牌」填一次就行');
+  if(!token()){ openTokenCard(); return toast('还没填令牌，页面最下面「保存令牌」填一次就行'); }
   var title=$('#title').value.trim();
   if(!title) return toast('先写个标题');
   if(!$('#body').value.trim()) return toast('正文还是空的');
@@ -404,7 +432,7 @@ async function publish(){
 
 // 存到仓库的 _drafts 目录：不参与生成，网站上看不到，换手机/换电脑都还在
 async function saveCloudDraft(){
-  if(!token()) return toast('还没填令牌，上面「保存令牌」填一次就行');
+  if(!token()){ openTokenCard(); return toast('还没填令牌，页面最下面「保存令牌」填一次就行'); }
   if(editing && editing.kind==='post') return toast('这篇已经在网站上了；想改完再发，直接点「保存修改」即可。');
   var title=$('#title').value.trim();
   if(!title && !$('#body').value.trim()) return toast('先写点东西再存草稿');
@@ -690,7 +718,7 @@ function handlePick(input){
 }
 function errText(e){
   var m=String((e&&e.message)||e||'未知错误');
-  if(/401|Bad credentials/i.test(m)) return '令牌无效或过期了，回上面重新保存一次令牌';
+  if(/401|Bad credentials/i.test(m)) return '令牌无效或过期了，到页面最下面重新保存一次令牌';
   if(/403/.test(m)) return '令牌没有写权限，重新生成时要勾选 public_repo';
   if(/404/.test(m)) return '找不到仓库或分支，检查仓库名是否还是 Aixverse/Aixverse.github.io';
   if(/41[0-9]|too large|payload/i.test(m)) return '文件太大被 GitHub 拒了，换小一点的图再试';
@@ -916,7 +944,7 @@ function switchView(v){
   $('#swWrite').className = v==='write'?'on':'';
   $('#swManage').className = v==='manage'?'on':'';
   if(v==='manage'){
-    if(!token()) $('#postList').innerHTML='<p class="hint">管理文章需要令牌，回到「写文章」那页最上面填一次就好。</p>';
+    if(!token()) $('#postList').innerHTML='<p class="hint">管理文章需要令牌，在页面最下面「GitHub 令牌」里填一次就好。</p>';
     else loadManage();
   }
   window.scrollTo({top:0});
