@@ -229,8 +229,8 @@ wordcount:
 # 3: auto_excerpt (default)
 # false: do not show the article introduction
 index_post_content:
-  method: 3
-  length: 500 # if you set method to 2 or 3, the length need to config
+  method: 2 # 2 = 文章有 description 就显示它，没有才自动截取正文开头（写作页「摘要」填的内容才会显示）
+  length: 240 # 自动截取的字数（2/3 生效）；500 太长，首页卡片会撑得很高
 
 # anchor
 # when you scroll in post, the URL will update according to header id.
