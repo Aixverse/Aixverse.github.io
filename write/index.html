@@ -186,6 +186,8 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <input id="cats" placeholder="例如：生活">
     <label>标签（可留空，多个用逗号隔开）</label>
     <input id="tags" placeholder="例如：随笔, 照片">
+    <label>文章属地 / IP 属地（可留空，留空用博客全局设置）</label>
+    <input id="loc" placeholder="例如：上海">
     <label>封面图（可留空）</label>
     <div class="coverbox" id="coverBox">
       <div class="cvtip" id="coverTip"><b>＋ 选一张封面</b><span>不选就用默认封面；横图更好看</span></div>
@@ -406,9 +408,11 @@ function buildArticle(kind){
   var title=$('#title').value.trim(), body=$('#body').value.replace(/\r\n/g,'\n');
   var cats=list($('#cats').value), tags=list($('#tags').value);
   var date=nowStr(new Date());
+  var loc=$('#loc').value.trim();
   var fm='---\n'
     +'title: '+JSON.stringify(title)+'\n'
     +'date: '+date+'\n'
+    +(loc?'location: '+JSON.stringify(loc)+'\n':'')
     +(coverUrl?'cover: '+JSON.stringify(coverUrl)+'\n':'')
     +(cats.length?'categories:\n'+cats.map(function(c){return '- '+JSON.stringify(c)}).join('\n')+'\n':'')
     +(tags.length?'tags:\n'+tags.map(function(t){return '- '+JSON.stringify(t)}).join('\n')+'\n':'')
@@ -448,6 +452,7 @@ async function publish(){
       if(coverUrl) meta.cover=coverUrl; else delete meta.cover;
       if(ec.length) meta.categories=ec; else delete meta.categories;
       if(et.length) meta.tags=et; else delete meta.tags;
+      var eloc=$('#loc').value.trim(); if(eloc) meta.location=eloc; else delete meta.location;
       if(!meta.date) meta.date=nowStr(new Date());
       var text=serializeFM(meta)+'\n\n'+body+'\n';
       await gh('PUT','/contents/'+encPath(editing.path),{
@@ -455,7 +460,7 @@ async function publish(){
       editing=null;
       $('#editBar').hidden=true;
       $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
-      $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+      $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#loc').value=''; $('#body').value='';
       coverUrl=''; renderCover();
       status('<span class="ok">《'+esc(title)+'》已保存</span>，GitHub 正在重新构建，约 1～3 分钟后网站更新。<br><br><a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
@@ -467,6 +472,7 @@ async function publish(){
       if(coverUrl) meta.cover=coverUrl; else delete meta.cover;
       if(ec.length) meta.categories=ec; else delete meta.categories;
       if(et.length) meta.tags=et; else delete meta.tags;
+      var eloc=$('#loc').value.trim(); if(eloc) meta.location=eloc; else delete meta.location;
       delete meta.published; delete meta.publish;
       if(!meta.date) meta.date=nowStr(new Date());
       var target=await pickPath(title,'post');
@@ -475,7 +481,7 @@ async function publish(){
       try{ await gh('DELETE','/contents/'+encPath(editing.path),{message:'草稿转为正式文章：'+title,sha:editing.sha,branch:BRANCH}) }catch(e){}
       editing=null;
       $('#editBar').hidden=true; $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
-      $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+      $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#loc').value=''; $('#body').value='';
       coverUrl=''; renderCover();
       status('<span class="ok">草稿《'+esc(title)+'》已发布！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
@@ -486,7 +492,7 @@ async function publish(){
       await gh('PUT','/contents/'+encPath(path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
       status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
-      $('#body').value=''; $('#title').value='';
+      $('#body').value=''; $('#title').value=''; $('#loc').value='';
       coverUrl=''; renderCover();
     }
     // 发布成功后正文已清空：把页面上的字数、缩略图一起刷新，否则还显示上一篇的字数
@@ -521,6 +527,7 @@ async function saveCloudDraft(){
     var ec=list($('#cats').value), et=list($('#tags').value);
     if(ec.length) meta.categories=ec; else delete meta.categories;
     if(et.length) meta.tags=et; else delete meta.tags;
+    var eloc=$('#loc').value.trim(); if(eloc) meta.location=eloc; else delete meta.location;
     var text=serializeFM(meta)+'\n\n'+$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'')+'\n';
     var path, sha;
     if(editing && editing.kind==='draft'){ path=editing.path; sha=editing.sha }
@@ -538,7 +545,7 @@ async function saveCloudDraft(){
     if($('#efPub')) $('#efPub').textContent='发布这篇草稿';
     $('#editBar').hidden=false;
     $('#editBarText').textContent='草稿《'+title+'》已保存，不会公开';
-    localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value}));
+    localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,l:$('#loc').value,b:$('#body').value,v:coverUrl}));
     status('<span class="ok">已存为草稿《'+esc(title)+'》</span>，它不会出现在网站上。<br>想继续写：回「📚 文章管理 → 草稿箱」点开就行；想现在就公开：点「发布这篇草稿」。','ok');
   }catch(e){
     toast('保存草稿失败：'+e.message);
@@ -1092,17 +1099,17 @@ async function handleCover(file,input){
   }
 }
 function saveDraft(){
-  try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,b:$('#body').value,v:coverUrl}))}catch(e){}
+  try{localStorage.setItem(DRAFT,JSON.stringify({t:$('#title').value,c:$('#cats').value,g:$('#tags').value,l:$('#loc').value,b:$('#body').value,v:coverUrl}))}catch(e){}
   updateStat();
   scheduleStrip();
 }
 function loadDraft(){
   try{var d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;
-    $('#title').value=d.t||'';$('#cats').value=d.c||'';$('#tags').value=d.g||'';$('#body').value=d.b||'';
+    $('#title').value=d.t||'';$('#cats').value=d.c||'';$('#tags').value=d.g||'';$('#loc').value=d.l||'';$('#body').value=d.b||'';
     coverUrl=d.v||''; renderCover();
   }catch(e){}
 }
-['title','cats','tags','body'].forEach(function(id){$('#'+id).addEventListener('input',saveDraft)});
+['title','cats','tags','loc','body'].forEach(function(id){$('#'+id).addEventListener('input',saveDraft)});
 // 只有用户真的点过/打过正文，光标才算可信用；否则插图默认放文末
 ['pointerdown','touchstart','keydown'].forEach(function(ev){
   $('#body').addEventListener(ev,function(){ bodyTouched=true });
@@ -1151,7 +1158,7 @@ function parseFM(text){
   return {meta:meta,body:m[2]||''};
 }
 function serializeFM(meta){
-  var order=['title','date','updated','cover','description','categories','tags','abbrlink','top','sticky','published','publish','toc','comments'];
+  var order=['title','date','updated','cover','location','description','categories','tags','abbrlink','top','sticky','published','publish','toc','comments'];
   var keys=Object.keys(meta).filter(function(k){return meta[k]!==undefined&&meta[k]!==null&&meta[k]!==''})
     .sort(function(a,b){
       var ia=order.indexOf(a), ib=order.indexOf(b);
@@ -1325,6 +1332,7 @@ function editItem(kind,i){
   $('#title').value=p.title;
   $('#cats').value=[].concat(p.meta.categories||[]).join(', ');
   $('#tags').value=[].concat(p.meta.tags||[]).join(', ');
+  $('#loc').value=p.meta.location||'';
   $('#body').value=(p.body||'').replace(/^\n+/,'');
   coverUrl=p.meta.cover||''; renderCover();
   pubLabel(kind==='draft' ? '发布这篇草稿' : '保存修改');
@@ -1345,7 +1353,7 @@ function cancelEdit(){
   $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
   if($('#btnWebCommit')) $('#btnWebCommit').hidden=false;
   $('#editBar').hidden=true;
-  $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#body').value='';
+  $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#loc').value=''; $('#body').value='';
   coverUrl=''; renderCover();
   try{localStorage.removeItem(DRAFT)}catch(e){}
   updateStat(); renderImgStrip();
