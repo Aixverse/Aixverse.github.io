@@ -15,16 +15,17 @@
   top: 50%;
 }
 
-/* ---------- 提亮星空 ---------- */
-/* 星空 canvas 加亮度滤镜，星点更明显 */
+/* ---------- 星空 ---------- */
+/* canvas 仍是覆盖层（主题原生层次），星星会飘过卡片表面，这才是「飘落的星星」 */
 [data-theme="dark"] #universe {
-  filter: brightness(1.7);
+  filter: brightness(1.1);
+  z-index: 1;
 }
 
-/* 底色深蓝灰：比死黑亮一点，但保留足够对比让星点显出来 */
+/* 底色：与参考站一致（页面 #0E0E13，卡片 #141419，卡片略亮于页面） */
 [data-theme="dark"] {
-  --global-bg: #141b38;
-  --anzhiyu-background: #141b38;
+  --global-bg: #0E0E13;
+  --anzhiyu-background: #0E0E13;
 }
 
 /* ===== 自定义卡片（后台可视化编辑） ===== */
@@ -243,4 +244,512 @@ body:has(#post-info) #universe { display: none !important; }
   #home_top a.categoryButton { padding-left: 12px; }
   #home_top a.categoryButton:after { left: 12px !important; }
   #home_top .categoryButtonText { font-size: .95rem; }
+}
+
+/* ============================================================
+   深色模式：首页卡片改为 asorn 风格（浅色模式完全不变）
+   参考 https://asorn.cn/#work（源码 asorn/asorn-open，样式取其线上版本）
+   色板与规格严格照搬：
+     卡片底色 #141419 / 页面底色 #0E0E13 / 圆角 12px
+     阴影 0 0 8px 0 rgba(10,10,14,.4)
+     1px 渐变描边 ::after  linear-gradient(180deg, rgba(78,78,100,.48), rgba(78,78,100,.2))
+     鼠标光晕 ::before    radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,.3), transparent 40%)
+     标题渐变 linear-gradient(180deg, #E8E8F6, rgba(232,232,246,.72))
+     次要文字 #A8A8B6
+   注意：描边/光晕靠负 z-index 露在卡片外 1px，
+        所以卡片本身不能创建层叠上下文（不加 transform/will-change/opacity/z-index）。
+   ============================================================ */
+
+/* ---------- 一、卡片公共外观 ---------- */
+[data-theme="dark"] #home_top #random-banner,
+[data-theme="dark"] #home_top .categoryItem,
+[data-theme="dark"] #recent-posts > .recent-post-item {
+  --circle-size: 600px;
+  position: relative;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background-color: #141419 !important;
+  background-image: none !important;
+  box-shadow: 0 0 8px 0 rgba(10, 10, 14, .4) !important;
+  overflow: visible !important;
+}
+
+/* 1px 渐变描边（下）+ 鼠标跟随光晕（上），只露出卡片外的那 1px */
+[data-theme="dark"] #home_top #random-banner::before,
+[data-theme="dark"] #home_top .categoryItem::before,
+[data-theme="dark"] #recent-posts > .recent-post-item::before,
+[data-theme="dark"] #home_top #random-banner::after,
+[data-theme="dark"] #home_top .categoryItem::after,
+[data-theme="dark"] #recent-posts > .recent-post-item::after {
+  content: '';
+  position: absolute;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  inset: -1px;
+  border-radius: 12px;
+  pointer-events: none;
+}
+[data-theme="dark"] #home_top #random-banner::before,
+[data-theme="dark"] #home_top .categoryItem::before,
+[data-theme="dark"] #recent-posts > .recent-post-item::before {
+  background: radial-gradient(var(--circle-size) circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, .3), transparent 40%);
+  z-index: -1;
+}
+[data-theme="dark"] #home_top #random-banner::after,
+[data-theme="dark"] #home_top .categoryItem::after,
+[data-theme="dark"] #recent-posts > .recent-post-item::after {
+  background: linear-gradient(180deg, rgba(78, 78, 100, .48) 0%, rgba(78, 78, 100, .2) 100%);
+  z-index: -2;
+}
+
+/* ---------- 二、首页大卡片（随便逛逛） ---------- */
+[data-theme="dark"] #home_top #random-banner {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 24px 28px !important;
+  height: 76% !important;
+  will-change: auto !important;   /* 否则会创建层叠上下文，描边就跑到卡片里面去了 */
+  transition: none !important;
+}
+/* 左侧纸飞机图标（浅色模式不显示） */
+#home_top #random-banner .banner-deco-icon { display: none; }
+[data-theme="dark"] #home_top #random-banner .banner-deco-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-size: 40px;
+  line-height: 1;
+  color: #E8E8F6;
+  opacity: .92;
+}
+/* 标题块：从绝对定位改为文字块，排在图标右侧 */
+[data-theme="dark"] #home_top #random-banner .banners-title {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  animation: none;
+}
+[data-theme="dark"] #home_top #random-banner .banners-title-big {
+  margin: 0;
+  font-size: 22px;
+  line-height: 32px;
+  font-weight: 500;
+  text-shadow: none !important;
+  background: linear-gradient(180deg, #E8E8F6 0%, rgba(232, 232, 246, .72) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="dark"] #home_top #random-banner .banners-title-small {
+  margin: 0;
+  font-size: 12px;
+  line-height: 20px;
+  letter-spacing: .5px;
+  color: #A8A8B6 !important;
+}
+/* 右上角浮动图标装饰：新卡片里不需要 */
+[data-theme="dark"] #home_top #random-banner #skills-tags-group-all { display: none !important; }
+
+/* 悬停：不再是紫色蒙层，改成柔和暗底 + 「随便逛逛」 */
+[data-theme="dark"] #home_top #random-banner:hover { box-shadow: 0 0 8px 0 rgba(10, 10, 14, .4) !important; }
+[data-theme="dark"] #home_top #random-banner #random-hover {
+  border-radius: 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-left: 0;
+  font-size: 20px;
+  color: #E8E8F6;
+  background: rgba(20, 20, 25, .86) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+[data-theme="dark"] #home_top #random-banner #random-hover i {
+  font-size: 26px;
+  margin-left: 0;
+  line-height: 1;
+}
+[data-theme="dark"] #home_top #random-banner #random-hover .bannerText i { margin-left: 8px; }
+
+/* ---------- 三、三个小卡片（生活 / 随笔 / 记录） ---------- */
+/* transform: scale(1) 在主题里是用来做过渡的，但它会创建层叠上下文，
+   导致上面的描边/光晕跑到卡片内部，所以深色模式下去掉 */
+[data-theme="dark"] #home_top .categoryItem {
+  transform: none !important;
+  transition: none !important;
+}
+[data-theme="dark"] #home_top a.categoryButton {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  height: 100% !important;
+  padding: 0 20px !important;
+  line-height: 1 !important;
+  background: transparent !important;
+  border-radius: 12px;
+  color: #E8E8F6 !important;
+}
+/* 原设计那条小下划线，新卡片没有 */
+[data-theme="dark"] #home_top a.categoryButton::after { display: none !important; }
+/* 图标：从右下角巨大的模糊装饰，改为左侧 26px 彩色图标 */
+[data-theme="dark"] #home_top a.categoryButton i,
+[data-theme="dark"] #home_top a.categoryButton svg {
+  position: static !important;
+  order: -1;
+  flex: 0 0 auto;
+  width: auto !important;
+  height: auto;
+  top: auto !important;
+  right: auto !important;
+  margin: 0 !important;
+  font-size: 26px !important;
+  text-align: left;
+  opacity: .92;
+  filter: none !important;
+  transform: none !important;
+  transition: opacity .4s;
+}
+[data-theme="dark"] #home_top a.categoryButton.red i { color: #D59A78; }
+[data-theme="dark"] #home_top a.categoryButton.blue i { color: #6F98FF; }
+[data-theme="dark"] #home_top a.categoryButton.green i { color: #57AC84; }
+[data-theme="dark"] #home_top .categoryButtonText {
+  padding-left: 0 !important;
+  font-size: 14px;
+  line-height: 24px;
+  font-weight: 500;
+  background: linear-gradient(180deg, #E8E8F6 0%, rgba(232, 232, 246, .72) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="dark"] #home_top .categoryItem:hover { width: auto !important; }
+[data-theme="dark"] #home_top .categoryItem:hover a.categoryButton i { opacity: 1; }
+
+/* ---------- 四、下方文章卡片 ---------- */
+/* 严格照搬参考站线上版本（asorn.cn 的 style.min.css，不是 GitHub 旧仓库）：
+   .item a     -> display:flex; flex-direction:column; overflow:hidden（无内边距）
+   .cover      -> margin-bottom:-16px; mask 底部渐隐；img brightness(.6)
+   .cover img-bg -> 封面背后那层"窗口光晕"，悬停上浮 4px
+   .text       -> padding:20px 24px; gap:8px; opacity:.8；悬停淡出到 .08
+   悬停时：图 translateY(-16px) + 亮度恢复 1，文字隐去，只留作品本身 */
+[data-theme="dark"] #recent-posts > .recent-post-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  height: auto !important;
+  padding: 0 !important;
+  gap: 0;
+  transition: none !important;
+  /* 主题给卡片加了 will-change: transform，会创建层叠上下文，
+     导致描边/光晕跑到卡片内部，这里必须关掉 */
+  will-change: auto !important;
+  /* 入场动画结束时留下的 transform:matrix(1,0,0,1,0,0) 同样会创建层叠上下文 */
+  transform: none !important;
+  animation: none !important;
+}
+/* 封面：**居中悬浮的窗口**，不是整宽贴边的图。
+   参考站每张封面的 PNG 自带透明留白：截图只占卡片宽度的 ~70%，
+   左右各留 15%，背后压一层被点亮的"窗口"轮廓，底部渐隐被卡片裁掉。 */
+[data-theme="dark"] #recent-posts > .recent-post-item > .post_cover {
+  position: relative !important;
+  isolation: isolate;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 -16px !important;
+  order: 1;
+  border-radius: 0 !important;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #141419 0%, #141419 58%, rgba(20, 20, 25, .85) 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, #141419 0%, #141419 58%, rgba(20, 20, 25, .85) 76%, transparent 100%);
+}
+/* 窗口背后那层柔光：截图周围有一圈被照亮的区域，卡片因此不平 */
+[data-theme="dark"] #recent-posts > .recent-post-item > .post_cover::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: -8%;
+  z-index: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(46% 46% at 50% 16%, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, .022) 0%, rgba(255, 255, 255, 0) 55%);
+  transition: transform .2s, filter .2s;
+}
+/* 已经有真正的标题栏了，之前那层"假窗口轮廓"去掉，避免两层叠在一起显脏 */
+/* 封面顶部的淡浏览器标题栏：三个圆点 + 一条地址栏，
+   把"照片"读成"一个窗口的截图"（只在深色模式加，浅色完全不动） */
+[data-theme="dark"] #recent-posts > .recent-post-item > .post_cover > a { position: relative; }
+[data-theme="dark"] #recent-posts > .recent-post-item > .post_cover > a::before {
+  content: '';
+  position: absolute;
+  left: 17%;
+  width: 66%;
+  top: 19%;
+  height: 26px;
+  z-index: 2;
+  border-radius: 9px 9px 0 0;
+  background:
+    radial-gradient(circle at 15px 50%, rgba(255, 255, 255, .26) 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at 26px 50%, rgba(255, 255, 255, .16) 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at 37px 50%, rgba(255, 255, 255, .10) 0 2.2px, transparent 2.8px),
+    linear-gradient(180deg, rgba(255, 255, 255, .065) 0%, rgba(255, 255, 255, .022) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -1px 0 rgba(255, 255, 255, .04);
+  transition: transform .4s;
+}
+/* 地址栏：一条细长圆角条，压在标题栏中间偏右 */
+[data-theme="dark"] #recent-posts > .recent-post-item > .post_cover > a::after {
+  content: '';
+  position: absolute;
+  left: calc(17% + 56px);
+  width: calc(66% - 74px);
+  top: calc(19% + 8px);
+  height: 10px;
+  z-index: 2;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .055);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .035);
+  transition: transform .4s;
+}
+/* 截图本体：居中、宽 66%，顶部留出 26px 给标题栏，悬停上浮提亮 */
+[data-theme="dark"] #recent-posts > .recent-post-item > .post_cover img.post_bg {
+  position: absolute !important;
+  left: 17%;
+  top: calc(19% + 26px);
+  width: 66% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 0;
+  filter: brightness(.92) !important;
+  box-shadow: 0 0 52px -6px rgba(255, 255, 255, .07), 0 18px 40px -16px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .09);
+  transition: filter .2s, transform .4s !important;
+  z-index: 1;
+}
+/* 悬停：作品整块上浮、恢复亮度，文字退场 */
+[data-theme="dark"] #recent-posts > .recent-post-item:hover > .post_cover img.post_bg {
+  filter: brightness(1) !important;
+  transform: translateY(-16px) !important;
+}
+[data-theme="dark"] #recent-posts > .recent-post-item:hover > .post_cover::before {
+  transform: translateY(-4px);
+  filter: brightness(1.5);
+}
+/* 标题栏跟着窗口一起上浮 */
+[data-theme="dark"] #recent-posts > .recent-post-item:hover > .post_cover > a::before,
+[data-theme="dark"] #recent-posts > .recent-post-item:hover > .post_cover > a::after {
+  transform: translateY(-16px);
+}
+
+/* 文字区：padding 20/24、gap 8，默认 .8，悬停淡出到 .08（参考站线上就是这样） */
+[data-theme="dark"] #recent-posts > .recent-post-item > .recent-post-info {
+  width: 100% !important;
+  height: auto !important;
+  padding: 20px 24px !important;
+  margin: 0 !important;
+  display: block !important;
+  overflow: visible !important;
+  background: transparent !important;
+  order: 0;
+  opacity: .8;
+  transition: opacity .2s;
+}
+[data-theme="dark"] #recent-posts > .recent-post-item:hover > .recent-post-info {
+  opacity: .08;
+  transition: opacity .4s;
+}
+/* 标题一行：左标题、右分类标签 */
+[data-theme="dark"] #recent-posts > .recent-post-item .recent-post-info-top {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+[data-theme="dark"] #recent-posts > .recent-post-item .article-title {
+  order: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+  font-size: 16px !important;
+  line-height: 28px !important;
+  font-weight: 500 !important;
+  color: #E8E8F6 !important;
+  background: linear-gradient(180deg, #E8E8F6 0%, rgba(232, 232, 246, .72) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-line-clamp: 1 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme="dark"] #recent-posts > .recent-post-item .recent-post-info-top-tips {
+  order: 1;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  flex: 0 0 auto;
+}
+[data-theme="dark"] #recent-posts > .recent-post-item .article-categories-original {
+  margin: 0 !important;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 100%;
+  font-weight: 500;
+  border-radius: 9999px;
+  color: #A8A8B6;
+  background: rgba(168, 168, 182, .1);
+  border: 1px solid rgba(168, 168, 182, .16);
+}
+/* 分类标签按参考站配色 */
+[data-theme="dark"] #recent-posts > .recent-post-item .article-categories-original[data-tag="green"] { color: #57AC84; background: rgba(87, 172, 132, .1); border-color: rgba(87, 172, 132, .16); }
+[data-theme="dark"] #recent-posts > .recent-post-item .article-categories-original[data-tag="blue"] { color: #6F98FF; background: rgba(111, 152, 255, .1); border-color: rgba(111, 152, 255, .16); }
+[data-theme="dark"] #recent-posts > .recent-post-item .article-categories-original[data-tag="orange"] { color: #D59A78; background: rgba(213, 154, 120, .1); border-color: rgba(213, 154, 120, .16); }
+[data-theme="dark"] #recent-posts > .recent-post-item .article-categories-original[data-tag="purple"] { color: #cb55d2; background: rgba(203, 85, 210, .1); border-color: rgba(203, 85, 210, .16); }
+[data-theme="dark"] #recent-posts > .recent-post-item .newPost,
+[data-theme="dark"] #recent-posts > .recent-post-item .unvisited-post {
+  margin: 0 !important;
+  font-size: 12px;
+  line-height: 20px;
+  color: #62616F !important;
+}
+/* 元信息行（标签 + 时间）：作为卡片的第二行说明文字 */
+[data-theme="dark"] #recent-posts > .recent-post-item .article-meta-wrap {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin-top: 8px !important;
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #A8A8B6 !important;
+  opacity: .9;
+}
+[data-theme="dark"] #recent-posts > .recent-post-item .article-meta-wrap .post-meta-date { color: #A8A8B6 !important; font-size: 12px !important; }
+[data-theme="dark"] #recent-posts > .recent-post-item .article-meta-wrap a,
+[data-theme="dark"] #recent-posts > .recent-post-item .article-meta__tags { color: #A8A8B6 !important; font-size: 12px !important; }
+[data-theme="dark"] #recent-posts > .recent-post-item .article-meta-wrap a:hover { color: #E8E8F6 !important; }
+
+/* ---------- 五、右侧推荐大卡（Hello 我的博客）：同样改成 文字在上 / 封面在下 ---------- */
+[data-theme="dark"] #home_top .topGroup .todayCard {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0;
+  padding: 0 !important;
+  background-color: #141419 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 8px 0 rgba(10, 10, 14, .4) !important;
+  overflow: visible !important;
+  transition: none !important;
+}
+/* 主题在这张卡上盖了一层黑色内阴影，会糊住封面，去掉 */
+[data-theme="dark"] #home_top .topGroup .todayCard::after { display: none !important; }
+
+/* 文字块：标题在上、tips 在下，排在卡片顶部，内边距与参考站一致 */
+[data-theme="dark"] #home_top .todayCard .todayCard-info {
+  position: static !important;
+  order: 0;
+  max-width: 100% !important;
+  padding: 20px 24px !important;
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  align-items: flex-start;
+  gap: 8px;
+  opacity: .8;
+  transition: opacity .2s;
+}
+[data-theme="dark"] #home_top .todayCard .todayCard-title {
+  font-size: 16px !important;
+  line-height: 28px !important;
+  font-weight: 500 !important;
+  background: linear-gradient(180deg, #E8E8F6 0%, rgba(232, 232, 246, .72) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="dark"] #home_top .todayCard .todayCard-tips {
+  font-size: 12px !important;
+  line-height: 20px !important;
+  color: #A8A8B6 !important;
+  opacity: 1 !important;
+}
+
+/* 封面：整宽出血、底部渐隐，悬停上浮提亮（这张卡不加标题栏） */
+[data-theme="dark"] #home_top .todayCard .todayCard-cover {
+  position: static !important;
+  order: 1;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  flex: 1 1 auto;
+  margin: 0 0 -16px !important;
+  object-fit: cover;
+  border-radius: 12px 12px 0 0;
+  filter: brightness(.6) !important;
+  transition: filter .2s, transform .4s !important;
+  -webkit-mask-image: linear-gradient(180deg, #141419 0%, #141419 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #141419 0%, #141419 70%, transparent 100%);
+}
+[data-theme="dark"] #home_top .todayCard:hover .todayCard-cover {
+  filter: brightness(1) !important;
+  transform: translateY(-16px) !important;
+}
+[data-theme="dark"] #home_top .todayCard:hover .todayCard-info { opacity: .08; transition: opacity .4s; }
+
+/* 「更多推荐」挪到右上角，位置对应参考站的分类标签 */
+[data-theme="dark"] #home_top .topGroup .banner-button-group {
+  top: 20px !important;
+  right: 24px !important;
+  bottom: auto !important;
+}
+[data-theme="dark"] #home_top .topGroup .banner-button {
+  height: 24px !important;
+  width: auto !important;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #A8A8B6;
+  background: rgba(168, 168, 182, .1);
+  border: 1px solid rgba(168, 168, 182, .16);
+  border-radius: 9999px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-theme="dark"] #home_top .topGroup .banner-button i { font-size: 14px; margin-right: 4px; }
+[data-theme="dark"] #home_top .topGroup .banner-button:hover {
+  color: #E8E8F6;
+  background: rgba(168, 168, 182, .18);
+}
+
+/* ---------- 六、小屏保持原策略：只留三个板块，不显示大卡片 ---------- */
+@media screen and (max-width: 1200px) {
+  [data-theme="dark"] #home_top #random-banner { display: none !important; }
 }
