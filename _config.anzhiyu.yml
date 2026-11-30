@@ -32,10 +32,10 @@ nav:
       item:
         - name: 主页
           link: /
-          icon: /img/avatar.jpg
+          icon: /img/202611/1796045489420-ym17.jpg
         - name: 关于
           link: /about/
-          icon: /img/avatar.jpg
+          icon: /img/202611/1796045494269-3rez.jpg
     - title: 应用
       item:
         - name: 项目一
@@ -1189,7 +1189,7 @@ visitorMail:
 ptool:
   enable: true
   share_mobile: true
-  share_weibo: true
+  share_weibo: false
   share_copyurl: true
   categories: false # 是否显示分类
   mode: # 运营模式与责任，不配置不显示
