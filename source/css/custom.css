@@ -40,3 +40,6 @@
 .q-lead{font-size:1.16em;line-height:1.8;font-weight:500;margin:1.5em 0;padding-left:14px;border-left:3px solid #425AEF;opacity:.95}
 .figcap{font-size:.85em;opacity:.6;text-align:center;margin:.3em 0 1.4em;line-height:1.7}
 .txt-center{text-align:center}
+
+/* 主题默认给 strong 上了 lighttext 色，加粗会连带变色；这里让它只加粗 */
+b, strong { color: inherit; }
