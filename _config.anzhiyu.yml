@@ -253,18 +253,25 @@ toc:
 post_copyright:
   enable: true
   decode: false
+  # 下面几项后台「文章标记」可改；留空 = 用主题默认值
+  author_name: 
+  original_text: 原创 # 原创标签文字（文章标题上方 + 版权卡内）
+  reprint_text: 转载 # 转载标签文字
+  notice: 
   author_href:
   location: 长沙
   license: CC BY-NC-SA 4.0
-  license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+  license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
   avatarSinks: false # hover时头像下沉
-  copyright_author_img_back:
-  copyright_author_img_front:
+  copyright_author_img_back: 
+  copyright_author_img_front: 
   copyright_author_link: /
 
 # Sponsor/reward
 reward:
   enable: true
+  button_text: 打赏作者 # 打赏按钮文字，后台「文章标记」可改
+  thanks_text: 感谢你赐予我前进的力量 # 打赏弹层标题
   QR_code:
     - img: /img/reward/wechat.png
       link:
@@ -320,7 +327,7 @@ noticeOutdate:
 # https://github.com/overtrue/share.js
 sharejs:
   enable: true
-  sites: facebook,twitter,wechat,weibo,qq
+  sites: "facebook,twitter,wechat,weibo,qq"
 
 # AddToAny
 # https://www.addtoany.com/

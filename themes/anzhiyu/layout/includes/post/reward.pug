@@ -1,10 +1,10 @@
 .post-reward(onclick='anzhiyu.addRewardMask()')
-  .reward-button.button--animated(title=_p('reward.title'))
+  .reward-button.button--animated(title=theme.reward.button_text || _p('reward.title'))
     i.anzhiyufont.anzhiyu-icon-hand-heart-fill
-    =_p('reward.button')
+    =theme.reward.button_text || _p('reward.button')
   .reward-main
     .reward-all
-      span.reward-title=_p('reward.thanks')
+      span.reward-title=theme.reward.thanks_text || _p('reward.thanks')
       ul.reward-group
         each item in theme.reward.QR_code
           - var clickTo = item.link ? item.link : item.img
