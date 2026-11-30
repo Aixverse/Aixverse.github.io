@@ -43,3 +43,170 @@
 
 /* 主题默认给 strong 上了 lighttext 色，加粗会连带变色；这里让它只加粗 */
 b, strong { color: inherit; }
+
+/* ============================================
+   顶部只留一颗心，不显示站点名文字（全站：手机 + 电脑）
+   心形按钮样式来自 Uiverse.io「chilly-moth-52」(LilaRest, MIT)，
+   尺寸与配色按导航栏适配：浅色用原版淡粉，深色用柔和玫红 + 暗底
+   ============================================ */
+/* 九宫格快捷菜单保留（左上角原样），只把站点名文字换成心形 */
+#blog_name #site-name .title { display: none !important; }
+#blog_name #site-name > i { display: none !important; }
+#blog_name #site-name { padding: 0 !important; height: auto; overflow: visible; }
+/* hover 时不要额外的白色背景框，只让心形自己动 */
+#blog_name #site-name:hover { background: none !important; box-shadow: none !important; }
+
+#site-name .site-heart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid #ffe2e2;
+  border-radius: 50%;
+  background-color: #e8e8e8;
+  box-shadow: rgba(10, 37, 64, 0.35) 0 -2px 6px 0 inset;
+  transition: transform 400ms cubic-bezier(.68, -0.55, .27, 2.5), border-color 400ms ease-in-out, background-color 400ms ease-in-out;
+  cursor: pointer;
+}
+#site-name .site-heart svg {
+  width: 17px;
+  height: 17px;
+  fill: #ff6e6e;
+  transition: transform 300ms;
+}
+/* 触摸/点击时心跳一下 */
+#site-name:active .site-heart { background-color: #eee; transform: scale(1.05); animation: heart-moving-borders 3s infinite; }
+#site-name:active .site-heart svg { animation: heart-beating 1.2s infinite; }
+@media (hover: hover) {
+  #site-name:hover .site-heart { background-color: #eee; transform: scale(1.05); animation: heart-moving-borders 3s infinite; }
+  #site-name:hover .site-heart svg { animation: heart-beating 1.2s infinite; }
+}
+
+/* 深色模式：暗蓝底 + 柔和玫红，和站点深底协调 */
+[data-theme="dark"] #site-name .site-heart {
+  background-color: #232a3d;
+  border-color: rgba(255, 138, 138, 0.32);
+  box-shadow: rgba(0, 0, 0, 0.45) 0 -2px 8px 0 inset;
+}
+[data-theme="dark"] #site-name:active .site-heart { background-color: #2b3147; }
+[data-theme="dark"] #site-name .site-heart svg { fill: #ff8a8a; }
+@media (hover: hover) {
+  [data-theme="dark"] #site-name:hover .site-heart { background-color: #2b3147; }
+}
+
+@keyframes heart-moving-borders {
+  0% { border-color: #fce4e4; }
+  50% { border-color: #ffd8d8; }
+  90% { border-color: #fce4e4; }
+}
+@keyframes heart-beating {
+  0% { transform: scale(1); }
+  15% { transform: scale(1.15); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.15); }
+  60% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+/* ============================================
+   左上角「应用」菜单：Uiverse「afraid-fox-80」药丸按钮
+   按导航高度缩小适配；浅色沿用原版粉白，深色配暗蓝底 + 珊瑚心
+   ============================================ */
+#nav #blog_name .back-home-button.app-pill {
+  width: auto;
+  height: 34px;
+  padding: 0 12px 0 9px !important;
+  gap: 5px;
+  border: 3px solid #ffe2e2;
+  border-radius: 17px;
+  background-color: #e8e8e8 !important;
+  color: #867c7c !important;
+  box-shadow: rgba(10, 37, 64, 0.35) 0 -2px 6px 0 inset;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .5px;
+  margin-right: 8px;
+  transition: transform 400ms cubic-bezier(.68, -0.55, .27, 2.5), border-color 400ms ease-in-out, background-color 400ms ease-in-out;
+}
+#nav #blog_name .back-home-button.app-pill .app-pill-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  fill: #ff6e6e;
+  transition: transform 300ms;
+}
+#nav #blog_name .back-home-button.app-pill .app-pill-text {
+  white-space: nowrap;
+}
+#nav #blog_name .back-home-button.app-pill:hover {
+  background-color: #eee !important;
+  color: #867c7c !important;
+  transform: scale(1.05);
+  animation: heart-moving-borders 3s infinite;
+}
+#nav #blog_name .back-home-button.app-pill:hover .app-pill-icon {
+  animation: heart-beating 1.2s infinite;
+}
+
+/* 深色模式：暗蓝底 + 柔和珊瑚心 + 半透明粉边 */
+[data-theme="dark"] #nav #blog_name .back-home-button.app-pill {
+  background-color: #232a3d !important;
+  border-color: rgba(255, 138, 138, 0.32);
+  color: #f0dede !important;
+  box-shadow: rgba(0, 0, 0, 0.45) 0 -2px 8px 0 inset;
+}
+[data-theme="dark"] #nav #blog_name .back-home-button.app-pill:hover {
+  background-color: #2b3147 !important;
+  color: #f0dede !important;
+}
+[data-theme="dark"] #nav #blog_name .back-home-button.app-pill .app-pill-icon {
+  fill: #ff8a8a;
+}
+
+/* ============================================
+   文章详情页不显示首页那种满天星（仅首页保留）
+   用 :has 让 pjax 切换页面后也立即生效
+   ============================================ */
+body:has(#post-info) #universe { display: none !important; }
+
+/* ============================================
+   首页窄屏：顶部只保留「生活 / 随笔 / 记录」三个板块横排，
+   隐藏右侧文章卡片，不再显示其他内容
+   ============================================ */
+@media screen and (max-width: 1200px) {
+  #home_top #bannerGroup { width: 100% !important; height: auto !important; }
+  #home_top #random-banner { display: none !important; }
+  #home_top .categoryGroup {
+    display: flex !important;
+    flex-direction: row !important;
+    height: auto !important;
+    width: 100% !important;
+    gap: 8px;
+    align-items: stretch;
+  }
+  #home_top .categoryGroup .categoryItem,
+  #home_top .categoryGroup .categoryItem:nth-child(3) {
+    display: block !important;
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 64px !important;
+    margin-right: 0 !important;
+  }
+  #home_top .categoryGroup .categoryItem:hover { width: auto !important; }
+  #home_top .topGroup,
+  #home_top #swiper_container_blog { display: none !important; }
+  #home_top .swiper_container_card { display: block !important; overflow: visible !important; }
+}
+
+@media screen and (max-width: 768px) {
+  #home_top .categoryGroup { display: flex !important; }
+  #home_top .categoryGroup .categoryItem { height: 56px !important; }
+  #home_top .categoryButtonText { padding-left: 14px; font-size: 1rem; }
+  #home_top a.categoryButton:after { left: 14px; top: 38px; width: .9rem; }
+  #home_top a.categoryButton svg,
+  #home_top a.categoryButton i { font-size: 2.6rem; right: -8px; top: 22%; }
+}

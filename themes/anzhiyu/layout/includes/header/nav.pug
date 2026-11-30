@@ -3,8 +3,11 @@ nav#nav
   #nav-group
     span#blog_name
       if theme.nav.enable
-        .back-home-button
-          i.anzhiyufont.anzhiyu-icon-grip-vertical
+        .back-home-button.app-pill(title="应用")
+          svg.app-pill-icon(viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true")
+            path(d="M0 0H24V24H0z" fill="none")
+            path(d="M16.5 3C19.538 3 22 5.5 22 9c0 7-7.5 11-10 12.5C9.5 20 2 16 2 9c0-3.5 2.5-6 5.5-6C9.36 3 11 4 12 5c1-1 2.64-2 4.5-2z")
+          span.app-pill-text 应用
           .back-menu-list-groups
             each group in theme.nav.menu
               .back-menu-list-group
@@ -17,6 +20,10 @@ nav#nav
       a#site-name(href=url_for('/') accesskey="h")
         .title #[=config.title]
         i.anzhiyufont.anzhiyu-icon-house-chimney
+        //- 移动端只显示这一颗心（替代站点名文字），样式见 custom.css
+        span.site-heart(aria-hidden="true" title=config.title)
+          svg(viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg")
+            path(d="M16.5 3C19.538 3 22 5.5 22 9c0 7-7.5 11-10 12.5C9.5 20 2 16 2 9c0-3.5 2.5-6 5.5-6C9.36 3 11 4 12 5c1-1 2.64-2 4.5-2z")
       if (theme.nav.clock)
         !=partial('includes/anzhiyu/clock', {}, {cache: true})
 
