@@ -1265,7 +1265,7 @@ agreementPopup:
 # 文字可在管理后台「外观美化 → 右键菜单」里改
 rightClickMenu:
   enable: true
-  randomText: 随便逛逛
+  randomText: 「随便逛逛」
   categoriesText: 博客分类
   tagsText: 文章标签
 
