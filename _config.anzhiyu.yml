@@ -255,7 +255,7 @@ post_copyright:
   decode: false
   # 下面几项后台「文章标记」可改；留空 = 用主题默认值
   author_name: 
-  original_text: 原创 # 原创标签文字（文章标题上方 + 版权卡内）
+  original_text: Jackson # 原创标签文字（文章标题上方 + 版权卡内）
   reprint_text: 转载 # 转载标签文字
   notice: 
   author_href:
