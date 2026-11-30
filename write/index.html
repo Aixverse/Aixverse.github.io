@@ -71,13 +71,13 @@ footer a{color:#425AEF}
 .ebar button{flex:0 0 auto;border:1px solid #e3e6f0;background:#fbfcff;color:#3a3f55;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:500}
 .ebar button:active{transform:scale(.96);opacity:.85}
 .ebar.fmt{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid #eef0f6;margin:0 -2px;padding:8px 2px}
-.colorpop{position:absolute;top:calc(100% - 1px);left:2px;z-index:30;display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:calc(100vw - 16px);background:#fff;border:1px solid #e3e6f0;border-radius:11px;box-shadow:0 10px 26px rgba(30,34,60,.16);padding:9px 10px}
-.colorpop[hidden]{display:none}
-.colorpop i{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #d8dce8;flex:none}
-.colorpop i:active{transform:scale(1.18)}
-.colorpop .csepline{width:1px;height:20px;background:#e3e6f0;margin:0 2px}
-.colorpop input{width:84px;border:1px solid #e3e6f0;border-radius:7px;padding:5px 6px;font-size:12px;color:#3a3f55;background:#fbfcff;font-family:inherit}
-.colorpop button{padding:5px 9px!important;font-size:12px!important}
+/* 颜色条常驻，不做弹出面板：手机上点按钮展开面板容易点空，直接看得见更靠谱 */
+.ebar.colors{position:sticky;top:44px;z-index:5;background:#fff;margin:0 -2px;padding:6px 4px;border-bottom:1px solid #eef0f6;align-items:center}
+.ebar.colors .clabel{font-size:12px;color:#6b7186;margin-right:1px}
+.ebar.colors i{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #d8dce8;flex:none}
+.ebar.colors i:active{transform:scale(1.2)}
+.ebar.colors input{width:82px;border:1px solid #e3e6f0;border-radius:7px;padding:4px 6px;font-size:12px;color:#3a3f55;background:#fbfcff;font-family:inherit}
+.ebar.colors button{padding:4px 8px!important;font-size:12px!important}
 .ebar.cards{border-top:1px dashed #eef0f6;margin-top:4px;padding-top:9px}
 .ebar.cards button{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:7px 10px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:3px;background:currentColor;opacity:.9}
@@ -199,7 +199,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <div class="bodybtn-t">写正文<span class="bodybtn-n" id="bodyStat">还没写</span></div>
       <div class="bodybtn-p" id="bodyPrev">点一下进入全屏编辑，排版按钮和样式卡片都在里面</div>
     </div>
-    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中、颜色…），下排是样式卡片，底部可以直接预览、存草稿、发布。<br>先选中一段文字再点按钮，格式就套在这段上；点「颜色」可以挑预设色，也能自己填色值。<br>封面图点一下就能选，不选就用默认封面。插图会先压成 JPG 再上传，传完在底部出现一排缩略图（点缩略图可跳回那一行，右上角 × 可去掉）。</p>
+    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中、颜色…），下排是样式卡片，底部可以直接预览、存草稿、发布。<br>先选中一段文字再点按钮，格式就套在这段上；颜色条在格式按钮下面，挑个色或自己填色值都行。<br>封面图点一下就能选，不选就用默认封面。插图会先压成 JPG 再上传，传完在底部出现一排缩略图（点缩略图可跳回那一行，右上角 × 可去掉）。</p>
   </div>
 
   <div class="card">
@@ -276,19 +276,18 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <button onclick="fmt('link')">链接</button>
     <button onclick="fmt('hr')">分割线</button>
     <button onclick="fmt('center')">居中</button>
-    <button onclick="toggleColor()">颜色</button>
-    <div class="colorpop" id="colorPop" hidden>
-      <i style="background:#e74c3c" title="红" onclick="pickColor('#e74c3c')"></i>
-      <i style="background:#e67e22" title="橙" onclick="pickColor('#e67e22')"></i>
-      <i style="background:#c99a2e" title="金黄" onclick="pickColor('#c99a2e')"></i>
-      <i style="background:#27ae60" title="绿" onclick="pickColor('#27ae60')"></i>
-      <i style="background:#2980b9" title="蓝" onclick="pickColor('#2980b9')"></i>
-      <i style="background:#8e44ad" title="紫" onclick="pickColor('#8e44ad')"></i>
-      <i style="background:#7f8c8d" title="灰" onclick="pickColor('#7f8c8d')"></i>
-      <span class="csepline"></span>
-      <input type="text" id="colorHex" placeholder="#3346c0" maxlength="7" onkeydown="if(event.key==='Enter')pickCustomColor()">
-      <button onclick="pickCustomColor()">应用</button>
-    </div>
+  </div>
+  <div class="ebar colors">
+    <span class="clabel">颜色</span>
+    <i style="background:#e74c3c" title="红" onclick="pickColor('#e74c3c')"></i>
+    <i style="background:#e67e22" title="橙" onclick="pickColor('#e67e22')"></i>
+    <i style="background:#c99a2e" title="金黄" onclick="pickColor('#c99a2e')"></i>
+    <i style="background:#27ae60" title="绿" onclick="pickColor('#27ae60')"></i>
+    <i style="background:#2980b9" title="蓝" onclick="pickColor('#2980b9')"></i>
+    <i style="background:#8e44ad" title="紫" onclick="pickColor('#8e44ad')"></i>
+    <i style="background:#7f8c8d" title="灰" onclick="pickColor('#7f8c8d')"></i>
+    <input type="text" id="colorHex" placeholder="#3346c0" maxlength="7" onkeydown="if(event.key==='Enter')pickCustomColor()">
+    <button onclick="pickCustomColor()">应用</button>
   </div>
   <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
   <div class="efoot">
@@ -689,10 +688,6 @@ function wrapSel(before,after,ph,htmlB,htmlA){
   lastPh = has ? null : {s:start, e:start+inner.length};
   replaceRange(c.s,c.e,lead+b+inner+a+trail,start,start+inner.length);
 }
-function toggleColor(){
-  var p=$('#colorPop'); p.hidden=!p.hidden;
-  if(!p.hidden && caret().e>caret().s) $('#colorHex').value='';
-}
 function pickColor(hex){
   var c=caret(), el=c.el, has=c.e>c.s;
   var raw=has?el.value.slice(c.s,c.e):'彩色文字';
@@ -702,7 +697,6 @@ function pickColor(hex){
   var b='<span style="color:'+hex+'">', a='</span>';
   var start=c.s+lead.length+b.length;
   replaceRange(c.s,c.e,lead+b+inner+a+trail,start,start+inner.length);
-  $('#colorPop').hidden=true;
 }
 function pickCustomColor(){
   var v=($('#colorHex').value||'').trim();
