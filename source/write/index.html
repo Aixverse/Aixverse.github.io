@@ -186,8 +186,8 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <input id="cats" placeholder="例如：生活">
     <label>标签（可留空，多个用逗号隔开）</label>
     <input id="tags" placeholder="例如：随笔, 照片">
-    <label>文章属地 / IP 属地（可留空，留空用博客全局设置）</label>
-    <input id="loc" placeholder="例如：上海">
+    <label>文章属地 / IP 属地（填了就按填的显示；留空则发布时按你当前网络自动定位到城市）</label>
+    <input id="loc" placeholder="留空 = 发布时自动定位，例如自动填成「长沙」">
     <label>封面图（可留空）</label>
     <div class="coverbox" id="coverBox">
       <div class="cvtip" id="coverTip"><b>＋ 选一张封面</b><span>不选就用默认封面；横图更好看</span></div>
@@ -325,6 +325,31 @@ var $=function(s){return document.querySelector(s)};
 var DRAFT='wb_post_draft', TOK='wb_gh_token';
 var working=false;  // 防止全屏编辑器和页面上的按钮各点一次造成重复提交
 
+// 属地自动定位：留空时按发布那一刻的网络查一次城市（免费 HTTPS，只取省市，不传文章内容/令牌）
+// 一次会话只查一次并缓存；查不到就返回空，让模板回退到博客全局设置，绝不让定位失败挡住发布
+var _autoLoc=null;
+function detectCity(){
+  if(_autoLoc!==null) return Promise.resolve(_autoLoc);
+  var ctl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ctl.abort()},6000) : null;
+  return fetch('https://ipwho.is/?lang=zh-CN&fields=success,city,region',ctl?{signal:ctl.signal}:{})
+    .then(function(r){ return r.ok ? r.json() : null })
+    .then(function(j){
+      if(timer) clearTimeout(timer);
+      var city=j&&j.success?String(j.city||'').trim():'';
+      var region=j&&j.success?String(j.region||'').trim():'';
+      _autoLoc = city || region || '';   // 直辖市 city 即城市名；境外取 city/region
+      return _autoLoc;
+    })
+    .catch(function(){ if(timer) clearTimeout(timer); _autoLoc=''; return '' });
+}
+async function resolveLoc(){
+  var filled=$('#loc').value.trim();
+  if(filled) return filled;              // 用户填了 → 完全听用户的
+  var auto=await detectCity();           // 留空 → 自动按发布时网络定位
+  return auto||'';                       // 失败 → 空 = 不写 location = 回退全局
+}
+
 function token(){return localStorage.getItem(TOK)||''}
 function saveToken(){
   var v=$('#token').value.trim();
@@ -404,11 +429,11 @@ async function gh(method,path,body){
   return d;
 }
 
-function buildArticle(kind){
+async function buildArticle(kind){
   var title=$('#title').value.trim(), body=$('#body').value.replace(/\r\n/g,'\n');
   var cats=list($('#cats').value), tags=list($('#tags').value);
   var date=nowStr(new Date());
-  var loc=$('#loc').value.trim();
+  var loc=await resolveLoc();
   var fm='---\n'
     +'title: '+JSON.stringify(title)+'\n'
     +'date: '+date+'\n'
@@ -452,7 +477,7 @@ async function publish(){
       if(coverUrl) meta.cover=coverUrl; else delete meta.cover;
       if(ec.length) meta.categories=ec; else delete meta.categories;
       if(et.length) meta.tags=et; else delete meta.tags;
-      var eloc=$('#loc').value.trim(); if(eloc) meta.location=eloc; else delete meta.location;
+      var eloc=await resolveLoc(); if(eloc) meta.location=eloc; else delete meta.location;
       if(!meta.date) meta.date=nowStr(new Date());
       var text=serializeFM(meta)+'\n\n'+body+'\n';
       await gh('PUT','/contents/'+encPath(editing.path),{
@@ -472,7 +497,7 @@ async function publish(){
       if(coverUrl) meta.cover=coverUrl; else delete meta.cover;
       if(ec.length) meta.categories=ec; else delete meta.categories;
       if(et.length) meta.tags=et; else delete meta.tags;
-      var eloc=$('#loc').value.trim(); if(eloc) meta.location=eloc; else delete meta.location;
+      var eloc=await resolveLoc(); if(eloc) meta.location=eloc; else delete meta.location;
       delete meta.published; delete meta.publish;
       if(!meta.date) meta.date=nowStr(new Date());
       var target=await pickPath(title,'post');
@@ -487,7 +512,7 @@ async function publish(){
       localStorage.removeItem(DRAFT);
       loadManage();
     } else {
-      var a=buildArticle('post');
+      var a=await buildArticle('post');
       var path=await pickPath(a.title,'post');
       await gh('PUT','/contents/'+encPath(path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
       status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
@@ -527,7 +552,7 @@ async function saveCloudDraft(){
     var ec=list($('#cats').value), et=list($('#tags').value);
     if(ec.length) meta.categories=ec; else delete meta.categories;
     if(et.length) meta.tags=et; else delete meta.tags;
-    var eloc=$('#loc').value.trim(); if(eloc) meta.location=eloc; else delete meta.location;
+    var eloc=await resolveLoc(); if(eloc) meta.location=eloc; else delete meta.location;
     var text=serializeFM(meta)+'\n\n'+$('#body').value.replace(/\r\n/g,'\n').replace(/^\n+/,'')+'\n';
     var path, sha;
     if(editing && editing.kind==='draft'){ path=editing.path; sha=editing.sha }
@@ -555,8 +580,8 @@ async function saveCloudDraft(){
   }
 }
 
-function openWebCommit(){
-  var a=buildArticle();
+async function openWebCommit(){
+  var a=await buildArticle();
   if(!a.title) return toast('先写个标题');
   var url='https://github.com/'+OWNER+'/'+REPO+'/new/'+BRANCH
     +'?filename='+encodeURIComponent(a.path)+'&value='+encodeURIComponent(a.fm);
@@ -1317,6 +1342,8 @@ async function publishDraft(i){
   try{
     var meta={}; Object.keys(p.meta||{}).forEach(function(k){meta[k]=p.meta[k]});
     delete meta.published; delete meta.publish;
+    // 早期草稿没写属地：按这次发布时的网络补一个；仍取不到就留空回退全局
+    if(!meta.location){ var al=await detectCity(); if(al) meta.location=al }
     if(!meta.date) meta.date=nowStr(new Date());
     var target=await pickPath(p.title,'post');
     await gh('PUT','/contents/'+encPath(target),{
