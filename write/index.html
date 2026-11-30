@@ -71,6 +71,13 @@ footer a{color:#425AEF}
 .ebar button{flex:0 0 auto;border:1px solid #e3e6f0;background:#fbfcff;color:#3a3f55;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:500}
 .ebar button:active{transform:scale(.96);opacity:.85}
 .ebar.fmt{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid #eef0f6;margin:0 -2px;padding:8px 2px}
+.colorpop{position:absolute;top:calc(100% - 1px);left:2px;z-index:30;display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:calc(100vw - 16px);background:#fff;border:1px solid #e3e6f0;border-radius:11px;box-shadow:0 10px 26px rgba(30,34,60,.16);padding:9px 10px}
+.colorpop[hidden]{display:none}
+.colorpop i{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #d8dce8;flex:none}
+.colorpop i:active{transform:scale(1.18)}
+.colorpop .csepline{width:1px;height:20px;background:#e3e6f0;margin:0 2px}
+.colorpop input{width:84px;border:1px solid #e3e6f0;border-radius:7px;padding:5px 6px;font-size:12px;color:#3a3f55;background:#fbfcff;font-family:inherit}
+.colorpop button{padding:5px 9px!important;font-size:12px!important}
 .ebar.cards{border-top:1px dashed #eef0f6;margin-top:4px;padding-top:9px}
 .ebar.cards button{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:7px 10px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:3px;background:currentColor;opacity:.9}
@@ -192,7 +199,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <div class="bodybtn-t">写正文<span class="bodybtn-n" id="bodyStat">还没写</span></div>
       <div class="bodybtn-p" id="bodyPrev">点一下进入全屏编辑，排版按钮和样式卡片都在里面</div>
     </div>
-    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中…），下排是样式卡片，底部可以直接预览、存草稿、发布。<br>封面图点一下就能选，不选就用默认封面；摘要不用填，首页会自动取正文开头。<br>插图会先压成 JPG 再上传，传完在底部出现一排缩略图（点缩略图可跳回那一行，右上角 × 可去掉）。</p>
+    <p class="hint">全屏编辑器：上排是格式（标题、加粗、居中、颜色…），下排是样式卡片，底部可以直接预览、存草稿、发布。<br>先选中一段文字再点按钮，格式就套在这段上；点「颜色」可以挑预设色，也能自己填色值。<br>封面图点一下就能选，不选就用默认封面。插图会先压成 JPG 再上传，传完在底部出现一排缩略图（点缩略图可跳回那一行，右上角 × 可去掉）。</p>
   </div>
 
   <div class="card">
@@ -269,6 +276,19 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
     <button onclick="fmt('link')">链接</button>
     <button onclick="fmt('hr')">分割线</button>
     <button onclick="fmt('center')">居中</button>
+    <button onclick="toggleColor()">颜色</button>
+    <div class="colorpop" id="colorPop" hidden>
+      <i style="background:#e74c3c" title="红" onclick="pickColor('#e74c3c')"></i>
+      <i style="background:#e67e22" title="橙" onclick="pickColor('#e67e22')"></i>
+      <i style="background:#c99a2e" title="金黄" onclick="pickColor('#c99a2e')"></i>
+      <i style="background:#27ae60" title="绿" onclick="pickColor('#27ae60')"></i>
+      <i style="background:#2980b9" title="蓝" onclick="pickColor('#2980b9')"></i>
+      <i style="background:#8e44ad" title="紫" onclick="pickColor('#8e44ad')"></i>
+      <i style="background:#7f8c8d" title="灰" onclick="pickColor('#7f8c8d')"></i>
+      <span class="csepline"></span>
+      <input type="text" id="colorHex" placeholder="#3346c0" maxlength="7" onkeydown="if(event.key==='Enter')pickCustomColor()">
+      <button onclick="pickCustomColor()">应用</button>
+    </div>
   </div>
   <textarea id="body" placeholder="今天天气很好……先写，再挑个样式框起来。"></textarea>
   <div class="efoot">
@@ -541,6 +561,10 @@ function openWebCommit(){
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function md2html(s){
   return esc(s)
+    // 编辑器自己生成的行内 HTML 要还原，预览和发布后看到的才一致
+    .replace(/&lt;(\/?)(strong|em|b|i)&gt;/g,'<$1$2>')
+    .replace(/&lt;span style="color:([^"]+)"&gt;/g,'<span style="color:$1">')
+    .replace(/&lt;\/span&gt;/g,'</span>')
     .replace(/^### (.*)$/gm,'<h3>$1</h3>')
     .replace(/^## (.*)$/gm,'<h2>$1</h2>')
     .replace(/^# (.*)$/gm,'<h1>$1</h1>')
@@ -571,6 +595,7 @@ function renderPreview(){
     return keep('<div class="pv-video">B 站视频 '+esc(id)+'<br>发布后这里显示播放器</div>')});
   s=s.replace(/<p class="q-lead">([\s\S]*?)<\/p>/g,function(_,t){return keep('<div class="pv-lead">'+t+'</div>')});
   s=s.replace(/<p class="figcap">([\s\S]*?)<\/p>/g,function(_,t){return keep('<div class="pv-cap">'+t+'</div>')});
+  s=s.replace(/<p class="txt-center">([\s\S]*?)<\/p>/g,function(_,t){return keep('<div class="txt-center" style="margin:.6em 0">'+md2html(t)+'</div>')});
   var html='<p>'+md2html(s)+'</p>';
   html=html.replace(/\u0001(\d+)\u0001/g,function(_,i){return box[+i]||''});
   var top = coverUrl ? '<img class="pv-cover" src="'+esc(resolveSrc(coverUrl))+'" alt="">' : '';
@@ -640,13 +665,51 @@ function replaceRange(s,e,text,ss,se){
   el.selectionEnd=(se===undefined?el.selectionStart:se);
   saveDraft();
 }
-function wrapSel(before,after,ph){
+// Markdown 不解析 HTML 块（<p class="txt-center">…</p>）里的 ** 和 *，
+// 光标在块内时改用 <strong>/<em>，这样编辑器里看到的就是发布后的样子。
+function inHtmlBlock(v,pos){
+  var re=/<p\s+class="(?:txt-center|q-lead|figcap)"\s*>([\s\S]*?)<\/p>/g, m;
+  while((m=re.exec(v))){
+    var s=m.index+m[0].indexOf(m[1]);
+    if(pos>=s && pos<=s+m[1].length) return true;
+  }
+  return false;
+}
+function wrapSel(before,after,ph,htmlB,htmlA){
   var c=caret(), el=c.el;
   var has=c.e>c.s;
-  var inner=has?el.value.slice(c.s,c.e):(ph||'文字');
-  var start=c.s+before.length;
+  var raw=has?el.value.slice(c.s,c.e):(ph||'文字');
+  // 「** 文字 **」两边带空格 Markdown 不认，把空格挪到标记外面
+  var lead=(raw.match(/^\s*/)||[''])[0], trail=(raw.match(/\s*$/)||[''])[0];
+  var inner=raw.trim();
+  if(!inner){inner=raw;lead='';trail='';}
+  var html=(htmlB!==undefined)&&(inHtmlBlock(el.value,c.s)||inHtmlBlock(el.value,c.e));
+  var b=html?htmlB:before, a=html?htmlA:after;
+  var start=c.s+lead.length+b.length;
   lastPh = has ? null : {s:start, e:start+inner.length};
-  replaceRange(c.s,c.e,before+inner+after,start,start+inner.length);
+  replaceRange(c.s,c.e,lead+b+inner+a+trail,start,start+inner.length);
+}
+function toggleColor(){
+  var p=$('#colorPop'); p.hidden=!p.hidden;
+  if(!p.hidden && caret().e>caret().s) $('#colorHex').value='';
+}
+function pickColor(hex){
+  var c=caret(), el=c.el, has=c.e>c.s;
+  var raw=has?el.value.slice(c.s,c.e):'彩色文字';
+  var lead=(raw.match(/^\s*/)||[''])[0], trail=(raw.match(/\s*$/)||[''])[0];
+  var inner=raw.trim();
+  if(!inner){inner=raw;lead='';trail='';}
+  var b='<span style="color:'+hex+'">', a='</span>';
+  var start=c.s+lead.length+b.length;
+  replaceRange(c.s,c.e,lead+b+inner+a+trail,start,start+inner.length);
+  $('#colorPop').hidden=true;
+}
+function pickCustomColor(){
+  var v=($('#colorHex').value||'').trim();
+  if(!v) return;
+  if(v.charAt(0)!=='#' && /^[0-9a-fA-F]{3,8}$/.test(v)) v='#'+v;
+  if(!/^#[0-9a-fA-F]{3,8}$/.test(v)){alert('色值没认出来，用 #e74c3c 这种格式');return}
+  pickColor(v);
 }
 // ---------- 安全插入点 ----------
 // 刚点完「提示框」，光标停在 {% note %} 和 {% endnote %} 中间，这时再点「折叠块」，
@@ -739,8 +802,8 @@ function blockInsert(head,ph,tail){
   replaceRange(c.s,c.e,pre+head+inner+tail+(has?'':'\n'),fs,fs+inner.length);
 }
 function fmt(cmd){
-  if(cmd==='bold') return wrapSel('**','**','加粗的文字');
-  if(cmd==='italic') return wrapSel('*','*','斜体的文字');
+  if(cmd==='bold') return wrapSel('**','**','加粗的文字','<strong>','</strong>');
+  if(cmd==='italic') return wrapSel('*','*','斜体的文字','<em>','</em>');
   if(cmd==='h2') return blockInsert('## ','大标题','');
   if(cmd==='h3') return blockInsert('### ','小标题','');
   if(cmd==='list') return blockInsert('- ','第一项','');
