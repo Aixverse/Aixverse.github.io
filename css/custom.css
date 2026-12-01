@@ -171,3 +171,57 @@ b, strong { color: inherit; }
    用 :has 让 pjax 切换页面后也立即生效
    ============================================ */
 body:has(#post-info) #universe { display: none !important; }
+
+/* ============================================
+   首页窄屏（≤1200）：三板块固定只留「生活 / 随笔」，
+   右侧固定只显示最新两篇文章卡，不横向滚动、不裁切；
+   空间不够时自动把左边小卡变窄，把宽度让给文章卡
+   ============================================ */
+@media screen and (max-width: 1200px) {
+  /* 外层不再横向滚动，多出来的卡片直接不出现 */
+  #home_top .swiper_container_card {
+    overflow: hidden !important;
+  }
+
+  /* 左侧小卡：随屏幕收窄，最低 96px，最宽 200px */
+  #home_top .categoryGroup {
+    flex: 0 0 clamp(96px, 22vw, 200px);
+    width: clamp(96px, 22vw, 200px) !important;
+    min-width: 0 !important;
+  }
+  #home_top .categoryGroup .categoryItem,
+  #home_top .categoryGroup .categoryItem:nth-child(3) {
+    flex: 1 1 auto;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* 右侧文章卡：只留前两张（最新），平分剩余宽度 */
+  #home_top .topGroup {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden;
+  }
+  #home_top .topGroup .recent-post-item { display: none !important; }
+  #home_top .topGroup .recent-post-item:nth-child(1),
+  #home_top .topGroup .recent-post-item:nth-child(2) {
+    display: flex !important;
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+  }
+  #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 8px !important; }
+}
+
+/* 手机上再收一点：小卡更窄，文章卡标题字号缩小 */
+@media screen and (max-width: 600px) {
+  #home_top .categoryGroup {
+    flex: 0 0 96px;
+    width: 96px !important;
+  }
+  #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 6px !important; }
+  #home_top .topGroup .recent-post-item .recent-post-info .article-title { font-size: .9rem !important; }
+}
