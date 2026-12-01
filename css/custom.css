@@ -524,12 +524,13 @@ body:has(#post-info) #universe { display: none !important; }
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 [data-theme="light"] #todayCard.gh-ring-on::after {
-  box-shadow: 0 -70px 100px -30px rgba(255, 255, 255, 0.9) inset !important;
+  /* 浅色卡的画布自带由白到冷灰的渐变，不再叠白色压暗，否则底部会发灰 */
+  box-shadow: none !important;
 }
 
 /* ============================================================
    左卡（生活明朗）：WWDC24 hello 动效
-   深色走 Lottie（透明矢量）／浅色走白底 WebP，挂载见 js/hello-anim.js
+   深色走 Lottie（透明矢量）／浅色走透明 WebP（780px，抠自 1344px 原图），挂载见 js/hello-anim.js
    ============================================================ */
 [data-theme="dark"] #random-banner.hello-on,
 [data-theme="light"] #random-banner.hello-on {
@@ -564,7 +565,7 @@ body:has(#post-info) #universe { display: none !important; }
   width: 60%;
   aspect-ratio: 1 / 1;
 }
-/* 白底动图是 800×450，字约占宽度 75.8% */
+/* 白底动图已抠成透明，字约占宽度 84.6%，与深色 Lottie 的视觉大小对齐 */
 [data-theme="light"] #random-banner .hello-anim {
   width: 68%;
   right: 0.5%;

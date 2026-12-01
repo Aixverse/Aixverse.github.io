@@ -1,7 +1,7 @@
 /*!
  * 首页左上卡「生活明朗 万物可爱」的 hello 动效
  * 深色：WWDC24 透明 Lottie（矢量，任意缩放都清晰，按需加载 lottie.min.js）
- * 浅色：wwdc24-hello-white.webp（白底动图，WebP 不支持时回落到 .gif）
+ * 浅色：wwdc24-hello-alpha.webp（1344×676 原图抠成透明后裁切，WebP 不支持时回落到静态 PNG）
  * 只在首页、且卡片可见时挂载；pjax 回首页会重新挂载
  */
 (function () {
@@ -14,8 +14,8 @@
   var loading = false;
   var pending = null;
 
-  /* 画布里“字”占的宽度比例：Lottie 500×500 的字约 96%，白底 WebP 约 75.8% */
-  var INK = { dark: 0.96, light: 0.758 };
+  /* 画布里“字”占的宽度比例：Lottie 500×500 的字约 96%，透明 WebP 裁切后约 84.6% */
+  var INK = { dark: 0.96, light: 0.821 };
 
   function themeMode() {
     return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -87,6 +87,10 @@
     }
 
     var gap = Math.max(minGap, (space - inkW) / 2);
+    /* 视觉上中文标题的墨迹止于最后一个字的右侧竖笔，右边留白要更多才显得居中，
+       所以把剩余空间按 2:8 分配：左 20% / 右 80% */
+    var slack = space - inkW - minGap * 2;
+    if (slack > 0) gap = minGap + slack * 0.2;
     var inset = w * (1 - ratio) / 2;
     wrap.style.left = Math.round(textRight + gap - inset) + 'px';
     wrap.style.right = 'auto';
@@ -119,9 +123,10 @@
       });
     } else {
       var img = document.createElement('img');
-      img.src = '/img/hello/wwdc24-hello-white.webp';
+      img.src = '/img/hello/wwdc24-hello-alpha.webp';
       img.alt = 'WWDC24 hello';
-      img.onerror = function () { img.src = '/img/hello/wwdc24-hello-white.gif'; };
+      /* WebP 动图不被支持时退回同尺寸的静态 PNG，别用低分辨率 GIF */
+      img.onerror = function () { img.src = '/img/hello/wwdc24-hello-fallback.png'; };
       img.onload = place;
       img.decoding = 'async';
       wrap.appendChild(img);
