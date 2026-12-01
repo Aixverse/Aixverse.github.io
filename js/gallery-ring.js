@@ -8,37 +8,39 @@
   'use strict';
 
   var CFG = {
-    ring: 0.385,      // 环半径 = 卡片高度 × 该比例
-    tile: 0.50,      // 卡片边长 = 环半径 × 该比例
-    n: 10,           // 环上卡片数量
-    axis: 25.5,      // 环面倾角（度）
+    ring: 0.47,      // 环半径 = 卡片高度 × 该比例
+    tile: 0.42,      // 卡片边长 = 环半径 × 该比例
+    n: 12,           // 环上卡片数量（6 AI + 6 crypto）
+    axis: 18,        // 环面倾角（度）
     ratio: 0.492,    // 透视压扁比例
     dist: 13,        // 透视距离（越小立体感越强）
-    cx: 0.55,        // 环心横向位置（占卡片宽度比例）
-    cy: 0.40,        // 环心纵向位置（占卡片高度比例）
+    cx: 0.485,       // 环心横向位置（占卡片宽度比例）
+    cy: 0.468,       // 环心纵向位置（占卡片高度比例）
     dur: 26,         // 转一圈的秒数
-    phase: 93        // 起始相位（度）
+    phase: 93,       // 起始相位（度）
+    title1: 'AI MEETS',
+    title2: 'CRYPTO'
   };
 
   /* 12 个 logo：AI / 加密交替 */
   var LOGOS = [
-    { file: 'chatgpt.png', color: '#10a37f', invertDark: true },
-    { file: 'bitcoin.png', color: '#f7931a' },
-    { file: 'claude.png', color: '#d97757' },
-    { file: 'ethereum.png', color: '#627eea', invertDark: true },
-    { file: 'codex.png', color: '#818cf8' },
-    { file: 'solana.png', color: '#14f195' },
-    { file: 'deepseek.png', color: '#4d6bfe' },
-    { file: 'binance.png', color: '#f0b90b' },
-    { file: 'workbuddy.png', color: '#7c5cf0', invertDark: true },
-    { file: 'okx.png', color: '#5eead4', invertDark: true },
-    { file: 'paste-color.png', color: '#8b5cf6' },
-    { file: 'hype.png', color: '#50e3c2' }
+    { file: 'chatgpt.png', name: 'CHATGPT', color: '#10a37f', invertDark: true },
+    { file: 'bitcoin.png', name: 'BITCOIN', color: '#f7931a' },
+    { file: 'claude.png', name: 'CLAUDE', color: '#d97757' },
+    { file: 'ethereum.png', name: 'ETHEREUM', color: '#627eea', invertDark: true },
+    { file: 'codex.png', name: 'CODEX', color: '#818cf8' },
+    { file: 'solana.png', name: 'SOLANA', color: '#14f195' },
+    { file: 'deepseek.png', name: 'DEEPSEEK', color: '#4d6bfe' },
+    { file: 'binance.png', name: 'BNB CHAIN', color: '#f0b90b' },
+    { file: 'workbuddy.png', name: 'WORKBUDDY', color: '#7c5cf0', invertDark: true },
+    { file: 'okx.png', name: 'OKX', color: '#5eead4', invertDark: true },
+    { file: 'paste-color.png', name: 'AURA', color: '#8b5cf6' },
+    { file: 'hype.png', name: 'HYPE', color: '#50e3c2' }
   ];
 
   var PALETTE = {
-    dark: { bg: '#0a0b12', card: '#1b1e2b', tint: 0.46, edge: 0.45, blur: 30, glow: 1 },
-    light: { bg: '#ffffff', card: '#ffffff', tint: 0.55, edge: 0.42, blur: 20, glow: 0.5 }
+    dark: { bg: '#0a0b12', card: '#1c2030', tint: 0.52, edge: 0.55, blur: 32, glow: 1 },
+    light: { bg: '#ffffff', card: '#fdfdff', tint: 0.58, edge: 0.3, blur: 22, glow: 0.55 }
   };
 
   var TS = 256;                       // 贴图分辨率
@@ -73,17 +75,17 @@
     x.fillStyle = g;
     x.fillRect(0, 0, size, size);
 
-    /* 描边 */
-    x.strokeStyle = hexRgba(cfg.color, pal.edge);
-    x.lineWidth = 1.5;
-    x.strokeRect(0.75, 0.75, size - 1.5, size - 1.5);
+    /* 描边：浅色底用中性浅灰才看得见，深色底用 logo 主色更亮 */
+    x.strokeStyle = pal === PALETTE.light ? 'rgba(22,26,40,0.14)' : hexRgba(cfg.color, pal.edge);
+    x.lineWidth = pal === PALETTE.light ? 3 : 2;
+    x.strokeRect(1.5, 1.5, size - 3, size - 3);
 
     /* logo + 光晕 */
     var src = (pal === PALETTE.dark && cfg.srcDark) ? cfg.srcDark : cfg.src;
     if (src) {
-      var lw = size * 0.54;
+      var lw = size * 0.48;
       var lx = (size - lw) / 2;
-      var ly = (size - lw) / 2 - size * 0.01;
+      var ly = (size - lw) / 2 - size * 0.05;
       x.save();
       x.shadowColor = cfg.color;
       x.shadowBlur = pal.blur * (size / TS) * 1.1;
@@ -92,6 +94,16 @@
       x.restore();
       x.drawImage(src, lx, ly, lw, lw);
     }
+
+    /* 底部品牌小字（卡面缩小后几乎看不清，但按原设计保留） */
+    x.save();
+    x.font = '600 ' + (size * 0.062).toFixed(2) + 'px ' + SANS;
+    x.textAlign = 'center';
+    x.textBaseline = 'alphabetic';
+    if (x.letterSpacing !== undefined) x.letterSpacing = (size * 0.009).toFixed(2) + 'px';
+    x.fillStyle = hexRgba(cfg.color, 0.95);
+    x.fillText(cfg.name || '', size / 2, size * 0.9);
+    x.restore();
   }
 
   function buildTextures(mode) {
@@ -108,7 +120,7 @@
       var d = mkc(TS, TS);
       var y = d.getContext('2d');
       y.drawImage(c, 0, 0);
-      y.fillStyle = mode === 'light' ? 'rgba(120,120,130,0.3)' : 'rgba(4,5,12,0.55)';
+      y.fillStyle = mode === 'light' ? 'rgba(120,120,130,0.28)' : 'rgba(6,8,16,0.4)';
       y.fillRect(0, 0, TS, TS);
       textures.back.push(d);
     }
@@ -149,7 +161,48 @@
     U[0] * V[1] - U[1] * V[0]
   ];
 
-  var state = { host: null, canvas: null, ctx: null, W: 0, H: 0, R: 0, tile: 0, mode: 'dark', raf: 0, visible: true, t0: 0, tNow: 0, ready: false };
+  var state = { host: null, canvas: null, ctx: null, W: 0, H: 0, R: 0, tile: 0, mode: 'dark', titleLayer: null, raf: 0, visible: true, t0: 0, tNow: 0, ready: false };
+
+  /* 把文字横向缩放到指定宽度，并让大写字高 = cap（和原设计一致的做法） */
+  function fitText(x, str, weight, cap, cx, capTop, targetW, color) {
+    var probe = 100;
+    x.font = weight + ' ' + probe + 'px ' + SANS;
+    var m = x.measureText('H');
+    var capUnit = (m.actualBoundingBoxAscent || 71) / probe;
+    var size = cap / capUnit;
+    x.font = weight + ' ' + size.toFixed(2) + 'px ' + SANS;
+    var mm = x.measureText(str);
+    var inkW = (mm.actualBoundingBoxRight || mm.width) + (mm.actualBoundingBoxLeft || 0);
+    var sx = targetW ? targetW / inkW : 1;
+    x.save();
+    x.fillStyle = color;
+    x.textBaseline = 'alphabetic';
+    x.textAlign = 'center';
+    x.translate(cx, capTop + cap);
+    x.scale(sx, 1);
+    x.fillText(str, 0, 0);
+    x.restore();
+  }
+
+  /* 环心大标题：预渲染到离屏画布，每帧夹在前后卡片之间绘制 */
+  function buildTitle() {
+    if (!state.W || !state.H) return;
+    var W = state.W, H = state.H, R = state.R;
+    var l1 = state.mode === 'light' ? '#9a9a9e' : '#cdccd7';
+    var l2 = state.mode === 'light' ? '#111114' : '#ffffff';
+    if (!state.titleLayer) state.titleLayer = mkc(W, H);
+    var c = state.titleLayer;
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    var x = c.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, W, H);
+    var cap = R * 0.148;
+    var gap = cap * 1.32;
+    var top = H * CFG.cy - (cap + gap) / 2 - R * 0.075;
+    var cx = W * CFG.cx;
+    fitText(x, CFG.title1, '700', cap, cx, top, R * 0.98, l1);
+    fitText(x, CFG.title2, '700', cap, cx, top + gap, R * 1.24, l2);
+  }
 
   function roundRectPath(x, w, h, r) {
     x.beginPath();
@@ -218,7 +271,15 @@
       list.push({ i: i, psi: psi, z: c * U[2] + s * V[2] });
     }
     list.sort(function (a, b) { return a.z - b.z; });
-    for (i = 0; i < list.length; i++) drawOne(list[i].i, list[i].psi, cx, cy, R, tile);
+    var drawnTitle = false;
+    for (i = 0; i < list.length; i++) {
+      if (!drawnTitle && list[i].z > 0) {
+        if (state.titleLayer) state.ctx.drawImage(state.titleLayer, 0, 0);
+        drawnTitle = true;
+      }
+      drawOne(list[i].i, list[i].psi, cx, cy, R, tile);
+    }
+    if (!drawnTitle && state.titleLayer) state.ctx.drawImage(state.titleLayer, 0, 0);
   }
 
   /* ---------- 时钟 ---------- */
@@ -240,9 +301,10 @@
     state.H = Math.round(rect.height * dpr);
     state.canvas.width = state.W;
     state.canvas.height = state.H;
-    state.R = Math.min(state.H * CFG.ring, state.W * 0.26);
+    state.R = Math.min(state.H * CFG.ring, state.W * 0.34);
     state.tile = state.R * CFG.tile;
     state.ready = true;
+    buildTitle();
     render(state.tNow);
   }
 
@@ -283,6 +345,7 @@
       if (m === state.mode) return;
       state.mode = m;
       buildTextures(m);
+      buildTitle();
       render(state.tNow);
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
