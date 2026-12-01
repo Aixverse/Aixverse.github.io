@@ -256,14 +256,13 @@ body:has(#post-info) #universe { display: none !important; }
     flex: 1 1 0;
     width: auto !important;
     min-width: 0 !important;
-    margin-left: 0 !important;
+    /* 与左侧小卡的竖向间隙统一成 8px，横竖间距才一致 */
+    margin-left: 8px !important;
   }
-  #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 8px !important; }
 }
 
 /* 小屏（481–600）：小卡略窄，文章卡标题字号缩小 */
 @media screen and (max-width: 600px) {
-  #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 6px !important; }
   #home_top .topGroup .recent-post-item .recent-post-info .article-title { font-size: .9rem !important; }
 }
 
