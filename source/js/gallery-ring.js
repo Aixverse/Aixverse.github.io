@@ -46,10 +46,9 @@
   };
 
   var TS = 256;                       // 贴图分辨率
-  var MIN_W = 0.48;                   // 卡片最窄处宽度 / 高度（低于此值就朝镜头回正）
   var SANS = '"Helvetica Neue",Helvetica,"Inter",Arial,system-ui,sans-serif';
 
-  var textures = { front: [], back: [], plain: [], shadow: null, shadowSize: 0 };
+  var textures = { front: [], back: [], shadow: null, shadowSize: 0 };
   var loaded = 0;
 
   function mkc(w, h) {
@@ -91,7 +90,7 @@
     return c;
   }
 
-  function drawTile(x, cfg, pal, size, blank) {
+  function drawTile(x, cfg, pal, size) {
     var isLight = pal === PALETTE.light;
     x.clearRect(0, 0, size, size);
 
@@ -130,8 +129,6 @@
       x.lineWidth = size * 0.0078;
       x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, size - x.lineWidth, size - x.lineWidth);
     }
-
-    if (blank) return;
 
     /* logo：深色叠一层同色光晕，浅色直接清晰绘制 */
     var src = (pal === PALETTE.dark && cfg.srcDark) ? cfg.srcDark : cfg.src;
@@ -179,13 +176,6 @@
       y.fillRect(0, 0, TS, TS);
       textures.back.push(roundify(d));
 
-    }
-    /* 只剩一条边时 logo 会被压成色带，改用同色系的“空卡面”顶替（半分辨率足够） */
-    textures.plain = [];
-    for (i = 0; i < CFG.n; i++) {
-      var pc = mkc(TS / 2, TS / 2);
-      drawTile(pc.getContext('2d'), LOGOS[i % LOGOS.length], pal, TS / 2, true);
-      textures.plain.push(roundify(pc));
     }
 
     /* 阴影烘焙成一张贴图：每帧只多一次 drawImage，不再对 12 张卡做实时 shadowBlur */
@@ -329,39 +319,6 @@
     return [cx + k * p[0], cy + k * p[1], k];
   }
 
-  /* 环转到正侧面时，卡片的横向边几乎正对镜头，投影后会退化成一根细长的“碎片”。
-     这里对 2×2 形变矩阵做一次最小厚度钳制：只沿最薄的那个方向补宽，其它方向不动，
-     所以是连续变化，不会跳、也不会像“整个隐藏”那样在环上留出空洞。 */
-  function clampBasis(ex, ey, fx, fy) {
-    var p = ex * ex + ey * ey;
-    var r = fx * fx + fy * fy;
-    var q = ex * fx + ey * fy;
-    var tr = p + r;
-    var dif = Math.sqrt((p - r) * (p - r) + 4 * q * q);
-    var l1 = (tr + dif) / 2, l2 = (tr - dif) / 2;
-    if (l1 < 1) return null;              // 卡片小到看不见
-    if (l2 < 0.04) l2 = 0.04;
-    var s1 = Math.sqrt(l1), s2 = Math.sqrt(l2);
-    var asp = s2 / s1;
-    var k = MIN_W * s1 / s2;
-    if (k <= 1) return { ex: ex, ey: ey, fx: fx, fy: fy, asp: asp };
-
-    /* 最小奇异值对应的输入方向（列向量空间） */
-    var vx = 1, vy = 0;
-    if (Math.abs(q) > 1e-9) { vx = q; vy = l2 - p; }
-    else if (r < p) { vx = 0; vy = 1; }
-    var vl = Math.sqrt(vx * vx + vy * vy) || 1;
-    vx /= vl; vy /= vl;
-
-    /* M' = M · (I + (k-1)·v·vᵀ)：只放大最薄的那个方向 */
-    var m1 = (k - 1) * vx * vx, m2 = (k - 1) * vx * vy, m3 = (k - 1) * vy * vy;
-    return {
-      ex: ex * (1 + m1) + fx * m2, ey: ey * (1 + m1) + fy * m2,
-      fx: ex * m2 + fx * (1 + m3), fy: ey * m2 + fy * (1 + m3),
-      asp: MIN_W
-    };
-  }
-
   function drawOne(i, psi, cx, cy, R, tile) {
     var ctx = state.ctx;
     var c = Math.cos(psi), s = Math.sin(psi);
@@ -376,18 +333,32 @@
     var ex = pT[0] - p0[0], ey = pT[1] - p0[1];
     var fx = pA[0] - p0[0], fy = pA[1] - p0[1];
 
-    var bd = clampBasis(ex, ey, fx, fy);
-    if (!bd) return;
-    ex = bd.ex; ey = bd.ey; fx = bd.fx; fy = bd.fy;
-    var asp = bd.asp;
-
+    /* 卡片转到环的左右极点时，宽度方向与高度方向在屏幕上几乎重合，2×2 矩阵行列式随之
+       变负 = 镜像。和原始实现一致：把 x 轴翻过来让行列式恒正，logo 永远正立。
+       翻转只发生在极点上，而那里下面那段归正已经让横轴完全由竖轴决定，
+       所以翻号对画面没有任何影响，不会闪。 */
     var det = ex * fy - ey * fx;
     if (det < 0) { ex = -ex; ey = -ey; det = -det; }
-    if (!(det > 0.5)) return;
+
+    var w = Math.sqrt(ex * ex + ey * ey);
     var ht = Math.sqrt(fx * fx + fy * fy);
+    if (!(w > 0.01) || !(ht > 0.01) || !(det > 0.5)) return;
+
+    /* 极点附近两个轴会几乎平行：卡片被画成“侧躺”（logo 和品牌字横着），宽度也塌成一条缝。
+       这里按两轴的夹角做平滑归正：夹角大时把横轴拉回与竖轴垂直的方向，并把宽度补到 0.62×高度；
+       夹角小于 30° 的位置完全不动，立体感照旧；过了极点再顺着真实投影转回去。 */
+    var sinT = det / (w * ht);            /* = cos(剪切角) */
+    var k = (sinT - 0.70) / 0.20;
+    k = k < 0 ? 0 : (k > 1 ? 1 : k);
+    k = k * k * (3 - 2 * k);
+    if (k < 0.999) {
+      var ux = fy / ht, uy = -fx / ht;    /* 与竖轴垂直、行列式恒正 = 卡片正立 */
+      var wu = w > ht * 0.62 ? w : ht * 0.62;
+      ex = ex * k + ux * wu * (1 - k);
+      ey = ey * k + uy * wu * (1 - k);
+    }
 
     var backT = textures.back[i % textures.back.length];
-    var plain = textures.plain[i % textures.plain.length];
     var img = textures.front[i % textures.front.length];
     if (!img) return;
 
@@ -403,13 +374,7 @@
       ctx.restore();
     }
 
-    /* 快到侧面时 logo 已经压成一道色带，用同色的空卡面把内容淡出，卡片本身始终在 */
-    var fade = (asp - 0.34) / 0.26;
-    fade = fade < 0 ? 0 : (fade > 1 ? 1 : fade);
-    if (fade < 1 && plain) {
-      blit(plain, a, b, cc, dd, p0[0], p0[1], 1);
-      if (fade > 0.01) blit(img, a, b, cc, dd, p0[0], p0[1], fade);
-    } else if (C[2] >= 0 || !backT) {
+    if (C[2] >= 0 || !backT) {
       blit(img, a, b, cc, dd, p0[0], p0[1], 1);
     } else if (C[2] <= -0.14) {
       blit(backT, a, b, cc, dd, p0[0], p0[1], 1);
