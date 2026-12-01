@@ -5,8 +5,8 @@
 [data-theme="dark"] #page-header.full_page { background-image: url("/img/202611/1795894751507-y5rd.png") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
 
 /* banner */
-[data-theme="light"] #random-banner { background-image: url("/img/202611/1795894926766-xlvu.jpg") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
-[data-theme="dark"] #random-banner { background-image: url("/img/202611/1795894926766-xlvu.jpg") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
+[data-theme="light"] #random-banner { background-image: url("/img/202612/1796135394678-8xpy.webp") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
+[data-theme="dark"] #random-banner { background-image: url("/img/202612/1796135386035-dj7b.jpg") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
 
 /* 横幅标题在背景图上的可读性 */
 #random-banner .banners-title-big, #random-banner .banners-title-small{color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.5)!important;}
