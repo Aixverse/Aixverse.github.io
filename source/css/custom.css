@@ -173,27 +173,72 @@ b, strong { color: inherit; }
 body:has(#post-info) #universe { display: none !important; }
 
 /* ============================================
-   首页窄屏（≤1200）：三板块固定只留「生活 / 随笔」，
-   右侧固定只显示最新两篇文章卡，不横向滚动、不裁切；
-   空间不够时自动把左边小卡变窄，把宽度让给文章卡
+   首页窄屏（≤1200）：左侧只留「生活 / 随笔」两张，
+   右侧固定只显示最新文章卡（两张，手机一张），不横滑、不裁切。
+
+   尺寸基准：文章卡固定 164px 高（主题写死），
+   所以左侧两张卡 = 78 + 8 + 78 = 164，上下边缘与文章卡齐平。
+   宽度用 clamp 跟着屏宽走，比例稳定在 2.5:1 左右，最耐看。
    ============================================ */
 @media screen and (max-width: 1200px) {
-  /* 外层不再横向滚动，多出来的卡片直接不出现 */
+  /* 外层不横向滚动，多出来的卡片直接不出现 */
   #home_top .swiper_container_card {
     overflow: hidden !important;
   }
 
-  /* 左侧小卡：随屏幕收窄，最低 96px，最宽 200px */
+  /* 左侧两张小卡：宽度随屏自适应，高度锁死与文章卡一致 */
   #home_top .categoryGroup {
-    flex: 0 0 clamp(96px, 22vw, 200px);
-    width: clamp(96px, 22vw, 200px) !important;
+    /* 父级是纵向 flex，flex-basis 会顶掉 height，所以这里用 auto */
+    flex: 0 0 auto;
+    width: clamp(112px, 24vw, 200px) !important;
+    height: 164px !important;
     min-width: 0 !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
   }
-  #home_top .categoryGroup .categoryItem,
-  #home_top .categoryGroup .categoryItem:nth-child(3) {
-    flex: 1 1 auto;
+  #home_top .categoryGroup .categoryItem {
+    position: relative;
+    display: block !important;
+    flex: 1 1 0;
     width: 100% !important;
     min-width: 0 !important;
+    height: auto !important;
+    min-height: 0;
+    margin: 0 !important;
+  }
+  /* 第三个板块「记录」在窄屏彻底不显示 */
+  #home_top .categoryGroup .categoryItem:nth-child(3) { display: none !important; }
+
+  /* 卡片内：文字垂直居中，下划线固定在文字下方 8px 左右 */
+  #home_top a.categoryButton {
+    display: flex !important;
+    align-items: center;
+    height: 100%;
+    line-height: 1 !important;
+    padding-left: 18px;
+  }
+  #home_top .categoryButtonText {
+    padding-left: 0 !important;
+    line-height: 1.1;
+    font-size: clamp(1rem, 1.75vw, 1.15rem);
+  }
+  #home_top a.categoryButton:after {
+    top: auto !important;
+    bottom: 21px !important;
+    left: 18px !important;
+    width: 1rem !important;
+    height: 2px !important;
+  }
+  /* 右侧装饰图标：随卡片一起缩放，别糊满整张卡 */
+  #home_top a.categoryButton svg,
+  #home_top a.categoryButton i {
+    font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+    width: 70px;
+    right: 0;
+    top: 50%;
+    margin-top: -1.3rem;
   }
 
   /* 右侧文章卡：只留前两张（最新），平分剩余宽度 */
@@ -216,18 +261,22 @@ body:has(#post-info) #universe { display: none !important; }
   #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 8px !important; }
 }
 
-/* 小屏：小卡更窄，文章卡标题字号缩小（仍保留两张卡） */
+/* 小屏（481–600）：小卡略窄，文章卡标题字号缩小 */
 @media screen and (max-width: 600px) {
-  #home_top .categoryGroup {
-    flex: 0 0 96px;
-    width: 96px !important;
-  }
   #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 6px !important; }
   #home_top .topGroup .recent-post-item .recent-post-info .article-title { font-size: .9rem !important; }
 }
 
-/* 手机屏（≤480）：两张文章卡挤在一起太满，只留一张（最新那篇）铺满剩余宽度 */
+/* 手机（≤480）：右侧只剩一张文章卡，左边「生活 / 随笔」跟着放大，
+   宽度按屏宽 34% 走（比窄屏更宽，标签更醒目） */
 @media screen and (max-width: 480px) {
+  #home_top .categoryGroup {
+    flex: 0 0 auto;
+    width: clamp(128px, 34vw, 168px) !important;
+  }
+  #home_top .categoryButtonText { font-size: 1.08rem; }
+  #home_top a.categoryButton { padding-left: 16px; }
+  #home_top a.categoryButton:after { left: 16px !important; }
   #home_top .topGroup .recent-post-item:nth-child(2) { display: none !important; }
   #home_top .topGroup .recent-post-item:nth-child(1) { flex: 1 1 auto; }
 }
