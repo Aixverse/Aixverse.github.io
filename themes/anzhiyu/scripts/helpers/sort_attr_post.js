@@ -1,6 +1,7 @@
 hexo.extend.helper.register("sort_attr_post", function (type) {
   // 获取所有文章
-  var posts_list = hexo.locals.get("posts").data;
+  // 取文章列表时显式按日期倒序，保证“补足”出来的卡片一定是最新的（本地/CI 构建顺序可能不一致）
+  var posts_list = hexo.locals.get("posts").sort("-date").data;
   var swiper_list = [];
   var top_group_list = [];
   // 判断是否开启swiper
