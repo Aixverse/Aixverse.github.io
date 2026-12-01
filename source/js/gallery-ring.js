@@ -333,30 +333,12 @@
     var ex = pT[0] - p0[0], ey = pT[1] - p0[1];
     var fx = pA[0] - p0[0], fy = pA[1] - p0[1];
 
-    /* 卡片转到环的左右极点时，宽度方向与高度方向在屏幕上几乎重合，2×2 矩阵行列式随之
-       变负 = 镜像。和原始实现一致：把 x 轴翻过来让行列式恒正，logo 永远正立。
-       翻转只发生在极点上，而那里下面那段归正已经让横轴完全由竖轴决定，
-       所以翻号对画面没有任何影响，不会闪。 */
-    var det = ex * fy - ey * fx;
-    if (det < 0) { ex = -ex; ey = -ey; det = -det; }
-
-    var w = Math.sqrt(ex * ex + ey * ey);
+    /* 与原实现完全一致：朝向镜头的半圈投影手性相反（行列式为负），
+       把 x 轴翻过来让行列式恒正，logo 就不会镜像；行列式为 0 的那一瞬卡片
+       本来就只有一条线，所以看不出跳变。 */
+    if (ex * fy - ey * fx < 0) { ex = -ex; ey = -ey; }
+    if (Math.abs(ex * fy - ey * fx) < 0.4) return;
     var ht = Math.sqrt(fx * fx + fy * fy);
-    if (!(w > 0.01) || !(ht > 0.01) || !(det > 0.5)) return;
-
-    /* 极点附近两个轴会几乎平行：卡片被画成“侧躺”（logo 和品牌字横着），宽度也塌成一条缝。
-       这里按两轴的夹角做平滑归正：夹角大时把横轴拉回与竖轴垂直的方向，并把宽度补到 0.62×高度；
-       夹角小于 30° 的位置完全不动，立体感照旧；过了极点再顺着真实投影转回去。 */
-    var sinT = det / (w * ht);            /* = cos(剪切角) */
-    var k = (sinT - 0.70) / 0.20;
-    k = k < 0 ? 0 : (k > 1 ? 1 : k);
-    k = k * k * (3 - 2 * k);
-    if (k < 0.999) {
-      var ux = fy / ht, uy = -fx / ht;    /* 与竖轴垂直、行列式恒正 = 卡片正立 */
-      var wu = w > ht * 0.62 ? w : ht * 0.62;
-      ex = ex * k + ux * wu * (1 - k);
-      ey = ey * k + uy * wu * (1 - k);
-    }
 
     var backT = textures.back[i % textures.back.length];
     var img = textures.front[i % textures.front.length];
