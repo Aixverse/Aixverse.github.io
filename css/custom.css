@@ -528,26 +528,65 @@ body:has(#post-info) #universe { display: none !important; }
 }
 
 /* ============================================================
-   左卡（生活明朗）：浅色用白底 hello，去掉压暗遮罩、标题转深色
+   左卡（生活明朗）：WWDC24 hello 动效
+   深色走 Lottie（透明矢量）／浅色走白底 WebP，挂载见 js/hello-anim.js
    ============================================================ */
-[data-theme="light"] #random-banner::before {
+[data-theme="dark"] #random-banner.hello-on,
+[data-theme="light"] #random-banner.hello-on {
+  background-image: none !important;
+  background-size: auto !important;
+}
+[data-theme="dark"] #random-banner.hello-on {
+  background-color: #08080c !important;
+}
+[data-theme="light"] #random-banner.hello-on {
+  background-color: #ffffff !important;
+}
+/* 动效卡上不再需要压暗遮罩，否则 hello 会发灰 */
+#random-banner.hello-on::before {
   background: none !important;
 }
-[data-theme="light"] #random-banner .banners-title-big {
-  color: #17171d !important;
-  text-shadow: none !important;
+#random-banner .hello-anim {
+  position: absolute;
+  top: 50%;
+  right: 1%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  pointer-events: none;
 }
-[data-theme="light"] #random-banner .banners-title-small {
-  color: #8b8b94 !important;
-  text-shadow: none !important;
+/* Lottie 画布是 500×500 的正方形，字只占中间一条，所以按宽度算尺寸、上下留白透明溢出 */
+[data-theme="dark"] #random-banner .hello-anim {
+  width: 60%;
+  aspect-ratio: 1 / 1;
+}
+/* 白底动图是 1400×788，字约占宽度 79% */
+[data-theme="light"] #random-banner .hello-anim {
+  width: 68%;
+  right: -3%;
+}
+#random-banner .hello-anim svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+#random-banner .hello-anim img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+/* 文案压在动效之上 */
+#random-banner .banners-title {
+  position: relative;
+  z-index: 2;
+}
+#random-banner.hello-on #random-hover {
+  z-index: 3;
 }
 
-/* ============================================================
-   左卡（生活明朗）：浅色用白底 hello，去掉压暗遮罩、标题转深色
-   ============================================================ */
-[data-theme="light"] #random-banner::before {
-  background: none !important;
-}
+/* 浅色：白底卡上文字要转深色，否则白字压白底看不见 */
 [data-theme="light"] #random-banner .banners-title-big {
   color: #17171d !important;
   text-shadow: none !important;
