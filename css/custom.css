@@ -216,7 +216,7 @@ body:has(#post-info) #universe { display: none !important; }
   #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 8px !important; }
 }
 
-/* 手机上再收一点：小卡更窄，文章卡标题字号缩小 */
+/* 小屏：小卡更窄，文章卡标题字号缩小（仍保留两张卡） */
 @media screen and (max-width: 600px) {
   #home_top .categoryGroup {
     flex: 0 0 96px;
@@ -224,4 +224,10 @@ body:has(#post-info) #universe { display: none !important; }
   }
   #home_top .topGroup .recent-post-item:nth-child(2) { margin-left: 6px !important; }
   #home_top .topGroup .recent-post-item .recent-post-info .article-title { font-size: .9rem !important; }
+}
+
+/* 手机屏（≤480）：两张文章卡挤在一起太满，只留一张（最新那篇）铺满剩余宽度 */
+@media screen and (max-width: 480px) {
+  #home_top .topGroup .recent-post-item:nth-child(2) { display: none !important; }
+  #home_top .topGroup .recent-post-item:nth-child(1) { flex: 1 1 auto; }
 }
