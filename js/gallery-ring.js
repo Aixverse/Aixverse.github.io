@@ -9,7 +9,7 @@
 
   var CFG = {
     ring: 0.47,      // 环半径 = 卡片高度 × 该比例
-    tile: 0.42,      // 卡片边长 = 环半径 × 该比例
+    tile: 0.38,      // 卡片边长 = 环半径 × 该比例
     n: 12,           // 环上卡片数量（6 AI + 6 crypto）
     axis: 18,        // 环面倾角（度）
     ratio: 0.492,    // 透视压扁比例
@@ -40,15 +40,16 @@
 
   var PALETTE = {
     /* 深色：深底 + 彩色发光卡片 */
-    dark: { bg: '#0a0b12', card: '#1c2030', tint: 0.52, edge: 0.55, blur: 48, glow: 1, label: 0.95, shadow: 0, back: 'rgba(6,8,16,0.4)' },
+    dark: { bg: '#0a0b12', card: '#1c2030', tint: 0.52, edge: 0.55, blur: 48, glow: 1, label: 0.95, shadow: 0, backRgb: '6,8,16', backMax: 0.42 },
     /* 浅色：白瓷卡片 + 投影，靠阴影和描边立起来，而不是靠发光 */
-    light: { bg: '#ffffff', card: '#ffffff', tint: 0.14, edge: 0.1, blur: 0, glow: 1, label: 1, shadow: 0.16, back: 'rgba(255,255,255,0.34)' }
+    light: { bg: '#ffffff', card: '#ffffff', tint: 0.14, edge: 0.1, blur: 0, glow: 1, label: 1, shadow: 0.16, backRgb: '255,255,255', backMax: 0.34 }
   };
 
-  var TS = 384;                       // 贴图分辨率
+  var TS = 256;                       // 贴图分辨率
+  var MIN_W = 0.48;                   // 卡片最窄处宽度 / 高度（低于此值就朝镜头回正）
   var SANS = '"Helvetica Neue",Helvetica,"Inter",Arial,system-ui,sans-serif';
 
-  var textures = { front: [], back: [], blank: null };
+  var textures = { front: [], back: [], plain: [], shadow: null, shadowSize: 0 };
   var loaded = 0;
 
   function mkc(w, h) {
@@ -70,6 +71,24 @@
     var b = parseInt(h.substr(4, 2), 16);
     var t = [16, 19, 28];
     return 'rgb(' + Math.round(r * (1 - k) + t[0] * k) + ',' + Math.round(g * (1 - k) + t[1] * k) + ',' + Math.round(b * (1 - k) + t[2] * k) + ')';
+  }
+
+  /* 圆角一次性烘焙进贴图：每帧省掉十几次 clip，clip 比 drawImage 贵得多 */
+  function roundify(c) {
+    var x = c.getContext('2d');
+    var w = c.width, h = c.height, r = w * 0.18;
+    x.save();
+    x.globalCompositeOperation = 'destination-in';
+    x.fillStyle = '#000';   /* 必须显式给不透明色：沿用上一步的高光渐变会把贴图擦成半透明 */
+    x.beginPath();
+    x.moveTo(r, 0); x.lineTo(w - r, 0); x.quadraticCurveTo(w, 0, w, r);
+    x.lineTo(w, h - r); x.quadraticCurveTo(w, h, w - r, h);
+    x.lineTo(r, h); x.quadraticCurveTo(0, h, 0, h - r);
+    x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0);
+    x.closePath();
+    x.fill();
+    x.restore();
+    return c;
   }
 
   function drawTile(x, cfg, pal, size, blank) {
@@ -150,19 +169,60 @@
       var cfg = LOGOS[i % LOGOS.length];
       var c = mkc(TS, TS);
       drawTile(c.getContext('2d'), cfg, pal, TS);
-      textures.front.push(c);
+      textures.front.push(roundify(c));
 
-      /* 背面：加深，转到后面时更暗 */
+      /* 背面：压暗一版，转到后半圈时用它 */
       var d = mkc(TS, TS);
       var y = d.getContext('2d');
       y.drawImage(c, 0, 0);
-      y.fillStyle = pal.back;
+      y.fillStyle = 'rgba(' + pal.backRgb + ',' + pal.backMax + ')';
       y.fillRect(0, 0, TS, TS);
-      textures.back.push(d);
+      textures.back.push(roundify(d));
+
     }
-    /* 浅色下转到侧面时卡片会被拉成细长条，用不带 logo 的空白卡面顶上 */
-    textures.blank = mkc(TS, TS);
-    drawTile(textures.blank.getContext('2d'), LOGOS[0], pal, TS, true);
+    /* 只剩一条边时 logo 会被压成色带，改用同色系的“空卡面”顶替（半分辨率足够） */
+    textures.plain = [];
+    for (i = 0; i < CFG.n; i++) {
+      var pc = mkc(TS / 2, TS / 2);
+      drawTile(pc.getContext('2d'), LOGOS[i % LOGOS.length], pal, TS / 2, true);
+      textures.plain.push(roundify(pc));
+    }
+
+    /* 阴影烘焙成一张贴图：每帧只多一次 drawImage，不再对 12 张卡做实时 shadowBlur */
+    textures.shadow = pal.shadow ? buildShadow(pal.shadow) : null;
+  }
+
+  /* 卡片投影：只有浅色需要。模糊在这里算一次，之后按卡片形变等比缩放 */
+  function buildShadow(alpha) {
+    var base = 256;
+    var pad = base * 0.19;
+    var s2 = Math.round(base + pad * 2);
+    var c = mkc(s2, s2);
+    var x = c.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, s2, s2);
+
+    /* 先画带模糊的整块 */
+    x.save();
+    x.translate(s2 / 2, s2 / 2);
+    roundRectPath(x, base, base, base * 0.18);
+    x.shadowColor = 'rgba(22,28,48,' + alpha + ')';
+    x.shadowBlur = base * 0.07;
+    x.fillStyle = 'rgba(22,28,48,1)';
+    x.fill();
+    x.restore();
+
+    /* 再把卡片本体挖掉，只留外圈：否则这块不透明的暗片会盖到相邻卡片上 */
+    x.save();
+    x.translate(s2 / 2, s2 / 2);
+    x.globalCompositeOperation = 'destination-out';
+    roundRectPath(x, base, base, base * 0.18);
+    x.fillStyle = '#000';
+    x.fill();
+    x.restore();
+
+    textures.shadowSize = s2;
+    return c;
   }
 
   /* ---------- 素材 ---------- */
@@ -200,7 +260,7 @@
     U[0] * V[1] - U[1] * V[0]
   ];
 
-  var state = { host: null, canvas: null, ctx: null, W: 0, H: 0, R: 0, tile: 0, mode: 'dark', titleLayer: null, raf: 0, visible: true, t0: 0, tNow: 0, ready: false };
+  var state = { host: null, canvas: null, ctx: null, W: 0, H: 0, R: 0, tile: 0, mode: 'dark', titleLayer: null, bgLayer: null, raf: 0, visible: true, t0: 0, tNow: 0, ready: false };
 
   /* 把文字横向缩放到指定宽度，并让大写字高 = cap（和原设计一致的做法） */
   function fitText(x, str, weight, cap, cx, capTop, targetW, color, halo) {
@@ -269,6 +329,39 @@
     return [cx + k * p[0], cy + k * p[1], k];
   }
 
+  /* 环转到正侧面时，卡片的横向边几乎正对镜头，投影后会退化成一根细长的“碎片”。
+     这里对 2×2 形变矩阵做一次最小厚度钳制：只沿最薄的那个方向补宽，其它方向不动，
+     所以是连续变化，不会跳、也不会像“整个隐藏”那样在环上留出空洞。 */
+  function clampBasis(ex, ey, fx, fy) {
+    var p = ex * ex + ey * ey;
+    var r = fx * fx + fy * fy;
+    var q = ex * fx + ey * fy;
+    var tr = p + r;
+    var dif = Math.sqrt((p - r) * (p - r) + 4 * q * q);
+    var l1 = (tr + dif) / 2, l2 = (tr - dif) / 2;
+    if (l1 < 1) return null;              // 卡片小到看不见
+    if (l2 < 0.04) l2 = 0.04;
+    var s1 = Math.sqrt(l1), s2 = Math.sqrt(l2);
+    var asp = s2 / s1;
+    var k = MIN_W * s1 / s2;
+    if (k <= 1) return { ex: ex, ey: ey, fx: fx, fy: fy, asp: asp };
+
+    /* 最小奇异值对应的输入方向（列向量空间） */
+    var vx = 1, vy = 0;
+    if (Math.abs(q) > 1e-9) { vx = q; vy = l2 - p; }
+    else if (r < p) { vx = 0; vy = 1; }
+    var vl = Math.sqrt(vx * vx + vy * vy) || 1;
+    vx /= vl; vy /= vl;
+
+    /* M' = M · (I + (k-1)·v·vᵀ)：只放大最薄的那个方向 */
+    var m1 = (k - 1) * vx * vx, m2 = (k - 1) * vx * vy, m3 = (k - 1) * vy * vy;
+    return {
+      ex: ex * (1 + m1) + fx * m2, ey: ey * (1 + m1) + fy * m2,
+      fx: ex * m2 + fx * (1 + m3), fy: ey * m2 + fy * (1 + m3),
+      asp: MIN_W
+    };
+  }
+
   function drawOne(i, psi, cx, cy, R, tile) {
     var ctx = state.ctx;
     var c = Math.cos(psi), s = Math.sin(psi);
@@ -282,60 +375,81 @@
 
     var ex = pT[0] - p0[0], ey = pT[1] - p0[1];
     var fx = pA[0] - p0[0], fy = pA[1] - p0[1];
+
+    var bd = clampBasis(ex, ey, fx, fy);
+    if (!bd) return;
+    ex = bd.ex; ey = bd.ey; fx = bd.fx; fy = bd.fy;
+    var asp = bd.asp;
+
     var det = ex * fy - ey * fx;
     if (det < 0) { ex = -ex; ey = -ey; det = -det; }
-    if (det < 0.4) return;
-    var stretched = false;
-    if (state.mode === 'light') {
-      var a1 = Math.abs(ex), a2 = Math.abs(fy);
-      var short = Math.min(a1, a2), long = Math.max(a1, a2);
-      /* 侧对镜头只剩一条“碎边”的直接不画；被拉长的换成空白卡面，避免 logo 变形 */
-      if (short * 2 < tile * 0.3) return;
-      stretched = long / short > 2.4;
-    }
+    if (!(det > 0.5)) return;
+    var ht = Math.sqrt(fx * fx + fy * fy);
 
-    var img = (C[2] > 0 ? textures.front : textures.back)[i % textures.front.length];
-    if (stretched && textures.blank) img = textures.blank;
+    var backT = textures.back[i % textures.back.length];
+    var plain = textures.plain[i % textures.plain.length];
+    var img = textures.front[i % textures.front.length];
     if (!img) return;
 
-    var pal = PALETTE[state.mode] || PALETTE.dark;
-    if (ctx.imageSmoothingQuality !== undefined) ctx.imageSmoothingQuality = 'high';
-    ctx.save();
-    ctx.setTransform(ex * 2 / TS, ey * 2 / TS, fx * 2 / TS, fy * 2 / TS, p0[0], p0[1]);
-    roundRectPath(ctx, TS, TS, TS * 0.18);
-    if (pal.shadow) {
-      /* 浅色：先按卡片形状投一层投影，白瓷片才有离地的体积感 */
-      ctx.shadowColor = 'rgba(22,28,48,' + (pal.shadow * (C[2] > 0 ? 1 : 0.55)) + ')';
-      ctx.shadowBlur = TS * 0.055;
-      ctx.shadowOffsetY = TS * 0.026;
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
+    var a = ex * 2 / TS, b = ey * 2 / TS, cc = fx * 2 / TS, dd = fy * 2 / TS;
+
+    /* 投影：已烘焙的贴图，按卡片形变绘制；屏幕空间下移一点 */
+    if (textures.shadow) {
+      var S2 = textures.shadowSize;
+      ctx.save();
+      ctx.globalAlpha = C[2] < 0 ? 0.55 : 1;
+      ctx.setTransform(a, b, cc, dd, p0[0], p0[1] + ht * 0.055);
+      ctx.drawImage(textures.shadow, -S2 / 2, -S2 / 2, S2, S2);
+      ctx.restore();
     }
-    ctx.clip();
-    ctx.drawImage(img, -TS / 2, -TS / 2, TS, TS);
-    ctx.restore();
+
+    /* 快到侧面时 logo 已经压成一道色带，用同色的空卡面把内容淡出，卡片本身始终在 */
+    var fade = (asp - 0.34) / 0.26;
+    fade = fade < 0 ? 0 : (fade > 1 ? 1 : fade);
+    if (fade < 1 && plain) {
+      blit(plain, a, b, cc, dd, p0[0], p0[1], 1);
+      if (fade > 0.01) blit(img, a, b, cc, dd, p0[0], p0[1], fade);
+    } else if (C[2] >= 0 || !backT) {
+      blit(img, a, b, cc, dd, p0[0], p0[1], 1);
+    } else if (C[2] <= -0.14) {
+      blit(backT, a, b, cc, dd, p0[0], p0[1], 1);
+    } else {
+      /* 刚跨过正侧面：正面/背面交叉淡入，避免闪一下 */
+      blit(img, a, b, cc, dd, p0[0], p0[1], 1);
+      blit(backT, a, b, cc, dd, p0[0], p0[1], -C[2] / 0.14);
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  function render(t) {
-    if (!state.ctx || !textures.front.length) return;
-    var W = state.W, H = state.H, R = state.R, tile = state.tile;
+  /* 把贴图按卡片的屏幕形变贴上去，alpha < 1 时用来做内容淡出 */
+  function blit(img, a, b, cc, dd, px, py, alpha) {
+    var ctx = state.ctx;
+    if (alpha !== 1) ctx.globalAlpha = alpha;
+    ctx.setTransform(a, b, cc, dd, px, py);
+    ctx.drawImage(img, -TS / 2, -TS / 2, TS, TS);
+    if (alpha !== 1) ctx.globalAlpha = 1;
+  }
+
+  /* 底色（渐变 + 光雾）一次性画好，每帧只贴一张图，省掉 4 次全屏填充 */
+  function buildBg() {
+    if (!state.W || !state.H) return;
+    var W = state.W, H = state.H, R = state.R;
+    var cx = W * CFG.cx, cy = H * CFG.cy;
+    if (!state.bgLayer) state.bgLayer = mkc(W, H);
+    var c = state.bgLayer;
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    var x = c.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, W, H);
     var pal = PALETTE[state.mode] || PALETTE.dark;
 
-    state.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    state.ctx.clearRect(0, 0, W, H);
-
-    var cx = W * CFG.cx, cy = H * CFG.cy;
     if (pal === PALETTE.light) {
       /* 白底太亮会把白瓷卡片吃掉：中心提亮 + 四周压一层极淡的冷灰 */
-      var rg = state.ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, Math.max(W, H) * 0.78);
+      var rg = x.createRadialGradient(cx, cy, R * 0.25, cx, cy, Math.max(W, H) * 0.78);
       rg.addColorStop(0, 'rgba(255,255,255,1)');
       rg.addColorStop(1, 'rgba(233,237,246,1)');
-      state.ctx.fillStyle = rg;
-      state.ctx.fillRect(0, 0, W, H);
+      x.fillStyle = rg;
+      x.fillRect(0, 0, W, H);
       /* 白底白卡会糊成一片，垫一层很淡的三色光雾，白瓷片才有东西可“浮” */
       var blobs = [
         [cx - R * 0.62, cy - R * 0.18, R * 1.15, 'rgba(109,94,252,0.16)'],
@@ -344,16 +458,26 @@
       ];
       for (var bi = 0; bi < blobs.length; bi++) {
         var b = blobs[bi];
-        var bg2 = state.ctx.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
+        var bg2 = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
         bg2.addColorStop(0, b[3]);
         bg2.addColorStop(1, 'rgba(255,255,255,0)');
-        state.ctx.fillStyle = bg2;
-        state.ctx.fillRect(0, 0, W, H);
+        x.fillStyle = bg2;
+        x.fillRect(0, 0, W, H);
       }
     } else {
-      state.ctx.fillStyle = pal.bg;
-      state.ctx.fillRect(0, 0, W, H);
+      x.fillStyle = pal.bg;
+      x.fillRect(0, 0, W, H);
     }
+  }
+
+  function render(t) {
+    if (!state.ctx || !textures.front.length) return;
+    var W = state.W, H = state.H, R = state.R, tile = state.tile;
+
+    state.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (state.bgLayer) state.ctx.drawImage(state.bgLayer, 0, 0);
+    else state.ctx.clearRect(0, 0, W, H);
+    var cx = W * CFG.cx, cy = H * CFG.cy;
     var spin = (t / CFG.dur) * Math.PI * 2;
     var list = [], i;
     for (i = 0; i < CFG.n; i++) {
@@ -395,6 +519,8 @@
     state.R = Math.min(state.H * CFG.ring, state.W * 0.34);
     state.tile = state.R * CFG.tile;
     state.ready = true;
+    if (state.ctx.imageSmoothingQuality !== undefined) state.ctx.imageSmoothingQuality = 'low';
+    buildBg();
     buildTitle();
     render(state.tNow);
   }
@@ -436,6 +562,7 @@
       if (m === state.mode) return;
       state.mode = m;
       buildTextures(m);
+      buildBg();
       buildTitle();
       render(state.tNow);
     });
