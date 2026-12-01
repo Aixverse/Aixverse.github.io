@@ -546,10 +546,12 @@ body:has(#post-info) #universe { display: none !important; }
 #random-banner.hello-on::before {
   background: none !important;
 }
+/* 水平位置由 js/hello-anim.js 的 place() 计算（文字右边界与卡片右边界之间居中），
+   这里的 right 只是 JS 未生效时的兜底值 */
 #random-banner .hello-anim {
   position: absolute;
   top: 50%;
-  right: 1%;
+  right: 4%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -562,10 +564,10 @@ body:has(#post-info) #universe { display: none !important; }
   width: 60%;
   aspect-ratio: 1 / 1;
 }
-/* 白底动图是 1400×788，字约占宽度 79% */
+/* 白底动图是 800×450，字约占宽度 75.8% */
 [data-theme="light"] #random-banner .hello-anim {
   width: 68%;
-  right: -3%;
+  right: 0.5%;
 }
 #random-banner .hello-anim svg {
   width: 100% !important;
