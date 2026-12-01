@@ -754,8 +754,7 @@ ClickShowText:
 
 # Default display mode (网站默认的显示模式)
 # light (default) / dark
-# 站点默认深色；不开启「跟随系统」自动切换（darkmode.autoChangeMode: false）
-display_mode: dark
+display_mode: light
 
 # Beautify (美化页面显示)
 beautify:
@@ -1300,8 +1299,6 @@ inject:
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
     - <canvas id="universe"></canvas>
     - <script src="/js/universe.js"></script>
-    # 深色模式卡片：鼠标光晕 + 分类标签配色
-    - <script src="/js/asorn-cards.js"></script>
 
 
 
