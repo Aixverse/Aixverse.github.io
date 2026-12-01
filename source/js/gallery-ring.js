@@ -1,20 +1,21 @@
 /*!
- * 首页左卡「AI × Crypto」环形 logo 动效
+ * 首页右卡「AI × Crypto」环形 logo 动效
  * 改编自 Gallery Heading（ThreeUI Community，MIT，Meng To / Design+Code）
- * 用途：把 #random-banner 的随机背景图换成会缓慢自转的 logo 圆环（两套配色随主题切换）
+ * 用途：把今日推荐卡 #todayCard 的封面换成会缓慢自转的 logo 圆环（两套配色随主题切换）
+ * 左卡 #random-banner 保留背景图（hello 素材），不参与本动效
  */
 (function () {
   'use strict';
 
   var CFG = {
-    ring: 0.40,      // 环半径 = 卡片高度 × 该比例
-    tile: 0.46,      // 卡片边长 = 环半径 × 该比例
+    ring: 0.385,      // 环半径 = 卡片高度 × 该比例
+    tile: 0.50,      // 卡片边长 = 环半径 × 该比例
     n: 10,           // 环上卡片数量
     axis: 25.5,      // 环面倾角（度）
     ratio: 0.492,    // 透视压扁比例
     dist: 13,        // 透视距离（越小立体感越强）
-    cx: 0.58,        // 环心横向位置（占卡片宽度比例）
-    cy: 0.5,        // 环心纵向位置（占卡片高度比例）
+    cx: 0.55,        // 环心横向位置（占卡片宽度比例）
+    cy: 0.40,        // 环心纵向位置（占卡片高度比例）
     dur: 26,         // 转一圈的秒数
     phase: 93        // 起始相位（度）
   };
@@ -37,7 +38,7 @@
 
   var PALETTE = {
     dark: { bg: '#0a0b12', card: '#1b1e2b', tint: 0.46, edge: 0.45, blur: 30, glow: 1 },
-    light: { bg: '#ffffff', card: '#f4f5f8', tint: 0.4, edge: 0.55, blur: 22, glow: 0.45 }
+    light: { bg: '#ffffff', card: '#ffffff', tint: 0.55, edge: 0.42, blur: 20, glow: 0.5 }
   };
 
   var TS = 256;                       // 贴图分辨率
@@ -251,9 +252,9 @@
   }
 
   function mount() {
-    var host = document.getElementById('random-banner');
+    var host = document.getElementById('todayCard');
     if (!host || host.classList.contains('gh-ring-on')) return;
-    if (window.innerWidth <= 1200) return; // 窄屏该卡片被隐藏，不渲染
+    if (window.innerWidth <= 1200) return; // 窄屏 todayCard 隐藏，不渲染
 
     var canvas = document.createElement('canvas');
     canvas.className = 'gh-canvas';

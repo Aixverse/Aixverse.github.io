@@ -484,12 +484,12 @@ body:has(#post-info) #universe { display: none !important; }
 }
 
 /* ============================================================
-   首页左卡：AI × Crypto 环形 logo 动效（替换随机背景图）
+   首页右卡（今日推荐 / todayCard）：AI × Crypto 环形 logo 动效
    ============================================================ */
-#random-banner.gh-ring-on {
-  background-image: none !important;
+#todayCard.gh-ring-on {
+  background: transparent !important;
 }
-#random-banner.gh-ring-on > canvas.gh-canvas {
+#todayCard.gh-ring-on > canvas.gh-canvas {
   position: absolute;
   top: 0;
   left: 0;
@@ -499,21 +499,60 @@ body:has(#post-info) #universe { display: none !important; }
   z-index: 0;
   pointer-events: none;
 }
-#random-banner.gh-ring-on > .banners-title {
-  position: relative;
-  z-index: 2;
+/* 原封面图让位给动画 */
+#todayCard.gh-ring-on > .todayCard-cover {
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
-#random-banner.gh-ring-on > #random-hover {
+/* 文字与按钮浮在动画之上 */
+#todayCard.gh-ring-on > .todayCard-info,
+#todayCard.gh-ring-on > .banner-button-group {
   z-index: 3;
 }
-/* 浅色下卡片改为白底圆环，文字要转深色，否则白字压白底看不见 */
-[data-theme="light"] #random-banner.gh-ring-on > .banners-title .banners-title-big {
-  color: #101116 !important;
+/* 底部压暗，保证「欢迎光临／我的博客」在动效上可读 */
+#todayCard.gh-ring-on::after {
+  box-shadow: 0 -70px 100px -24px rgba(0, 0, 0, 0.6) inset !important;
 }
-[data-theme="light"] #random-banner.gh-ring-on > .banners-title .banners-title-small {
+/* 浅色：画布是白底，文字与按钮必须转深色，否则白字压白底看不见 */
+[data-theme="light"] #todayCard.gh-ring-on .todayCard-title,
+[data-theme="light"] #todayCard.gh-ring-on .todayCard-tips {
+  color: #14141a !important;
+}
+[data-theme="light"] #todayCard.gh-ring-on .banner-button {
+  color: #14141a !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] #todayCard.gh-ring-on::after {
+  box-shadow: 0 -70px 100px -30px rgba(255, 255, 255, 0.9) inset !important;
+}
+
+/* ============================================================
+   左卡（生活明朗）：浅色用白底 hello，去掉压暗遮罩、标题转深色
+   ============================================================ */
+[data-theme="light"] #random-banner::before {
+  background: none !important;
+}
+[data-theme="light"] #random-banner .banners-title-big {
+  color: #17171d !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] #random-banner .banners-title-small {
   color: #8b8b94 !important;
+  text-shadow: none !important;
 }
-[data-theme="light"] #random-banner.gh-ring-on > .banners-title .banners-title-big,
-[data-theme="light"] #random-banner.gh-ring-on > .banners-title .banners-title-small {
+
+/* ============================================================
+   左卡（生活明朗）：浅色用白底 hello，去掉压暗遮罩、标题转深色
+   ============================================================ */
+[data-theme="light"] #random-banner::before {
+  background: none !important;
+}
+[data-theme="light"] #random-banner .banners-title-big {
+  color: #17171d !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] #random-banner .banners-title-small {
+  color: #8b8b94 !important;
   text-shadow: none !important;
 }
