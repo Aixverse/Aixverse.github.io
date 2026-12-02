@@ -598,3 +598,27 @@ body:has(#post-info) #universe { display: none !important; }
   color: #8b8b94 !important;
   text-shadow: none !important;
 }
+
+/* 生日随笔配图：竖图收窄、横图铺满 */
+.bd-figure {
+  margin: 1.6rem 0;
+  text-align: center;
+}
+.bd-figure img {
+  display: block;
+  margin: 0 auto !important;
+  border-radius: 14px;
+  height: auto;
+}
+.bd-portrait img {
+  width: min(100%, 360px);
+}
+.bd-wide img {
+  width: 100%;
+}
+.bd-cap {
+  text-align: center;
+  font-size: 0.86rem;
+  opacity: 0.62;
+  margin: -0.9rem 0 1.8rem;
+}
