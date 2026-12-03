@@ -217,7 +217,7 @@ button.k-indigo{background:#eef0ff;border-color:#ccd3fd;color:#3346c0}
       <button class="ghost" id="btnWebCommit" onclick="openWebCommit()">不想填令牌？去 GitHub 网页提交</button>
     </div>
     <div class="status" id="status"></div>
-    <p class="hint">「存草稿」会把这篇存到博客的草稿箱（<b>不会</b>出现在网站上），下次在「文章管理 → 草稿箱」里点开继续写；「发布到博客」才会公开。<br>发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a></p>
+    <p class="hint">「存草稿」会把这篇存到博客的草稿箱（<b>不会</b>出现在网站上），下次在「文章管理 → 草稿箱」里点开继续写；「发布到博客」才会公开。<br>发布后由 GitHub 自动构建，一般 1～3 分钟上线。<a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">查看发布进度</a> · <a href="https://blog.corvod.com/" target="_blank">打开博客</a></p>
   </div>
 
   </div><!-- /viewWrite -->
@@ -487,7 +487,7 @@ async function publish(){
       $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
       $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#loc').value=''; $('#body').value='';
       coverUrl=''; renderCover();
-      status('<span class="ok">《'+esc(title)+'》已保存</span>，GitHub 正在重新构建，约 1～3 分钟后网站更新。<br><br><a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+      status('<span class="ok">《'+esc(title)+'》已保存</span>，GitHub 正在重新构建，约 1～3 分钟后网站更新。<br><br><a href="https://blog.corvod.com/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
       loadManage();
     } else if(editing && editing.kind==='draft'){
@@ -508,14 +508,14 @@ async function publish(){
       $('#editBar').hidden=true; $('#btnDraft').hidden=false; $('#efDraft').hidden=false;
       $('#title').value=''; $('#cats').value=''; $('#tags').value=''; $('#loc').value=''; $('#body').value='';
       coverUrl=''; renderCover();
-      status('<span class="ok">草稿《'+esc(title)+'》已发布！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+      status('<span class="ok">草稿《'+esc(title)+'》已发布！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://blog.corvod.com/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
       loadManage();
     } else {
       var a=await buildArticle('post');
       var path=await pickPath(a.title,'post');
       await gh('PUT','/contents/'+encPath(path),{message:'手机发布：'+a.title,content:b64utf8(a.fm),branch:BRANCH});
-      status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://aixverse.github.io/" target="_blank">打开博客</a>','ok');
+      status('<span class="ok">已提交《'+esc(a.title)+'》！</span> GitHub 正在自动构建，约 1～3 分钟后上线。<br><br><a href="https://github.com/Aixverse/Aixverse.github.io/actions" target="_blank">看构建进度</a> · <a href="https://blog.corvod.com/" target="_blank">打开博客</a>','ok');
       localStorage.removeItem(DRAFT);
       $('#body').value=''; $('#title').value=''; $('#loc').value='';
       coverUrl=''; renderCover();
