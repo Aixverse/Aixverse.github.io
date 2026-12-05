@@ -24,6 +24,32 @@
     }
   }
 
+  /* 样式由脚本自带一份。
+     custom.css 在 Cloudflare 上有 4 小时浏览器缓存，老访客可能还是旧样式；
+     若只靠 custom.css，旧样式下占位层不会被隐藏，标题会重影。
+     这里直接把规则写进页面，保证任何缓存状态下都正常。 */
+  var CSS = [
+    '#site-title[data-tw="on"]{text-align:center;white-space:nowrap}',
+    '#site-title[data-tw="on"] .tw-box{position:relative;display:inline-block;vertical-align:top}',
+    '#site-title[data-tw="on"] .tw-ghost{visibility:hidden}',
+    '#site-title[data-tw="on"] .tw-shown{position:absolute;left:0;top:0;white-space:nowrap}',
+    '#site-title[data-tw="on"] .tw-caret{display:inline-block;width:2px;height:0.88em;margin-left:0.07em;background:currentColor;vertical-align:-0.08em;animation:tw-caret-blink 1s steps(1) infinite}',
+    '@keyframes tw-caret-blink{0%,49%{opacity:1}50%,100%{opacity:0}}',
+    '#site-title.tw-caret-fade .tw-caret{animation:none;opacity:0;transition:opacity 0.6s ease}',
+    '@media screen and (max-width:768px){',
+    'html[data-theme="dark"] #page-header.spark-hero #site-title{font-size:clamp(0.9rem,4.4vw,1.7rem) !important}',
+    'html:not([data-theme="dark"]) #page-header.full_page #site-title{font-size:clamp(0.9rem,4.4vw,1.7rem) !important}',
+    '}'
+  ].join('');
+
+  function ensureStyle() {
+    if (document.getElementById('tw-style')) return;
+    var st = document.createElement('style');
+    st.id = 'tw-style';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function init() {
     var h = document.getElementById('site-title');
     if (!h) return;
@@ -35,6 +61,8 @@
     // 不在首页横幅上就不处理（文章页等其他页面没有 #site-title）
     var header = h.closest ? h.closest('#page-header') : null;
     if (!header) return;
+
+    ensureStyle();
 
     h.setAttribute('data-tw', 'on');
     h.setAttribute('aria-label', text);
