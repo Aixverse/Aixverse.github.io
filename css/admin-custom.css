@@ -4,11 +4,3 @@
 [data-theme="light"] #page-header.full_page { background-image: url("/img/202611/1795894751507-y5rd.png") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
 [data-theme="dark"] #page-header.full_page { background-image: url("/img/202611/1795894751507-y5rd.png") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
 
-/* banner */
-[data-theme="light"] #random-banner { background-image: url("/img/202611/1795894926766-xlvu.jpg") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
-[data-theme="dark"] #random-banner { background-image: url("/img/202611/1795894926766-xlvu.jpg") !important; background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important; }
-
-/* 横幅标题在背景图上的可读性 */
-#random-banner .banners-title-big, #random-banner .banners-title-small{color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.5)!important;}
-#random-banner::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.12));pointer-events:none;}
-
