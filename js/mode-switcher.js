@@ -1,35 +1,33 @@
 /* ============================================
-   显示模式三态切换：浅色 → 深色 → 跟随系统
-   主题自带的 #darkmode 按钮负责浅色/深色，
-   这里新增一个 #darkmode-auto 按钮负责跟随系统。
+   显示模式切换：只有浅色 / 深色两态，默认深色
+   （原来的"跟随系统"已去掉）
+   主题自带的 #darkmode 按钮也负责浅色/深色，
+   这里保留一个文字状态按钮，保证任何时候都能看清当前模式。
    ============================================ */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'theme';
-  var MODE_KEY = 'theme-mode-pref'; // light / dark / auto
+  var MODE_KEY = 'theme-mode-pref'; // light / dark
 
   function getPref() {
-    return localStorage.getItem(MODE_KEY) || 'dark'; // 默认深色
+    // 只有明确选过浅色才是浅色；没选过、"跟随系统"遗留值，都按深色
+    return localStorage.getItem(MODE_KEY) === 'light' ? 'light' : 'dark';
   }
 
-  // 首次访问：默认深色（heo 蓝调）——初始化已在 head 内联脚本完成，这里兜底
-  if (!localStorage.getItem(MODE_KEY) && !localStorage.getItem(STORAGE_KEY)) {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    localStorage.setItem(STORAGE_KEY, 'dark');
-  }
+  // 首次访问或旧的自适应值：统一落到深色（head 内联脚本已先做过一次，这里兜底）
+  (function normalize() {
+    var p = localStorage.getItem(MODE_KEY);
+    if (!p || p === 'auto') {
+      localStorage.setItem(MODE_KEY, 'dark');
+      localStorage.setItem(STORAGE_KEY, 'dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
 
   function setPref(mode) {
     localStorage.setItem(MODE_KEY, mode);
-  }
-
-  // 跟随系统：清除主题的手动锁定，让 autoChangeMode 接管
-  function followSystem() {
-    localStorage.removeItem(STORAGE_KEY);
-    setPref('auto');
-    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(dark ? 'dark' : 'light');
-    updateButtons();
+    localStorage.setItem(STORAGE_KEY, mode);
   }
 
   function applyTheme(mode) {
@@ -39,33 +37,15 @@
     }
   }
 
-  // 监听系统主题变化（仅 auto 模式下生效）
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var listener = function (e) {
-      if (getPref() === 'auto') {
-        applyTheme(e.matches ? 'dark' : 'light');
-      }
-    };
-    if (mq.addEventListener) {
-      mq.addEventListener('change', listener);
-    } else if (mq.addListener) {
-      mq.addListener(listener);
-    }
-  }
-
   function updateButtons() {
     var pref = getPref();
     var btn = document.getElementById('darkmode-auto');
     if (btn) {
-      btn.title = pref === 'auto' ? '当前：跟随系统（点击切浅色）' :
-                  pref === 'dark' ? '当前：深色（点击切跟随系统）' :
-                                    '当前：浅色（点击切深色）';
-      btn.classList.toggle('active-mode', pref === 'auto');
-      // 用文字符号标识状态（不依赖主题图标字体，保证一定显示）
+      btn.title = pref === 'dark' ? '当前：深色（点击切浅色）' : '当前：浅色（点击切深色）';
+      btn.classList.toggle('active-mode', pref === 'dark');
       var label = btn.querySelector('.mode-label');
       if (label) {
-        label.textContent = pref === 'auto' ? 'A' : pref === 'dark' ? 'D' : 'L';
+        label.textContent = pref === 'dark' ? 'D' : 'L';
       }
     }
   }
@@ -78,24 +58,12 @@
     var btn = document.createElement('button');
     btn.id = 'darkmode-auto';
     btn.type = 'button';
-    btn.innerHTML = '<span class="mode-label" style="font-size:0.9em;font-weight:700;">A</span>';
+    btn.innerHTML = '<span class="mode-label" style="font-size:0.9em;font-weight:700;">D</span>';
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      var pref = getPref();
-      if (pref === 'light') {
-        // 浅色 -> 深色
-        setPref('dark');
-        localStorage.setItem(STORAGE_KEY, 'dark');
-        applyTheme('dark');
-      } else if (pref === 'dark') {
-        // 深色 -> 跟随系统
-        followSystem();
-      } else {
-        // 跟随系统 -> 浅色
-        setPref('light');
-        localStorage.setItem(STORAGE_KEY, 'light');
-        applyTheme('light');
-      }
+      var next = getPref() === 'dark' ? 'light' : 'dark';
+      setPref(next);
+      applyTheme(next);
       updateButtons();
     });
     container.appendChild(btn);
