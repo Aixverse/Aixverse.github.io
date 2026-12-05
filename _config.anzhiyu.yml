@@ -842,7 +842,7 @@ aside:
     content: 一个安静的角落，记录所见与所想。
   card_weixin:
     enable: true
-    face: /img/weixin-qr.png
+    face: /img/202612/1796512524484-yc83.png
     backFace: /img/weixin-qr.png
   card_recent_post:
     enable: true

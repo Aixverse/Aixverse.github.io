@@ -1,15 +1,15 @@
 # AnZhiYu 主题「关于我」卡片配置（由后台生成，改完记得点发布）
 - subtitle: '记录生活，分享热爱'
   avatarImg: '/img/avatar.jpg'
-  name: '博主'
-  description: '一名热爱分享的博主，记录生活点滴与技术探索'
+  name: 'Jackson-宸一'
+  description: '一名热爱加密和AI的博主，记录加密经历与AI分享'
   helloAbout: '你好，很高兴认识你👋'
   avatarSkills:
     left:
       - '热爱生活'
-      - '前端开发'
+      - 'CRYPTO'
     right:
-      - '分享技术'
+      - '分享AI'
       - '持续学习'
   aboutsiteTips:
     tips: '一句话介绍'
@@ -22,11 +22,11 @@
       - '分享美好'
   careers:
     tips: '追求'
-    title: '源于热爱而去创造'
+    title: '源于热爱而去奔赴'
     list:
       - desc: '用技术记录生活'
         color: '#7389FF'
-      - desc: '把想法变成作品'
+      - desc: '把想法变成现实'
         color: '#49b1f5'
     img: '/img/covers/cover1.jpg'
   skillsTips:
@@ -43,14 +43,14 @@
     StrengthenTitle: '中国'
   selfInfo:
     selfInfoTips1: '出生于'
-    selfInfoContentYear: 2000
+    selfInfoContentYear: 1995
     selfInfoTips2: '现居'
-    selfInfoContent2: '中国'
+    selfInfoContent2: '山东'
     selfInfoTips3: '职业'
-    selfInfoContent3: '博主'
+    selfInfoContent3: '自由职业'
   personalities:
-    author_name: '博主'
-    personality_type: '探索者'
+    author_name: 'Jackson'
+    personality_type: '建筑师 · INTJ'
     personality_type_color: "#7389FF"
     photo_url: /img/covers/cover3.jpg
     personality_img: /img/covers/cover4.jpg
@@ -62,7 +62,7 @@
   buff:
     buff_tips: '当前状态'
     buff_top: '正在'
-    buff_bottom: '持续学习与分享'
+    buff_bottom: '持续学习AI与分享加密'
   game:
     game_tips: '娱乐'
     game_title: '偶尔游戏'
