@@ -1,6 +1,7 @@
 ---
 title: iOS 海外 ID 注册
 date: "2026-12-03 01:20:00"
+updated: "2026-12-03 01:20:00"
 cover: /img/202612/appleid-cover.webp
 description: 十分钟注册一个美区 Apple ID，全程中文界面，不用信用卡。
 categories:
