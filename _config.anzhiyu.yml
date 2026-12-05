@@ -886,7 +886,7 @@ busuanzi:
 # Formal: Month/Day/Year Time or Year/Month/Day Time
 runtimeshow:
   enable: true
-  publish_date: "11/25/2026 00:00:00"
+  publish_date: "06/01/2020 00:00:00"
 
 # Console - Newest Comments
 newest_comments:
