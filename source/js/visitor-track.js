@@ -4,6 +4,9 @@
   var ENABLED = true;
   var ENDPOINT = 'http://localhost:3999/api/track';
   if (!ENABLED) return;
+  // 线上公网页面不发往 localhost 的请求：数据本来就回不到本机，
+  // 还会被浏览器当成「访问此设备上的其他应用和服务」弹出权限框
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   // 不统计后台页面自身
   if (location.port === '3999' && /localhost|127\.0\.0\.1/.test(location.hostname)) return;
 
