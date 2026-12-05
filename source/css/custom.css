@@ -12,7 +12,7 @@
 }
 
 #page-header.full_page #site-info {
-  top: 50%;
+  top: 67%;
 }
 
 /* ---------- 提亮星空 ---------- */
@@ -688,5 +688,114 @@ body:has(#post-info) #universe { display: none !important; }
 
   #page-header.post-bg #post-info .post-title {
     font-size: clamp(1.45rem, 6vw, 1.95rem) !important;
+  }
+}
+
+/* ============================================================
+   首页横幅：Spark Badge 火花动画（仅深色主题使用）
+   动画本体 /spark/spark-badge.html，以 iframe 叠在横幅里
+   层级自下而上：横幅底色 → 两层黑色薄纱 → 动画 → 文字/导航
+   浅色主题下不挂载、不显示，保持主题原本的横幅
+   ============================================================ */
+
+/* 兜底：只要不是深色主题，动画层一律不显示，避免 JS 时序问题露出空白块 */
+html:not([data-theme="dark"]) #page-header .spark-hero-frame {
+  display: none !important;
+}
+
+/* 首页横幅：不铺背景图，用和页面一样的深蓝打底 */
+html[data-theme="dark"] #page-header.full_page.spark-hero {
+  background-color: #141b38 !important;
+}
+
+/* 两层黑色薄纱：直接做进横幅背景里（两层 0.3 黑叠加），
+   这样动画（z-index:-1）会浮在薄纱之上，文字和导航在最上层 */
+html[data-theme="dark"] #page-header.full_page.spark-hero {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+    linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  background-position: 0 0 !important;
+}
+
+/* 首页标题回到视觉中心：
+   主题因为 index_img 原值是 false，从没输出过 #site-info 的定位，
+   一撤掉背景图标题就会掉到左上角，这里补上 */
+#page-header.full_page #site-info {
+  position: absolute;
+  top: 67%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  padding: 0 10px;
+  z-index: 4;
+}
+
+/* 深色主题下只做定位与裁剪，不覆盖背景——动画是透明的 */
+html[data-theme="dark"] #page-header.spark-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* 动画层浮在两层薄纱之上、文字之下 */
+html[data-theme="dark"] #page-header.spark-hero .spark-hero-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+  /* 底色 = 深蓝底叠两层黑纱后的颜色，和横幅完全一致，看不出接缝 */
+  background: #0a0d1b;
+  border-radius: inherit;
+  filter: none;
+  -webkit-filter: none;
+}
+
+/* 导航条自己刷了一层不透明底色，压暗后会出现一道横杠；
+   深色横幅下让它透出去，并抬到最上层 */
+html[data-theme="dark"] #page-header.full_page.spark-hero #nav {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+  z-index: 6 !important;
+}
+
+/* 深色横幅上，导航与标题统一用浅色，避免浅色主题下黑字压黑底 */
+html[data-theme="dark"] #page-header.spark-hero #nav #blog_name a,
+html[data-theme="dark"] #page-header.spark-hero #nav #blog_name .site-name,
+html[data-theme="dark"] #page-header.spark-hero #nav .site-page,
+html[data-theme="dark"] #page-header.spark-hero #nav a,
+html[data-theme="dark"] #page-header.spark-hero #nav i,
+html[data-theme="dark"] #page-header.spark-hero #nav svg {
+  color: rgba(240, 242, 248, 0.92) !important;
+  fill: rgba(240, 242, 248, 0.92);
+}
+
+html[data-theme="dark"] #page-header.spark-hero #site-title,
+html[data-theme="dark"] #page-header.spark-hero #site-subtitle,
+html[data-theme="dark"] #page-header.spark-hero #page-site-info,
+html[data-theme="dark"] #page-header.spark-hero #post-info .post-title,
+html[data-theme="dark"] #page-header.spark-hero #post-info .post-meta,
+html[data-theme="dark"] #page-header.spark-hero #post-info a {
+  color: #f4f6fb !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+/* 手机端：横幅本来就矮，粒子密度已在 js 里降过，这里只收紧标题区 */
+@media screen and (max-width: 768px) {
+  html[data-theme="dark"] #page-header.spark-hero #site-title {
+    font-size: clamp(1.5rem, 7.4vw, 2rem) !important;
+  }
+
+  html[data-theme="dark"] #page-header.spark-hero #site-subtitle {
+    font-size: clamp(0.9rem, 3.9vw, 1.05rem) !important;
   }
 }

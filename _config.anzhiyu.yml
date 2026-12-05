@@ -161,7 +161,9 @@ avatar:
 disable_top_img: false
 
 # The banner image of home page
-index_img: "background: url(/img/bg/home_bg.jpg) center / cover no-repeat"
+# 不铺背景图，但仍保留全屏横幅：写 background: transparent 而不是留空
+# （留空会让主题判定为"无横幅"，整个标题区会消失）
+index_img: "background: transparent"
 
 # If the banner of page not setting, it will show the top_img
 default_top_img: false

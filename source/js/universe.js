@@ -9,12 +9,18 @@ function universeStars() {
       colorComet = '255,255,255',   /* 彗星：纯白 */
       stars = [];
 
+  var DPR = Math.min(window.devicePixelRatio || 1, 3);
+
   function resize() {
     W = window.innerWidth;
     H = window.innerHeight;
     N = Math.round(0.42 * W);       /* 星星数量（原版 0.216，翻倍） */
-    canvas.setAttribute('width', W);
-    canvas.setAttribute('height', H);
+    /* 位图按屏幕 DPR 放大，否则 Retina 上星点会被压成亚像素、几乎看不见 */
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    if (ctx) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
 
   function rnd(a, b) { return Math.random() * (b - a) + a; }
@@ -33,7 +39,7 @@ function universeStars() {
       this.fadingIn = true;
       this.opacity = 0;
       this.opacityTresh = rnd(0.55, 1 - 0.2 * (this.comet ? 1 : 0)); /* 更亮（原版最低 0.2） */
-      this.do = rnd(0.0012, 0.0035) + 0.0015 * (this.comet ? 1 : 0); /* 淡入更快 */
+      this.do = rnd(0.008, 0.018) + 0.004 * (this.comet ? 1 : 0); /* 淡入更快，1 秒内就亮起来 */
     };
     this.fadeIn = function () {
       if (this.fadingIn) {
@@ -76,10 +82,10 @@ function universeStars() {
     };
   }
 
+  ctx = canvas.getContext('2d');
   resize();
   window.addEventListener('resize', resize, false);
 
-  ctx = canvas.getContext('2d');
   for (var t = 0; t < N; t++) { stars[t] = new Star(); stars[t].reset(); }
 
   function render() {
