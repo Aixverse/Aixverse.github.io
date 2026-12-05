@@ -456,11 +456,11 @@ crisp:
 footer:
   owner:
     enable: true
-    since: 2020
+    since: 2018
   custom_text:
   runtime:
     enable: false
-    launch_time: "06/01/2020 00:00:00" # 网站上线时间（后台「建站天数」可改）
+    launch_time: "12/03/2018 00:00:00" # 网站上线时间（后台「建站天数」可改）
     work_img: https://npm.elemecdn.com/anzhiyu-blog@2.0.4/img/badge/安知鱼-上班摸鱼中.svg
     work_description: 距离月入25k也就还差一个大佬带我~
     offduty_img: https://npm.elemecdn.com/anzhiyu-blog@2.0.4/img/badge/安知鱼-下班啦.svg
@@ -886,7 +886,7 @@ busuanzi:
 # Formal: Month/Day/Year Time or Year/Month/Day Time
 runtimeshow:
   enable: true
-  publish_date: "06/01/2020 00:00:00"
+  publish_date: "12/03/2018 00:00:00"
 
 # Console - Newest Comments
 newest_comments:
