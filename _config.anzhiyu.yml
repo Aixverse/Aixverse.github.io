@@ -756,7 +756,7 @@ ClickShowText:
 
 # Default display mode (网站默认的显示模式)
 # light (default) / dark
-display_mode: light
+display_mode: dark
 
 # Beautify (美化页面显示)
 beautify:
@@ -1287,8 +1287,8 @@ dynamicEffect:
 # 插入代码到头部 </head> 之前 和 底部 </body> 之前
 inject:
   head:
-    # 默认深色（主题 JS 加载前设好，避免闪白；主题自带右下角按钮仍可手动切换）
-    - <script>if(!localStorage.getItem('theme-mode-pref')){document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');localStorage.setItem('theme-mode-pref','dark')}</script>
+    # 默认深色：没有选过、或之前选的是"跟随系统"，一律落到深色（不再自适应）
+    - <script>var _mp=localStorage.getItem('theme-mode-pref');if(!_mp||_mp==='auto'){document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');localStorage.setItem('theme-mode-pref','dark')}</script>
     # 自定义css（仅首页大图高度；深色背景用主题原生 universe 星空）
     - <link rel="stylesheet" href="/css/custom.css">
     # 后台生成的样式（双图 + 左上角标志）
