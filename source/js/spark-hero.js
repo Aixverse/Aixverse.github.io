@@ -4,9 +4,11 @@
 (function () {
   'use strict';
 
-  var SRC = '/spark/spark-badge.html?v=4';
+  var SRC = '/spark/spark-badge.html?v=5';
   var frame = null;
   var resizeTimer = 0;
+  var inView = true;      /* 横幅是否还在视口里 */
+  var io = null;
 
   function heroHeader() {
     var header = document.getElementById('page-header');
@@ -41,6 +43,32 @@
     } catch (e) {}
   }
 
+  /* 告诉 iframe：该干活了 / 可以歇了 */
+  function tellFrame(type) {
+    if (!frame || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage({ type: type }, '*');
+    } catch (e) {}
+  }
+
+  /* 只有「在视口里」且「页面在前台」才跑动画 */
+  function syncRunning() {
+    if (!frame) return;
+    tellFrame(inView && !document.hidden ? 'spark-badge-resume' : 'spark-badge-pause');
+  }
+
+  function watchScroll(header) {
+    if (!('IntersectionObserver' in window)) return;
+    if (io) io.disconnect();
+    io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].target === header) inView = entries[i].isIntersecting;
+      }
+      syncRunning();
+    }, { threshold: 0.01 });
+    io.observe(header);
+  }
+
   function mount() {
     var header = heroHeader();
     if (!header) return;
@@ -67,8 +95,14 @@
     frame.setAttribute('scrolling', 'no');
     frame.setAttribute('tabindex', '-1');
     frame.setAttribute('aria-hidden', 'true');
-    frame.addEventListener('load', pushControls);
+    frame.addEventListener('load', function () {
+      pushControls();
+      syncRunning();
+    });
     header.insertBefore(frame, header.firstChild);
+
+    watchScroll(header);
+    syncRunning();
   }
 
   function unmount(header) {
@@ -78,6 +112,7 @@
     if (el && el.parentNode) el.parentNode.removeChild(el);
     header.classList.remove('spark-hero');
     delete header.dataset.sparkHero;
+    if (io) { io.disconnect(); io = null; }
     frame = null;
   }
 
@@ -95,6 +130,9 @@
     attributes: true,
     attributeFilter: ['data-theme'],
   });
+
+  /* 切到别的标签页时立刻停，回来再续 */
+  document.addEventListener('visibilitychange', syncRunning);
 
   /* 视口变化时同步粒子预算 */
   window.addEventListener('resize', function () {
