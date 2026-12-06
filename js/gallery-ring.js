@@ -250,7 +250,7 @@
     U[0] * V[1] - U[1] * V[0]
   ];
 
-  var state = { host: null, canvas: null, ctx: null, W: 0, H: 0, R: 0, tile: 0, mode: 'dark', titleLayer: null, bgLayer: null, raf: 0, visible: true, t0: 0, tNow: 0, ready: false };
+  var state = { host: null, canvas: null, ctx: null, W: 0, H: 0, R: 0, tile: 0, mode: 'dark', titleLayer: null, bgLayer: null, raf: 0, visible: true, t0: 0, tNow: 0, last: 0, ready: false };
 
   /* 把文字横向缩放到指定宽度，并让大写字高 = cap（和原设计一致的做法） */
   function fitText(x, str, weight, cap, cx, capTop, targetW, color, halo) {
@@ -445,9 +445,13 @@
   }
 
   /* ---------- 时钟 ---------- */
+  /* 26 秒转一圈，30 帧足够顺；原来跟着屏幕刷新率全速跑，
+     这块画布是整个首页最贵的：每帧要贴一次全卡背景 + 12 张卡片贴图。 */
   function loop(now) {
     state.raf = requestAnimationFrame(loop);
     if (!state.ready || !state.visible || document.hidden) return;
+    if (now - state.last < 32) return;
+    state.last = now;
     if (!state.t0) state.t0 = now;
     state.tNow = (now - state.t0) / 1000;
     render(state.tNow);
@@ -458,7 +462,7 @@
     if (!state.host) return;
     var rect = state.host.getBoundingClientRect();
     if (rect.width < 40 || rect.height < 40) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     state.W = Math.round(rect.width * dpr);
     state.H = Math.round(rect.height * dpr);
     state.canvas.width = state.W;

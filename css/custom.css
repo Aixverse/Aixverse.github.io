@@ -16,9 +16,11 @@
 }
 
 /* ---------- 提亮星空 ---------- */
-/* 星空 canvas 加亮度滤镜，星点更明显 */
-[data-theme="dark"] #universe {
-  filter: brightness(1.7);
+/* 原来这里是 filter:brightness(1.7)。滤镜挂在一个全屏 fixed 图层上，
+   滚一下页面就要把整屏（含 2 倍像素）重新过一遍 GPU，纯属额外开销；
+   亮度已经写进 universe.js 的星点颜色里，视觉一致，这里只留淡出过渡。 */
+#universe {
+  transition: opacity .4s ease;
 }
 
 /* 底色深蓝灰：比死黑亮一点，但保留足够对比让星点显出来 */
@@ -915,4 +917,19 @@ html[data-theme="dark"] #page-header.full_page.spark-hero {
 #console:not(.show):not(.reward-show) .console-mask {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* 作者卡的彩色底是 400% 宽的渐变 + 15 秒 background-position 无限动画：
+   每一帧都要把整张卡重新光栅一遍。实测浅色主题下文章页 GPU 的大头就是它，
+   不动鼠标、不滚动也一直在烧。渐变底色保留，改成鼠标移上去才流动。 */
+#aside-content .card-widget::before {
+  animation-play-state: paused !important;
+}
+#aside-content .card-widget:hover::before {
+  animation-play-state: running !important;
+}
+
+/* pace 加载进度条加载完宽度归零，但 gradient 动画还在无限跑 */
+.pace .pace-progress {
+  animation: none !important;
 }
