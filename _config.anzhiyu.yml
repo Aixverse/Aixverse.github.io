@@ -1290,7 +1290,7 @@ inject:
     # 默认深色：没有选过、或之前选的是"跟随系统"，一律落到深色（不再自适应）
     - <script>var _mp=localStorage.getItem('theme-mode-pref');if(!_mp||_mp==='auto'){document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');localStorage.setItem('theme-mode-pref','dark')}</script>
     # 自定义css（仅首页大图高度；深色背景用主题原生 universe 星空）
-    - <link rel="stylesheet" href="/css/custom.css">
+    - <link rel="stylesheet" href="/css/custom.css?v=20261206b">
     # 后台生成的样式（双图 + 左上角标志）
     - <link rel="stylesheet" href="/css/admin-custom.css">
 
@@ -1300,7 +1300,7 @@ inject:
     - <script src="/js/brand-link.js"></script>
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
     - <canvas id="universe"></canvas>
-    - <script src="/js/universe.js?v=20261206"></script>
+    - <script src="/js/universe.js?v=20261206b"></script>
 
 
 

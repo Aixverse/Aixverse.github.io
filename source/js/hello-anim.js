@@ -13,6 +13,26 @@
   var mode = null;
   var loading = false;
   var pending = null;
+  var vis = true;
+
+  function applyPlay() {
+    if (!anim) return;
+    try {
+      if (vis && !document.hidden) anim.play(); else anim.pause();
+    } catch (e) { /* ignore */ }
+  }
+
+  /* 卡片滚出视口就暂停：Lottie 是无限循环的矢量动画，
+     看不见还在跑，主线程和合成器都白耗。 */
+  function watchVisibility() {
+    if (!host || !window.IntersectionObserver || host.__helloVis) return;
+    var io = new IntersectionObserver(function (es) {
+      vis = es[0].isIntersecting;
+      applyPlay();
+    }, { threshold: 0 });
+    io.observe(host);
+    host.__helloVis = io;
+  }
 
   /* 画布里“字”占的宽度比例：Lottie 500×500 的字约 96%，透明 WebP 裁切后约 84.6% */
   var INK = { dark: 0.96, light: 0.821 };
@@ -120,6 +140,7 @@
           autoplay: true,
           path: '/img/hello/wwdc24-hello-transparent.json'
         });
+        applyPlay();
       });
     } else {
       var img = document.createElement('img');
@@ -134,6 +155,7 @@
 
     host.appendChild(wrap);
     host.classList.add('hello-on');
+    watchVisibility();
     place();
     window.requestAnimationFrame ? requestAnimationFrame(place) : setTimeout(place, 30);
   }
