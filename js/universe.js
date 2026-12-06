@@ -9,7 +9,7 @@ function universeStars() {
       colorComet = '255,255,255',   /* 彗星：纯白 */
       stars = [];
 
-  var DPR = Math.min(window.devicePixelRatio || 1, 3);
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 
   function resize() {
     W = window.innerWidth;
@@ -41,16 +41,17 @@ function universeStars() {
       this.opacityTresh = rnd(0.55, 1 - 0.2 * (this.comet ? 1 : 0)); /* 更亮（原版最低 0.2） */
       this.do = rnd(0.008, 0.018) + 0.004 * (this.comet ? 1 : 0); /* 淡入更快，1 秒内就亮起来 */
     };
-    this.fadeIn = function () {
+    /* k = 距上一帧过了几个「标准帧」，降帧时位置和淡入淡出按比例补偿，速度不变 */
+    this.fadeIn = function (k) {
       if (this.fadingIn) {
         this.fadingIn = !(this.opacity > this.opacityTresh);
-        this.opacity += this.do;
+        this.opacity += this.do * (k || 1);
       }
     };
-    this.fadeOut = function () {
+    this.fadeOut = function (k) {
       if (this.fadingOut) {
         this.fadingOut = !(this.opacity < 0);
-        this.opacity -= this.do / 2;
+        this.opacity -= this.do / 2 * (k || 1);
         if (this.x > W || this.y < 0) { this.fadingOut = false; this.reset(); }
       }
     };
@@ -74,9 +75,9 @@ function universeStars() {
       ctx.closePath();
       ctx.fill();
     };
-    this.move = function () {
-      this.x += this.dx;
-      this.y += this.dy;
+    this.move = function (k) {
+      this.x += this.dx * (k || 1);
+      this.y += this.dy * (k || 1);
       if (this.fadingOut === false) this.reset();
       if (this.x > W - W / 4 || this.y < 0) this.fadingOut = true;
     };
@@ -88,18 +89,26 @@ function universeStars() {
 
   for (var t = 0; t < N; t++) { stars[t] = new Star(); stars[t].reset(); }
 
-  function render() {
+  var lastT = 0;
+  function render(k) {
     ctx.clearRect(0, 0, W, H);
     for (var t = stars.length, i = 0; i < t; i++) {
       var s = stars[i];
-      s.move(); s.fadeIn(); s.fadeOut(); s.draw();
+      s.move(k); s.fadeIn(k); s.fadeOut(k); s.draw();
     }
   }
-  function loop() {
-    render();
+  /* 星星本来就慢，30 帧完全看不出差别；位置按时间补偿，不会变慢 */
+  function loop(ts) {
     window.requestAnimationFrame(loop);
+    if (document.hidden) { lastT = 0; return; }
+    if (!lastT) lastT = ts;
+    var delta = ts - lastT;
+    if (delta < 30) return;
+    var k = Math.min(2.6, delta / 16.7);
+    lastT = ts;
+    render(k);
   }
-  loop();
+  window.requestAnimationFrame(loop);
 }
 
 /* 延迟到 canvas 一定存在后再启动，避免注入脚本执行顺序问题 */

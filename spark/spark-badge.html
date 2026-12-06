@@ -520,7 +520,7 @@ function buildEmitters(maskCanvas, emphCanvas){
  * ------------------------------------------------------------------ */
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d', { alpha: true });
-let VW = 0, VH = 0, DPR = 1, ART = { x:0, y:0, s:0 }, LW = 1, WATER = 0;
+let VW = 0, VH = 0, DPR = 1, ART = { x:0, y:0, s:0 }, LW = 1, WATER = 0, OCC_BLUR = null;
 
 const WANG = 60 * Math.PI/180;
 const WIND = { x: Math.cos(WANG), y: Math.sin(WANG) };
@@ -557,6 +557,9 @@ addEventListener('message', event => {
     if (parent !== window) parent.postMessage({ type: 'spark-badge-stepped', frame: event.data.frame }, '*');
     return;
   }
+  /* 页面滚动出屏 / 切到后台时，由父页面通知暂停，省掉整个 canvas 的开销 */
+  if (event.data.type === 'spark-badge-pause'){ paused = true; return; }
+  if (event.data.type === 'spark-badge-resume'){ if (paused){ paused = false; last = 0; } return; }
   if (event.data.type !== 'spark-badge-controls') return;
   const next = event.data.controls || {};
   const set = (key, lo, hi) => {
@@ -691,7 +694,7 @@ function spawnWater(i, seeded){
 }
 
 function layout(){
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(1.5, window.devicePixelRatio || 1);
   VW = Math.round(innerWidth * DPR); VH = Math.round(innerHeight * DPR);
   cv.width = VW; cv.height = VH;
   cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
@@ -715,6 +718,22 @@ function layout(){
   for (let i = 0; i < CAP_F; i++) spawnFur(i, true);
   for (let i = 0; i < CAP_R; i++) spawnRain(i, true);
   for (let i = 0; i < CAP_W; i++) spawnWater(i, true);
+
+  /* 遮挡剪影的模糊只在排版时烘一次；
+     原来每帧都设 ctx.filter = blur()，那一步在 canvas 里是最贵的 */
+  OCC_BLUR = bakeOccBlur();
+}
+
+function bakeOccBlur(){
+  const w = Math.max(1, Math.round(ART.s));
+  const h = Math.max(1, Math.round(AH * ART.s));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.filter = 'blur(' + (ART.s * 0.004).toFixed(2) + 'px)';
+  g.drawImage(MASKS.occ, 0, 0, w, h);
+  g.filter = 'none';
+  return c;
 }
 
 /* ------------------------------------------------------------------ *
@@ -798,7 +817,7 @@ function strand(P, i, mode){
   }
 }
 
-let last = 0, acc = 0, frames = 0, slowRun = 0;
+let last = 0, acc = 0, frames = 0, slowRun = 0, paused = false;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function stepRain(d){
@@ -859,10 +878,8 @@ function render(){
 
   ctx.save();
   ctx.globalCompositeOperation = 'destination-out';
-  ctx.filter = 'blur(' + (ART.s*0.004).toFixed(2) + 'px)';
-  ctx.drawImage(MASKS.occ, ART.x, ART.y + AY0*ART.s, ART.s, AH*ART.s);
+  if (OCC_BLUR) ctx.drawImage(OCC_BLUR, ART.x, ART.y + AY0*ART.s);
   ctx.restore();
-  ctx.filter = 'none';
 
   for (let i = 0; i < NB; i++) paths[i] = new Path2D();
   for (let i = 0; i < NF; i++) strand(FUR, i, 0);
@@ -877,8 +894,11 @@ function render(){
 
 function frame(ts){
   requestAnimationFrame(frame);
+  if (paused){ last = 0; return; }        // 已滚出视口或切到后台：什么都不算
   if (!last) last = ts;
-  let dt = (ts - last)/1000; last = ts;
+  let dt = (ts - last)/1000;
+  if (dt < 0.024) return;                 // 限到约 40 帧，雨丝看不出来
+  last = ts;
   if (dt > 0.1) dt = 0.1;
   const rate = runtimeControls.speed * (reduced ? 0.25 : 1);
   CT += dt * rate;
