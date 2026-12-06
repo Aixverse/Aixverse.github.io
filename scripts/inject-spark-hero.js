@@ -4,7 +4,7 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
   if (path !== 'index.html' && path !== '') return str;
   if (str.indexOf('id="page-header"') === -1) return str;
   if (str.indexOf('spark-hero.js') === -1) {
-    str = str.replace('</body>', '<script src="/js/spark-hero.js" defer></script></body>');
+    str = str.replace('</body>', '<script src="/js/spark-hero.js?v=20261206" defer></script></body>');
   }
   /* 打字机脚本不放 defer：解析到它时就把标题拆成占位层，
      避免先看到完整标题、再重新从零打一遍的闪动 */

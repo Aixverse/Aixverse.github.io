@@ -881,3 +881,38 @@ html[data-theme="dark"] #page-header.spark-hero #post-info a {
   position: relative;
   z-index: 2;
 }
+
+/* ============================================================
+   降低持续 GPU 占用（2026-12-06）
+   ============================================================ */
+
+/* 文章封面底部那 4 层波浪 SVG，以 7/10/13/20 秒无限平移，
+   面积大、且按屏幕刷新率（高刷屏 120Hz）不停合成，是文章页顶部的 GPU 大头。
+   这里保留波浪形状，只停掉动画。 */
+.parallax > use {
+  animation: none !important;
+}
+
+/* 封面那层「70% 宽 + 旋转 10° + blur(10px)」的大图层，
+   will-change 会让它常驻显存并参与每帧合成，实际只在入场动画时需要 */
+#post-top-cover {
+  will-change: auto !important;
+}
+
+/* 首屏预加载图标的闪烁动画：加载完成后元素仍留在 DOM 里空转 */
+#loading-box.loaded .loading-img {
+  animation: none !important;
+}
+
+/* 首页横幅用的是纯渐变，不需要 fixed 背景（fixed 会在滚动时重绘整屏） */
+html[data-theme="dark"] #page-header.full_page.spark-hero {
+  background-attachment: scroll !important;
+}
+
+/* 全屏控制台蒙版挂着 backdrop-filter: saturate(1) blur(0px)，
+   参数等于「什么都不改」，却会让浏览器每帧回读整个屏幕。
+   蒙版本身只是变暗，去掉滤镜画面完全一样。 */
+#console:not(.show):not(.reward-show) .console-mask {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

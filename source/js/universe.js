@@ -90,6 +90,16 @@ function universeStars() {
   for (var t = 0; t < N; t++) { stars[t] = new Star(); stars[t].reset(); }
 
   var lastT = 0;
+
+  /* 划过一个屏幕之后，星空已经压在正文底下、几乎看不见了，直接停掉；
+     回到顶部再继续。滚动本身不重置，星星位置不会跳。 */
+  var pausedByScroll = false;
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    pausedByScroll = y > window.innerHeight * 1.1;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
   function render(k) {
     ctx.clearRect(0, 0, W, H);
     for (var t = stars.length, i = 0; i < t; i++) {
@@ -100,7 +110,7 @@ function universeStars() {
   /* 星星本来就慢，30 帧完全看不出差别；位置按时间补偿，不会变慢 */
   function loop(ts) {
     window.requestAnimationFrame(loop);
-    if (document.hidden) { lastT = 0; return; }
+    if (document.hidden || pausedByScroll) { lastT = 0; return; }
     if (!lastT) lastT = ts;
     var delta = ts - lastT;
     if (delta < 30) return;

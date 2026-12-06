@@ -1300,7 +1300,7 @@ inject:
     - <script src="/js/brand-link.js"></script>
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
     - <canvas id="universe"></canvas>
-    - <script src="/js/universe.js"></script>
+    - <script src="/js/universe.js?v=20261206"></script>
 
 
 
