@@ -765,7 +765,19 @@ html[data-theme="dark"] #page-header.full_page.spark-hero #nav {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 未滚动时才需要把导航抬到动画层（z-index:3）之上；
+   滚动后交给主题自己的 91，别再用 6 把导航压到首页卡片下面 */
+html[data-theme="dark"] #page-header.full_page.spark-hero:not(.nav-fixed) #nav {
   z-index: 6 !important;
+}
+
+/* 深色横幅开了 isolation，整个头部自成一个层叠上下文，
+   导航被困在里面，滚动后会输给后面的首页卡片。
+   给滚动后的头部一个高于卡片（z-index:1~2）的层级，导航才能像浅色主题那样浮在最上面 */
+html[data-theme="dark"] #page-header.full_page.spark-hero.nav-fixed {
+  z-index: 95;
 }
 
 /* 深色横幅上，导航与标题统一用浅色，避免浅色主题下黑字压黑底 */
