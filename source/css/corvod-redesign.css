@@ -121,3 +121,332 @@
     position: static !important;
   }
 }
+
+/* About page: keep sibling cards in the same row strictly equal height */
+#about-page .author-content {
+  align-items: stretch !important;
+}
+#about-page .author-content > .author-content-item,
+#about-page .author-content-item-group > .author-content-item {
+  height: auto !important;
+}
+#about-page .author-content-item.map {
+  min-height: 185px;
+}
+
+/* Fix .hello-about mouse-follow shapes & content always filling card height */
+#about-page .hello-about {
+  overflow: hidden;
+}
+#about-page .hello-about .shapes,
+#about-page .hello-about .content {
+  height: 100% !important;
+  min-height: inherit !important;
+}
+
+/* Fix careers/myphoto image full-bleed cover & map/selfInfo equal height + rounded corners */
+#about-page .author-content-item.careers img.author-content-img,
+#about-page .author-content-item.myphoto img.author-content-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+#about-page .author-content-item-group.mapAndInfo {
+  align-items: stretch !important;
+}
+#about-page .author-content-item.map,
+#about-page .author-content-item.selfInfo {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  min-height: 196px !important;
+  height: auto !important;
+  overflow: hidden !important;
+  border-radius: 24px !important;
+}
+#about-page .author-content-item.map {
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+/* About page: preserve default 60/40 staggered Bento rhythm, while letting siblings flex-fill any leftover gap */
+#about-page .author-content,
+#about-page .author-content-item-group.mapAndInfo {
+  gap: 1rem !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+}
+#about-page .author-content > .author-content-item,
+#about-page .author-content-item-group.mapAndInfo > .author-content-item {
+  flex-grow: 1 !important;
+  min-width: 240px;
+}
+
+/* ===== 1 & 2. About page responsive typography & mobile/tablet stacking ===== */
+#about-page .hello-about .content h1 {
+  font-size: clamp(2.1rem, 7.5vw, 5.2rem) !important;
+  line-height: 1.2 !important;
+  word-break: break-word;
+  padding: 0 16px;
+  text-align: center;
+}
+#about-page .author-content-item-title {
+  font-size: clamp(1.3rem, 3vw, 2.2rem) !important;
+  line-height: 1.25 !important;
+  word-break: break-word;
+}
+#about-page .selfInfo-content {
+  font-size: clamp(1.3rem, 3.6vw, 2.1rem) !important;
+}
+/* Fix .personalities text overlap between .title2 and .post-tips */
+#about-page .author-content-item.personalities {
+  min-height: 220px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+#about-page .author-content-item.personalities .post-tips {
+  position: static !important;
+  margin-top: 16px !important;
+}
+
+/* iPad (681px-1024px): keep desktop 2-col / 1-col staggered Bento rhythm proportionally scaled! */
+@media (min-width: 681px) and (max-width: 1024px) {
+  html body #about-page .author-content,
+  html body #about-page .author-content-item-group.mapAndInfo {
+    flex-direction: row !important;
+    gap: 14px !important;
+  }
+  html body #about-page .author-content > .author-content-item,
+  html body #about-page .author-content-item-group.mapAndInfo > .author-content-item {
+    min-width: 0 !important;
+  }
+  html body #about-page .author-content-item {
+    padding: 1.25rem 1.4rem !important;
+  }
+}
+
+/* Mobile (<=680px): clean single-column stack with EXACT uniform 14px vertical spacing */
+@media (max-width: 680px) {
+  html body #about-page .author-content,
+  html body #about-page .author-content-item-group.mapAndInfo {
+    flex-direction: column !important;
+    gap: 14px !important;
+    margin-top: 14px !important;
+    margin-bottom: 0 !important;
+  }
+  html body #about-page .author-content > .author-content-item,
+  html body #about-page .author-content-item-group > .author-content-item,
+  html body #about-page .author-content-item-group.mapAndInfo,
+  html body #about-page .author-content-item.skills {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  html body #about-page .hello-about {
+    min-height: 180px !important;
+    margin-top: 14px !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* ===== 5. Small Laptop & iPad (680px-1200px) horizontal article cards (cover left 44% + info right 56%) ===== */
+@media (min-width: 680px) and (max-width: 1200px) {
+  html[data-theme] body #recent-posts > .recent-post-item {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    height: 205px !important;
+    min-height: 205px !important;
+    width: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  html[data-theme] body #recent-posts > .recent-post-item > .post_cover {
+    order: 1 !important;
+    width: 44% !important;
+    max-width: 44% !important;
+    flex: 0 0 44% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  html[data-theme] body #recent-posts > .recent-post-item > .post_cover img.post_bg {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  html[data-theme] body #recent-posts > .recent-post-item > .recent-post-info {
+    order: 2 !important;
+    width: 56% !important;
+    max-width: 56% !important;
+    flex: 1 1 56% !important;
+    height: 100% !important;
+    padding: 18px 22px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+}
+
+/* ===== 7. Post bottom Prev / Next side-by-side 50% / 50% ===== */
+#pagination.pagination-post {
+  display: flex !important;
+  flex-direction: row !important;
+}
+#pagination.pagination-post .prev-post,
+#pagination.pagination-post .next-post {
+  width: 50% !important;
+  flex: 1 1 50% !important;
+}
+@media (max-width: 640px) {
+  #pagination.pagination-post {
+    flex-direction: column !important;
+  }
+  #pagination.pagination-post .prev-post,
+  #pagination.pagination-post .next-post {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+/* Unified #console layout across Desktop, iPad, and Mobile: zero overlap, always visible */
+#console.show {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 16px !important;
+  padding: 20px 16px !important;
+  box-sizing: border-box !important;
+}
+#console.show .console-card-group {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  width: min(92vw, 1120px) !important;
+  max-width: 92vw !important;
+  max-height: calc(100vh - 120px) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+#console.show .console-card-group-left {
+  margin: 0 !important;
+  min-width: 240px !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+}
+#console.show .console-card-group-right {
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+  height: auto !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  overflow: hidden !important;
+}
+#console.show .console-card.tags {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 22px 24px !important;
+  overflow-y: auto !important;
+}
+#console.show .console-card.tags .card-tag-cloud {
+  max-height: none !important;
+  overflow: visible !important;
+}
+#console.show .console-card.history {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  overflow-y: auto !important;
+}
+#console.show .button-group {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+@media screen and (max-width: 960px) {
+  #console.show .console-card-group-left {
+    display: none !important;
+  }
+  #console.show .console-card-group-right {
+    width: 100% !important;
+  }
+}
+@media screen and (max-width: 640px) {
+  #console.show .console-card.tags {
+    padding: 16px !important;
+  }
+  #console.show .console-card.history .card-archive-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #console.show .console-card.history .card-archive-list-item {
+    width: 100% !important;
+    padding: 0 !important;
+  }
+}
+
+/* ==================== 博客 OS 富文本高级模块前台渲染样式 ==================== */
+#article-container .rich-callout {
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin: 16px 0;
+  border-left: 4px solid #3b82f6;
+  background: rgba(59, 130, 246, 0.1);
+}
+#article-container .rich-callout.warn {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+}
+#article-container .rich-bigquote {
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.65;
+  text-align: center;
+  padding: 20px 24px;
+  margin: 22px 0;
+  border-top: 1px solid var(--anzhiyu-card-border);
+  border-bottom: 1px solid var(--anzhiyu-card-border);
+  color: var(--anzhiyu-main);
+}
+#article-container .rich-caption {
+  text-align: center;
+  font-size: 13px;
+  color: var(--anzhiyu-secondtext);
+  margin: -8px 0 18px;
+}
+#article-container details.rich-details {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--anzhiyu-card-border);
+  background: var(--anzhiyu-secondbg);
+  margin: 14px 0;
+}
+#article-container details.rich-details summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--anzhiyu-main);
+}
+#article-container .rich-video-block {
+  margin: 16px 0;
+  text-align: center;
+}
+#article-container .rich-video-block video {
+  max-width: 100%;
+  border-radius: 12px;
+}

@@ -5,6 +5,15 @@ if site.data.cardControls && site.data.cardControls.items
     - if (ctl.enable === false && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{display:none!important;}\n'
     - if (ctl.enable !== false && ctl.bgColor && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{background:' + ctl.bgColor + '!important;}\n'
     - if (ctl.enable !== false && ctl.bgImage && ctl.selector) { let ov = ctl.imgOpacity != null ? (1 - Number(ctl.imgOpacity)/100).toFixed(2) : '0.5'; ctrlCss += '#about-page ' + ctl.selector + '{background-image:linear-gradient(rgba(0,0,0,' + ov + '),rgba(0,0,0,' + ov + ')),url(' + ctl.bgImage + ')!important;background-size:cover!important;background-position:center!important;}\n'; }
+    - if (ctl.order != null && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{order:' + Number(ctl.order) + '!important;}\n'
+    - if (ctl.width === 'full' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:100%!important;flex:0 0 100%!important;}\n'
+    - if (ctl.width === 'w67' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:calc(66.666% - 0.33rem)!important;flex:0 0 calc(66.666% - 0.33rem)!important;}\n'
+    - if (ctl.width === 'w60' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:calc(60% - 0.4rem)!important;flex:0 0 calc(60% - 0.4rem)!important;}\n'
+    - if (ctl.width === 'half' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:calc(50% - 0.5rem)!important;flex:0 0 calc(50% - 0.5rem)!important;}\n'
+    - if (ctl.width === 'w40' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:calc(40% - 0.6rem)!important;flex:0 0 calc(40% - 0.6rem)!important;}\n'
+    - if (ctl.width === 'third' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:calc(33.333% - 0.67rem)!important;flex:0 0 calc(33.333% - 0.67rem)!important;}\n'
+    - if (ctl.minHeight && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{min-height:' + Number(ctl.minHeight) + 'px!important;}\n'
+    - if (ctl.titleSize && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + ' h1,#about-page ' + ctl.selector + ' h2,#about-page ' + ctl.selector + ' .author-content-item-title,#about-page ' + ctl.selector + ' .title2{font-size:' + Number(ctl.titleSize) + 'px!important;line-height:1.25!important;}\n'
   - })
   style!= ctrlCss
 
