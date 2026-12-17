@@ -1,0 +1,96 @@
+/* ==========================================================================
+   博客纯 Bug 修复与细节微调（100% 保留原版布局、顶部模块与右侧边栏）
+   独立文件，不会被后台覆盖。
+   ========================================================================== */
+
+/* 1. 星空粒子沉底，不再飘在正文文字上方遮挡阅读 */
+#universe,
+[data-theme="dark"] #universe {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+#body-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* 2. 分类条允许横向滚动，避免“教程”等末项被硬截断 */
+#catalog-list,
+#category-bar-items {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex-wrap: nowrap !important;
+}
+
+#catalog-list::-webkit-scrollbar,
+#category-bar-items::-webkit-scrollbar {
+  display: none;
+}
+
+.catalog-list-item,
+.category-bar-item {
+  flex: 0 0 auto !important;
+}
+
+/* 3. 右侧微信二维码卡片：等比完整展示，不再纵向压扁 */
+#aside-content #flip-wrapper #flip-content .face,
+#aside-content #flip-wrapper #flip-content .back.face {
+  background-size: contain !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* 4. 右侧个人卡片头像保持正圆不变形、简介正常可见 */
+#aside-content .card-info .author-info-avatar img,
+#aside-content .card-info .author-info-avatar .avatar-img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+
+/* 5. 文章目录 TOC：移除 blur(1px) 发糊滤镜，保持清晰可读 */
+#aside-content #card-toc .toc-content .toc-link:not(.active) span {
+  filter: none !important;
+  opacity: 0.85 !important;
+}
+
+/* 6. 亮色模式首屏头图补柔和暗色蒙版，保障白色标题对比度 */
+[data-theme="light"] #page-header.full_page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+[data-theme="light"] #page-header.full_page #site-info {
+  z-index: 4;
+}
+
+/* 7. 文章正文阅读行高微调 */
+#article-container {
+  line-height: 1.85;
+}
+
+/* 8. 手机端首屏 H1 始终可见且不横向溢出 */
+@media screen and (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+  }
+
+  #page-header.full_page #site-title,
+  #site-title[data-tw="on"],
+  #site-title[data-tw="on"] .tw-shown {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+    position: static !important;
+  }
+}
