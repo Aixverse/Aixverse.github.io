@@ -19,6 +19,24 @@
   pointer-events: none !important;
 }
 
+/* 首页右卡 #todayCard（AI MEETS CRYPTO 3D 环）：首帧直接隐藏旧静态 hello 封面，不闪旧图 */
+@media screen and (min-width: 1201px) {
+  #todayCard {
+    background-image: none !important;
+    background-color: #0e0e13 !important;
+  }
+
+  [data-theme="light"] #todayCard {
+    background-image: none !important;
+    background-color: #f6f7fb !important;
+  }
+
+  #todayCard .todayCard-cover,
+  #todayCard img.todayCard-cover {
+    display: none !important;
+  }
+}
+
 #body-wrap {
   position: relative;
   z-index: 1;
