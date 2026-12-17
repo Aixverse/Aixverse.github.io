@@ -625,12 +625,12 @@ google_adsense:
 # --------------------------------------
 
 site_verification:
-  - name: google-site-verification
-    content: xxx
-  - name: baidu-site-verification
-    content: code-xxx
-  - name: msvalidate.01
-    content: xxx
+  # - name: google-site-verification
+  #   content:
+  # - name: baidu-site-verification
+  #   content:
+  # - name: msvalidate.01
+  #   content:
 
 # Beautify/Effect (美化/效果)
 # --------------------------------------
@@ -640,22 +640,22 @@ site_verification:
 
 theme_color:
   enable: true
-  main: "#425AEF"
-  dark_main: "#f2b94b"
-  paginator: "#425AEF"
+  main: "#5a56d6"
+  dark_main: "#6461f1"
+  paginator: "#6461f1"
   #   button_hover: "#FF7242"
-  text_selection: "#2128bd"
+  text_selection: "#6461f1"
   link_color: "var(--anzhiyu-fontcolor)"
   meta_color: "var(--anzhiyu-fontcolor)"
-  hr_color: "#4259ef23"
+  hr_color: "rgba(100, 97, 241, 0.22)"
   code_foreground: "#fff"
   code_background: "var(--anzhiyu-code-stress)"
-  toc_color: "#425AEF"
+  toc_color: "#6461f1"
   #   blockquote_padding_color: "#425AEF"
   #   blockquote_background_color: "#425AEF"
   scrollbar_color: "var(--anzhiyu-scrollbar)"
-  meta_theme_color_light: "#f7f9fe"
-  meta_theme_color_dark: "#18171d"
+  meta_theme_color_light: "#ffffff"
+  meta_theme_color_dark: "#0e0e13"
 
 # 移动端侧栏
 sidebar:
@@ -809,7 +809,7 @@ subtitle:
 
 # Loading Animation (加载动画)
 preloader:
-  enable: true
+  enable: false
   # source
   # 1. fullpage-loading
   # 2. pace (progress bar)
@@ -1013,14 +1013,14 @@ icons:
 # It may contain bugs and unstable, give feedback when you find the bugs.
 # https://github.com/MoOx/pjax
 pjax:
-  enable: true
+  enable: false
   exclude:
     # - xxxx
     # - xxxx
 
 # Inject the css and script (aplayer/meting)
 aplayerInject:
-  enable: true
+  enable: false
   per_page: true
 
 # Snackbar (Toast Notification 弹窗)
@@ -1046,11 +1046,11 @@ pangu:
 # Lazyload (图片懒加载)
 # https://github.com/verlok/vanilla-lazyload
 lazyload:
-  enable: true
+  enable: false
   field: site # site/post
   placeholder:
-  blur: true
-  progressive: true
+  blur: false
+  progressive: false
 
 # PWA
 # See https://github.com/JLHwung/hexo-offline
@@ -1172,7 +1172,7 @@ comment_barrage_config:
 # 左下角音乐配置项
 # https://github.com/metowolf/MetingJS
 nav_music:
-  enable: true
+  enable: false
   console_widescreen_music: false # 宽屏状态控制台显示音乐而不是标签 enable为true 控制台依然会显示
   id: 8152976493
   server: tencent
@@ -1228,15 +1228,15 @@ greetingBox:
 
 # 文章顶部ai摘要
 post_head_ai_description:
-  enable: true
+  enable: false
   gptName: AnZhiYu
   mode: local # 默认模式 可选值: tianli/local
   switchBtn: false # 可以配置是否显示切换按钮 以切换tianli/local
-  btnLink: https://afdian.net/item/886a79d4db6711eda42a52540025c377
+  btnLink: ""
   randomNum: 3 # 按钮最大的随机次数，也就是一篇文章最大随机出来几种
   basicWordCount: 1000 # 最低获取字符数, 最小1000, 最大1999
-  key: xxxx
-  Referer: https://xx.xx/
+  key: ""
+  Referer: ""
 
 # 快捷键配置
 shortcutKey:
@@ -1287,20 +1287,23 @@ dynamicEffect:
 # 插入代码到头部 </head> 之前 和 底部 </body> 之前
 inject:
   head:
-    # 默认深色：没有选过、或之前选的是"跟随系统"，一律落到深色（不再自适应）
-    - <script>var _mp=localStorage.getItem('theme-mode-pref');if(!_mp||_mp==='auto'){document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');localStorage.setItem('theme-mode-pref','dark')}</script>
+    # 默认深色：兼容 Anzhiyu saveToLocal JSON 格式，避免解析报错
+    - <script>(function(){try{var raw=localStorage.getItem('theme');if(raw==='dark'||raw==='light'){localStorage.setItem('theme',JSON.stringify({value:raw,expiry:Date.now()+172800000}));}var mp=localStorage.getItem('theme-mode-pref');if(!mp||mp==='auto'){document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme',JSON.stringify({value:'dark',expiry:Date.now()+172800000}));localStorage.setItem('theme-mode-pref','dark');}}catch(e){}})();</script>
     # 自定义css（仅首页大图高度；深色背景用主题原生 universe 星空）
     - <link rel="stylesheet" href="/css/custom.css?v=20261206b">
     # 后台生成的样式（双图 + 左上角标志）
     - <link rel="stylesheet" href="/css/admin-custom.css">
+    # 博客纯 Bug 修复与细节微调（100% 保留原版布局，不被后台覆写）
+    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261213v4">
 
   bottom:
-    - <script src="/js/visitor-track.js"></script>
     # 后台生成的左上角标志链接
     - <script src="/js/brand-link.js"></script>
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
     - <canvas id="universe"></canvas>
     - <script src="/js/universe.js?v=20261206b"></script>
+    # Corvod 博客微光交互与卡片跳转兜底
+    - <script src="/js/corvod-blog-enhance.js?v=20261213v2"></script>
 
 
 
@@ -1315,7 +1318,7 @@ CDN:
 
   # The CDN provider of third party scripts (第三方 js 的 cdn 配置)
   # option: elemecdn/jsdelivr/unpkg/cdnjs/onmicrosoft/cbd/anheyu/custom
-  third_party_provider: cbd
+  third_party_provider: jsdelivr
 
   # Add version number to CDN, true or false
   version: true

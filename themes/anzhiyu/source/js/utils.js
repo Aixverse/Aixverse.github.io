@@ -1304,14 +1304,19 @@ const anzhiyu = {
     if (!$categoryBar) return;
 
     if (urlinfo === "/") {
-      $categoryBar.querySelector("#首页").classList.add("select");
+      const $homeItem = $categoryBar.querySelector("#首页");
+      if ($homeItem) $homeItem.classList.add("select");
     } else {
       const pattern = /\/categories\/.*?\//;
       const patbool = pattern.test(urlinfo);
       if (!patbool) return;
 
       const nowCategorie = urlinfo.split("/")[2];
-      $categoryBar.querySelector(`#${nowCategorie}`).classList.add("select");
+      if (!nowCategorie) return;
+      const $catItem = (window.CSS && CSS.escape)
+        ? $categoryBar.querySelector(`#${CSS.escape(nowCategorie)}`)
+        : document.getElementById(nowCategorie);
+      if ($catItem) $catItem.classList.add("select");
     }
   },
   topCategoriesBarScroll: function () {

@@ -30,15 +30,17 @@
      这里直接把规则写进页面，保证任何缓存状态下都正常。 */
   var CSS = [
     '#site-title[data-tw="on"]{text-align:center;white-space:nowrap}',
-    '#site-title[data-tw="on"] .tw-box{position:relative;display:inline-block;vertical-align:top}',
+    '#site-title[data-tw="on"] .tw-box{position:relative;display:inline-block;vertical-align:top;max-width:100%}',
     '#site-title[data-tw="on"] .tw-ghost{visibility:hidden}',
     '#site-title[data-tw="on"] .tw-shown{position:absolute;left:0;top:0;white-space:nowrap}',
     '#site-title[data-tw="on"] .tw-caret{display:inline-block;width:2px;height:0.88em;margin-left:0.07em;background:currentColor;vertical-align:-0.08em;animation:tw-caret-blink 1s steps(1) infinite}',
     '@keyframes tw-caret-blink{0%,49%{opacity:1}50%,100%{opacity:0}}',
     '#site-title.tw-caret-fade .tw-caret{animation:none;opacity:0;transition:opacity 0.6s ease}',
     '@media screen and (max-width:768px){',
-    'html[data-theme="dark"] #page-header.spark-hero #site-title{font-size:clamp(0.9rem,4.4vw,1.7rem) !important}',
-    'html:not([data-theme="dark"]) #page-header.full_page #site-title{font-size:clamp(0.9rem,4.4vw,1.7rem) !important}',
+    '#site-title[data-tw="on"],#site-title[data-tw="on"] .tw-shown{white-space:normal !important;position:static !important}',
+    '#site-title[data-tw="on"] .tw-ghost{display:none !important}',
+    'html[data-theme="dark"] #page-header.spark-hero #site-title{font-size:clamp(1.25rem,5.5vw,1.8rem) !important}',
+    'html:not([data-theme="dark"]) #page-header.full_page #site-title{font-size:clamp(1.25rem,5.5vw,1.8rem) !important}',
     '}'
   ].join('');
 
@@ -63,6 +65,15 @@
     if (!header) return;
 
     ensureStyle();
+
+    // 手机端或减少动态效果时直接展示完整标题，避免初始清空导致首屏 H1 不可见或 nowrap 溢出
+    var isMobile = window.innerWidth <= 768;
+    if (reduced() || isMobile) {
+      h.setAttribute('aria-label', text);
+      h.textContent = text;
+      h.classList.add('tw-done');
+      return;
+    }
 
     h.setAttribute('data-tw', 'on');
     h.setAttribute('aria-label', text);
