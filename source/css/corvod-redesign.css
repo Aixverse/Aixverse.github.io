@@ -3,10 +3,19 @@
    独立文件，不会被后台覆盖。
    ========================================================================== */
 
-/* 1. 星空粒子沉底，不再飘在正文文字上方遮挡阅读 */
+/* 1. 星空粒子沉底，不再飘在正文文字上方遮挡阅读；深色首屏直接用纯深底迎合 spark-hero 粒子徽章，不闪红鸟居 */
 #universe,
 [data-theme="dark"] #universe {
   z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+[data-theme="dark"] #page-header.full_page {
+  background-image: none !important;
+  background-color: #0e0e13 !important;
+}
+
+.spark-hero-frame {
   pointer-events: none !important;
 }
 
@@ -76,10 +85,10 @@
   line-height: 1.85;
 }
 
-/* 8. 手机端首屏 H1 始终可见且不横向溢出 */
+/* 8. 手机端/小屏首屏 H1 始终可见；用 overflow-x: clip 避免桌面窄屏锁死鼠标滚轮 */
 @media screen and (max-width: 768px) {
-  html, body {
-    overflow-x: hidden;
+  body {
+    overflow-x: clip;
   }
 
   #page-header.full_page #site-title,
