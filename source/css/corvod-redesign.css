@@ -617,6 +617,30 @@
   background: #ffffff !important;
   padding: 4px !important;
 }
+@media screen and (max-width: 768px) {
+  .post-reward .reward-main {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(92vw, 380px) !important;
+    max-width: 92vw !important;
+    max-height: 84vh !important;
+    overflow-y: auto !important;
+    z-index: 9999 !important;
+    padding: 0 !important;
+  }
+  .post-reward .reward-main .reward-all {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 16px 14px !important;
+  }
+  .post-reward .reward-main .reward-all .reward-item img {
+    width: 118px !important;
+    height: 118px !important;
+  }
+}
 
 /* ==================== 左下角音乐胶囊：桌面 / iPad / 后台预览窗均可见 ==================== */
 @media screen and (min-width: 769px) {
