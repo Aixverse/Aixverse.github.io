@@ -59,14 +59,14 @@ items:
   - id: personalities
     selector: .author-content-item.personalities
     enable: true
-    bgColor: ''
+    bgColor: '#36355f'
     bgImage: ''
     imgOpacity: 60
   - id: myphoto
     selector: .author-content-item.myphoto
     enable: true
     bgColor: ''
-    bgImage: ''
+    bgImage: /img/202612/1797572559177-tdlw.jpg
     imgOpacity: 60
   - id: maxim
     selector: .author-content-item.maxim
