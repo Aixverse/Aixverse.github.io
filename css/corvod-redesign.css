@@ -515,3 +515,84 @@
   max-width: 100%;
   border-radius: 12px;
 }
+
+/* ==================== 关于我 · 赞赏名单 3 行双向紧凑无缝滚动 ==================== */
+#about-page #about-reward .reward-list-all.reward-marquee-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  margin: 14px 0 10px !important;
+  padding: 4px 0 !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+#about-page #about-reward .reward-marquee-row {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+}
+#about-page #about-reward .reward-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  will-change: transform;
+}
+#about-page #about-reward .reward-marquee-row.dir-rtl .reward-marquee-track {
+  animation: corvodMarqueeRTL 36s linear infinite;
+}
+#about-page #about-reward .reward-marquee-row.dir-ltr .reward-marquee-track {
+  animation: corvodMarqueeLTR 40s linear infinite;
+}
+#about-page #about-reward .reward-marquee-row:hover .reward-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes corvodMarqueeRTL {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes corvodMarqueeLTR {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+#about-page #about-reward .reward-marquee-wrap .reward-list-item {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: var(--anzhiyu-secondbg) !important;
+  border: 1px solid var(--anzhiyu-card-border) !important;
+  box-shadow: none !important;
+}
+#about-page #about-reward .reward-marquee-wrap .reward-list-item-name {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+}
+#about-page #about-reward .reward-marquee-wrap .reward-list-bottom-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+#about-page #about-reward .reward-marquee-wrap .reward-list-item-money {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 6px !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+#about-page #about-reward .reward-marquee-wrap .reward-list-item-money.is-gold {
+  background: var(--anzhiyu-yellow, #f5b942) !important;
+  color: #181410 !important;
+}
