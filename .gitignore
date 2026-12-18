@@ -18,3 +18,5 @@ themes/*/.git/
 _资料/
 管理后台/
 博客控制台.command
+stats-worker/.env.token
+stats-worker/.wrangler/

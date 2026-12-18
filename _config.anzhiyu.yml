@@ -1291,6 +1291,8 @@ inject:
     - <script src="/js/universe.js?v=20261206b"></script>
     # Corvod 博客微光交互与卡片跳转兜底
     - <script src="/js/corvod-blog-enhance.js?v=20261213v2"></script>
+    # Corvod 轻量访客记录（Cloudflare Worker + D1 · 支持 PJAX）
+    - <script src="/js/corvod-stats.js?v=20261218v1" defer></script>
 
 
 
