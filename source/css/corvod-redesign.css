@@ -881,6 +881,11 @@
 
 /* ==================== 手机端文章封面图完整显示（不裁切上下边缘） ==================== */
 @media screen and (max-width: 679px) {
+  html[data-theme] body #recent-posts > .recent-post-item {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-bottom: 14px !important;
+  }
   html[data-theme] body #recent-posts > .recent-post-item > .post_cover {
     height: auto !important;
     min-height: 0 !important;
