@@ -238,11 +238,18 @@ if site.data.about
             span.author-content-item-title=music_title
             .content-bottom
               .tips=_p('about.enjoy_music_with', aboutName)
-            .banner-button-group
-              a.banner-button(onclick=`pjax.loadUrl("${music_link}")`)
-                i.anzhiyufont.anzhiyu-icon-arrow-circle-right
-                |  
-                span.banner-button-text=_p('about.more_recommend')
+            if music_link && String(music_link).trim()
+              .banner-button-group
+                if /^https?:\/\//i.test(String(music_link).trim())
+                  a.banner-button(href=String(music_link).trim() target="_blank" rel="noopener nofollow")
+                    i.anzhiyufont.anzhiyu-icon-arrow-circle-right
+                    |  
+                    span.banner-button-text=_p('about.more_recommend')
+                else
+                  a.banner-button(onclick=`pjax.loadUrl("${music_link}")`)
+                    i.anzhiyufont.anzhiyu-icon-arrow-circle-right
+                    |  
+                    span.banner-button-text=_p('about.more_recommend')
 
       //- ===== 自定义卡片（后台「关于我 → 自定义卡片」驱动）=====
       if site.data.aboutCards && site.data.aboutCards.cards && site.data.aboutCards.cards.length
