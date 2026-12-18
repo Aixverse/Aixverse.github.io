@@ -170,7 +170,10 @@ if site.data.about
           .title2(style=`color:${personality_type_color ? personality_type_color : "#ac899c"}`)= personality_type
           .post-tips
             if typeof persFooter === 'string'
-              = persFooter
+              if persFooter.trim() && name_url
+                a(href=name_url target="_blank" rel="noopener nofollow")= persFooter
+              else
+                = persFooter
             else
               - const learnMoreText = _p('about.learn_more_at', '<a href="https://www.16personalities.com/" target="_blank" rel="noopener nofollow">16personalities</a>', '<a target="_blank" rel="noopener external nofollow" href="' + name_url + '">' + author_name + '</a>')
               != learnMoreText
