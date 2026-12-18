@@ -1,3 +1,5 @@
+- const hasLocalNavMusic = theme.nav_music && Array.isArray(theme.nav_music.local_list) && theme.nav_music.local_list.some(s => s && s.url)
 link(rel='stylesheet' href=url_for(theme.asset.aplayer_css) media="print" onload="this.media='all'")
 script(src=url_for(theme.asset.aplayer_js))
-script(src=url_for(theme.asset.meting_js))
+if !hasLocalNavMusic
+  script(src=url_for(theme.asset.meting_js))

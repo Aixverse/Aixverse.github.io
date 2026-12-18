@@ -596,3 +596,34 @@
   background: var(--anzhiyu-yellow, #f5b942) !important;
   color: #181410 !important;
 }
+
+/* ==================== 打赏弹窗多渠道（3+ 收款码）自适应与完整显示 ==================== */
+.post-reward .reward-main {
+  width: max-content !important;
+  max-width: min(94vw, 560px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+.post-reward .reward-main .reward-all .reward-group,
+#console .console-card-group-reward .reward-all {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 12px !important;
+}
+.post-reward .reward-main .reward-all .reward-item img,
+#console .console-card-group-reward .reward-all .reward-item img {
+  object-fit: contain !important;
+  background: #ffffff !important;
+  padding: 4px !important;
+}
+
+/* ==================== 左下角音乐胶囊：桌面 / iPad / 后台预览窗均可见 ==================== */
+@media screen and (min-width: 769px) {
+  #nav-music {
+    display: flex !important;
+    bottom: 20px !important;
+    left: 20px !important;
+    z-index: 99 !important;
+  }
+}

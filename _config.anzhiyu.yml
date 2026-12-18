@@ -247,15 +247,15 @@ reward:
   button_text: 打赏作者 # 打赏按钮文字，后台「文章标记」可改
   thanks_text: 感谢你赐予我前进的力量 # 打赏弹层标题
   QR_code:
-    - img: /img/reward/wechat.png
-      link:
+    - img: /img/202612/1797579619958-sv5a.jpg
+      link: null
       text: 微信
-    - img: /img/reward/alipay.png
-      link:
+    - img: /img/202612/1797579631369-6eea.jpg
+      link: null
       text: 支付宝
-
-# Post edit
-# Easily browse and edit blog source code online.
+    - img: /img/202612/1797579654492-7rho.jpg
+      link: ''
+      text: BEP20/USDT
 post_edit: # 目前仅可选择一个平台在线编辑
   enable: false
   # github: https://github.com/user-name/repo-name/edit/branch-name/subdirectory-name/
@@ -992,7 +992,7 @@ pjax:
 
 # Inject the css and script (aplayer/meting)
 aplayerInject:
-  enable: false
+  enable: true
   per_page: true
 
 # Snackbar (Toast Notification 弹窗)
@@ -1144,12 +1144,29 @@ comment_barrage_config:
 # 左下角音乐配置项
 # https://github.com/metowolf/MetingJS
 nav_music:
-  enable: false
+  enable: true
   console_widescreen_music: false # 宽屏状态控制台显示音乐而不是标签 enable为true 控制台依然会显示
   id: 8152976493
   server: tencent
   volume: 0.7 # 默认音量
   all_playlist: https://y.qq.com/n/ryqq/playlist/8802438608
+  local_list:
+    - name: Radio (Dum-Dum)
+      artist: 宋雨琦
+      url: /music/radio-dum-dum.mp3
+      cover: /img/202612/1797569581187-t6u2.jpg
+    - name: 租购（Live）
+      artist: 薛之谦
+      url: /music/zugou-live.mp3
+      cover: /img/202612/1797569581187-t6u2.jpg
+    - name: RUDE!
+      artist: Hearts2Hearts
+      url: /music/rude.mp3
+      cover: /img/202612/1797569581187-t6u2.jpg
+    - name: 十二月的奇迹
+      artist: EXO
+      url: /music/miracles-in-december.mp3
+      cover: /img/202612/1797569581187-t6u2.jpg
 
 # 路径为 /music 的音乐页面默认加载的歌单 1. nav_music 2. custom
 music_page_default: nav_music
@@ -1266,7 +1283,7 @@ inject:
     # 后台生成的样式（双图 + 左上角标志）
     - <link rel="stylesheet" href="/css/admin-custom.css">
     # 博客纯 Bug 修复与细节微调（100% 保留原版布局，不被后台覆写）
-    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261218v2">
+    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261218v4">
 
   bottom:
     # 后台生成的左上角标志链接
