@@ -131,7 +131,7 @@ export default {
       const todayStart = Date.UTC(utc8Now.getUTCFullYear(), utc8Now.getUTCMonth(), utc8Now.getUTCDate()) - 8 * 3600 * 1000;
 
       if (pathname === '/api/overview' && req.method === 'GET') {
-        const [todayRow, totalRow, rangeRow, topPages, refs, devices, locs] = await Promise.all([
+        const [todayRow, totalRow, rangeRow, topPages, refs, devices, locs, mapRows] = await Promise.all([
           env.DB.prepare('SELECT COUNT(*) as pv, COUNT(DISTINCT visitor_id) as uv FROM visits WHERE ts >= ?').bind(todayStart).first(),
           env.DB.prepare('SELECT COUNT(*) as pv, COUNT(DISTINCT visitor_id) as uv FROM visits').first(),
           env.DB.prepare('SELECT COUNT(*) as pv, COUNT(DISTINCT visitor_id) as uv, AVG(duration_sec) as avg_dur, AVG(scroll_depth) as avg_scroll, SUM(is_new) as new_v FROM visits WHERE ts >= ?').bind(since).first(),
@@ -139,6 +139,7 @@ export default {
           env.DB.prepare('SELECT referrer_host as source, COUNT(*) as cnt FROM visits WHERE ts >= ? GROUP BY referrer_host ORDER BY cnt DESC LIMIT 8').bind(since).all(),
           env.DB.prepare('SELECT device, COUNT(*) as cnt FROM visits WHERE ts >= ? GROUP BY device ORDER BY cnt DESC').bind(since).all(),
           env.DB.prepare("SELECT CASE WHEN city != '' THEN city WHEN region != '' THEN region WHEN country != '' THEN country ELSE '未知' END as loc, country, COUNT(*) as cnt FROM visits WHERE ts >= ? GROUP BY loc, country ORDER BY cnt DESC LIMIT 8").bind(since).all(),
+          env.DB.prepare('SELECT country, region, COUNT(*) as pv, COUNT(DISTINCT visitor_id) as uv FROM visits WHERE ts >= ? GROUP BY country, region').bind(since).all(),
         ]);
 
         return json({
@@ -158,6 +159,7 @@ export default {
           referrers: refs.results || [],
           devices: devices.results || [],
           locations: locs.results || [],
+          mapRegions: mapRows.results || [],
         });
       }
 
