@@ -363,7 +363,7 @@ waline:
 twikoo:
   envId: https://twikoo.corvod.com
   region:
-  visitor: false
+  visitor: true
   option:
 
 # Artalk
@@ -985,7 +985,7 @@ icons:
 # It may contain bugs and unstable, give feedback when you find the bugs.
 # https://github.com/MoOx/pjax
 pjax:
-  enable: false
+  enable: true
   exclude:
     # - xxxx
     # - xxxx
