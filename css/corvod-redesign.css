@@ -627,3 +627,21 @@
     z-index: 99 !important;
   }
 }
+
+/* ==================== 全站卡片文案保留换行（Enter 另起一行立即生效） ==================== */
+.card-info .author-info__description,
+.card-info .author-info__desc,
+.card-announcement .announcement_content,
+#home_top .bannerText,
+#home_top .title,
+#page-header #site-subtitle,
+#about-page .author-content-item-title,
+#about-page .author-content-item-tips,
+#about-page .content-bottom .tips,
+#about-page .custom-card-body,
+#about-page .title2,
+#about-page .reward-list-tips,
+#about-page .content-bottom .icon-group,
+#footer .footer_custom_text {
+  white-space: pre-line;
+}
