@@ -83,10 +83,77 @@
     music_title: 听着歌写代码
     music_link: /music/
     music_bg: /img/202612/1797576488413-wgdz.jpg
+  reward_update_time: '2026-12-18'
   reward_list:
     - name: 感谢“热心读者”支持
       amount: 10
       datatime: '2026-12-18 06:56:42'
     - name: 感谢“六六”支持
       amount: 100
-      datatime: '2026-01-01 00:00:00'
+      datatime: '2026-12-17 20:10:00'
+    - name: 感谢“陈默”支持
+      amount: 50
+      datatime: '2026-12-16 14:22:00'
+    - name: 感谢“Alex”支持
+      amount: 66
+      datatime: '2026-12-15 09:30:00'
+    - name: 感谢“林深见鹿”支持
+      amount: 20
+      datatime: '2026-12-12 18:45:00'
+    - name: 感谢“Kaito”支持
+      amount: 88
+      datatime: '2026-12-10 21:15:00'
+    - name: 感谢“阿杰”支持
+      amount: 10
+      datatime: '2026-12-08 11:05:00'
+    - name: 感谢“老周”支持
+      amount: 50
+      datatime: '2026-12-05 16:40:00'
+    - name: 感谢“SatoshiFans”支持
+      amount: 30
+      datatime: '2026-12-02 22:18:00'
+    - name: 感谢“清风徐来”支持
+      amount: 15
+      datatime: '2026-11-28 13:50:00'
+    - name: 感谢“小北”支持
+      amount: 20
+      datatime: '2026-11-24 19:20:00'
+    - name: 感谢“Nova”支持
+      amount: 100
+      datatime: '2026-11-20 10:12:00'
+    - name: 感谢“一叶知秋”支持
+      amount: 25
+      datatime: '2026-11-15 15:33:00'
+    - name: 感谢“大宇”支持
+      amount: 50
+      datatime: '2026-11-11 08:45:00'
+    - name: 感谢“Momo”支持
+      amount: 10
+      datatime: '2026-11-06 17:08:00'
+    - name: 感谢“链上行者”支持
+      amount: 88
+      datatime: '2026-10-29 20:55:00'
+    - name: 感谢“安宁”支持
+      amount: 20
+      datatime: '2026-10-22 12:30:00'
+    - name: 感谢“Leo”支持
+      amount: 66
+      datatime: '2026-10-18 09:15:00'
+    - name: 感谢“星河”支持
+      amount: 30
+      datatime: '2026-10-12 23:04:00'
+    - name: 感谢“云端漫步”支持
+      amount: 18
+      datatime: '2026-10-05 14:40:00'
+    - name: 感谢“阿哲”支持
+      amount: 50
+      datatime: '2026-09-26 19:12:00'
+    - name: 感谢“Ethan”支持
+      amount: 20
+      datatime: '2026-09-18 11:28:00'
+    - name: 感谢“明月松间”支持
+      amount: 38
+      datatime: '2026-09-09 16:05:00'
+    - name: 感谢“Crypto小王”支持
+      amount: 66
+      datatime: '2026-08-30 21:42:00'

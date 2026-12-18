@@ -277,27 +277,33 @@ if site.data.about
             != page.content
         
       - let rawData = item.reward_list
-      if rawData
-        - let sortedByDate = rawData.slice().sort((a, b) => new Date(b.datatime) - new Date(a.datatime));
+      if rawData && rawData.length
+        - let sortedByDate = rawData.slice().sort((a, b) => new Date(b.datatime || 0) - new Date(a.datatime || 0));
+        - let latestDateStr = item.reward_update_time || String((sortedByDate[0] && sortedByDate[0].datatime) || '2026-12-18').slice(0, 10);
+        - let rwRows = [[], [], []];
+        - rawData.forEach((rw, idx) => rwRows[idx % 3].push(rw));
         .author-content
           .author-content-item.single.reward#about-reward
             .author-content-item-tips=_p('about.thanks')
             span.author-content-item-title=_p('about.reward_list')
             .author-content-item-description=_p('about.reward_thanks')
-              .reward-list-all
-                - let reward_list_amount = item.reward_list.sort((a,b)=>b.amount -  a.amount)
-                each item, index in reward_list_amount
-                  .reward-list-item
-                    .reward-list-item-name=item.name
-                    .reward-list-bottom-group
-                      if item.amount >= 50
-                        .reward-list-item-money(style='background:var(--anzhiyu-yellow)')=`¥${item.amount}`
-                      else 
-                        .reward-list-item-money=`¥${item.amount + (item.suffix ? item.suffix : "")}`
-                      .datatime.reward-list-item-time(datatime=item.datatime)=new Date(item.datatime).toISOString().slice(0, -14)
+              .reward-list-all.reward-marquee-wrap
+                each rowItems, rowIdx in rwRows
+                  if rowItems.length
+                    .reward-marquee-row(class=rowIdx === 1 ? 'dir-ltr' : 'dir-rtl')
+                      .reward-marquee-track
+                        each copyIdx in [0, 1]
+                          each rw in rowItems
+                            .reward-list-item
+                              .reward-list-item-name=rw.name
+                              .reward-list-bottom-group
+                                if rw.amount >= 50
+                                  .reward-list-item-money.is-gold=`¥${rw.amount}`
+                                else
+                                  .reward-list-item-money=`¥${rw.amount + (rw.suffix ? rw.suffix : "")}`
               .reward-list-updateDate
                 =_p('about.last_update')
-                time.datatime.reward-list-updateDate-time(datatime=sortedByDate[0].datatime)=new Date(sortedByDate[0].datatime).toISOString().slice(0, -14)
+                time.datatime.reward-list-updateDate-time(datatime=latestDateStr)=latestDateStr
             .about-reward
               #con
               #TA-con(onclick="anzhiyu.rewardShowConsole()")
