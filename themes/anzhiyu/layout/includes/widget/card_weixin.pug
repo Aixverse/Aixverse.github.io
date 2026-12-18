@@ -1,8 +1,77 @@
-- let faceImg = theme.aside.card_weixin.face
-- let backFaceImg = theme.aside.card_weixin.backFace
-if theme.aside.card_weixin.enable
-  .card-widget.anzhiyu-right-widget#card-wechat(onclick="window.open('/')")
-    #flip-wrapper
-      #flip-content
-        .face(style=`background: url(${faceImg}) center center / 100% no-repeat`)
-        .back.face(style=`background: url(${backFaceImg}) center center / 100% no-repeat`)
+- let wxCfg = theme.aside.card_weixin || {}
+- let faceImg = wxCfg.face || '/img/weixin-qr.png'
+- let wxTitle = wxCfg.title || '点击关注公众号'
+- let wxSub = wxCfg.subtitle || '🌸 点击展开 3D 樱花树'
+- let treeUrl = wxCfg.tree_url || ''
+if wxCfg.enable
+  .card-widget.anzhiyu-right-widget#card-wechat.corvod-wx-card(data-tree-url=treeUrl)
+    .wx-card-front
+      .wx-card-copy
+        .wx-card-title= wxTitle
+        .wx-card-sub= wxSub
+      .wx-card-qr
+        img(src=url_for(faceImg) alt="公众号二维码" loading="lazy")
+    if treeUrl
+      .wx-card-tree(hidden)
+        .wx-tree-loading 🌸 正在绽放 3D 樱花树...
+        .wx-tree-stage
+        button.wx-tree-close(type="button" aria-label="收起 3D 樱花树") 收起 ✕
+  script(data-pjax).
+    (function () {
+      var card = document.getElementById('card-wechat');
+      if (!card || card.dataset.wxInit === '1') return;
+      card.dataset.wxInit = '1';
+      var front = card.querySelector('.wx-card-front');
+      var treeBox = card.querySelector('.wx-card-tree');
+      var stage = card.querySelector('.wx-tree-stage');
+      var loading = card.querySelector('.wx-tree-loading');
+      var closeBtn = card.querySelector('.wx-tree-close');
+      if (!treeBox || !stage) return;
+
+      function openTree() {
+        var url = (card.dataset.treeUrl || '').trim();
+        if (!url) return;
+        card.classList.add('is-tree-open');
+        treeBox.hidden = false;
+        if (front) front.hidden = true;
+        if (loading) loading.style.display = 'flex';
+        stage.innerHTML = '';
+        var boxW = card.clientWidth || 260;
+        var vW = 440;
+        var vH = 620;
+        var scale = boxW / vW;
+        var boxH = Math.round(vH * scale);
+        card.style.setProperty('height', boxH + 'px', 'important');
+        treeBox.style.height = boxH + 'px';
+        var ifr = document.createElement('iframe');
+        ifr.src = url;
+        ifr.title = '3D 樱花树公众号二维码';
+        ifr.allow = 'accelerometer; gyroscope; fullscreen';
+        ifr.referrerPolicy = 'no-referrer';
+        ifr.style.width = vW + 'px';
+        ifr.style.height = vH + 'px';
+        ifr.style.transform = 'scale(' + scale + ')';
+        ifr.style.transformOrigin = '0 0';
+        ifr.onload = function () {
+          if (loading) loading.style.display = 'none';
+        };
+        stage.appendChild(ifr);
+      }
+
+      function closeTree(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        card.classList.remove('is-tree-open');
+        card.style.removeProperty('height');
+        treeBox.hidden = true;
+        if (front) front.hidden = false;
+        stage.innerHTML = '';
+      }
+
+      if (front) {
+        front.addEventListener('click', function () {
+          if (document.body.classList.contains('os-edit-on') && window.getSelection && String(window.getSelection()).length) return;
+          openTree();
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeTree);
+    })();
