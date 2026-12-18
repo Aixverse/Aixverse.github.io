@@ -654,17 +654,23 @@
     max-width: 104px !important;
   }
   /* 关于页「为TA充电」中控台打赏弹窗：手机端紧凑居中 + 三码并列 + 四边完整 */
+  #console.reward-show {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
   #console.reward-show .console-card-group-reward {
-    position: fixed !important;
-    left: 50% !important;
-    top: 50% !important;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
     right: auto !important;
     bottom: auto !important;
-    transform: translate(-50%, -50%) !important;
+    transform: none !important;
     width: min(92vw, 380px) !important;
     max-width: 92vw !important;
     height: auto !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     box-sizing: border-box !important;
     z-index: 10002 !important;
   }
@@ -728,4 +734,14 @@
 #about-page .content-bottom .icon-group,
 #footer .footer_custom_text {
   white-space: pre-line;
+}
+
+/* ==================== 隐藏 Twikoo 空评论占位（“没有评论” + 多余留白） ==================== */
+#twikoo .tk-comments-no {
+  display: none !important;
+}
+#twikoo .tk-comments-container:has(.tk-comments-no) {
+  min-height: 0 !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
 }
