@@ -3,8 +3,10 @@ if site.data.cardControls && site.data.cardControls.items
   - let ctrlCss = ''
   - site.data.cardControls.items.forEach(function(ctl){
     - if (ctl.enable === false && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{display:none!important;}\n'
-    - if (ctl.enable !== false && ctl.bgColor && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{background:' + ctl.bgColor + '!important;}\n'
-    - if (ctl.enable !== false && ctl.bgImage && ctl.selector) { let ov = ctl.imgOpacity != null ? (1 - Number(ctl.imgOpacity)/100).toFixed(2) : '0.5'; ctrlCss += '#about-page ' + ctl.selector + '{background-image:linear-gradient(rgba(0,0,0,' + ov + '),rgba(0,0,0,' + ov + ')),url(' + ctl.bgImage + ')!important;background-size:cover!important;background-position:center!important;}\n'; }
+    - if (ctl.enable !== false && ctl.bgColor === 'transparent' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{background:transparent!important;box-shadow:none!important;}#about-page ' + ctl.selector + '::after{display:none!important;}\n'
+    - if (ctl.enable !== false && ctl.bgColor && ctl.bgColor !== 'transparent' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{background:' + ctl.bgColor + '!important;}#about-page ' + ctl.selector + '::after{display:none!important;}\n'
+    - if (ctl.enable !== false && ctl.bgImage && ctl.selector) { var ov = ctl.imgOpacity != null ? (1 - Number(ctl.imgOpacity)/100).toFixed(2) : '0'; var bgLayer = Number(ov) > 0 ? 'linear-gradient(rgba(0,0,0,' + ov + '),rgba(0,0,0,' + ov + ')),url(' + ctl.bgImage + ')' : 'url(' + ctl.bgImage + ')'; var px1 = ctl.imgPosX != null ? Number(ctl.imgPosX) : 50; var py1 = ctl.imgPosY != null ? Number(ctl.imgPosY) : 50; ctrlCss += '#about-page ' + ctl.selector + '{background-image:' + bgLayer + '!important;background-size:cover!important;background-position:' + px1 + '% ' + py1 + '%!important;}#about-page ' + ctl.selector + '::after{display:none!important;}\n'; }
+    - if (ctl.enable !== false && (ctl.imgPosX != null || ctl.imgPosY != null) && ctl.selector) { var px2 = ctl.imgPosX != null ? Number(ctl.imgPosX) : 50; var py2 = ctl.imgPosY != null ? Number(ctl.imgPosY) : 50; ctrlCss += '#about-page ' + ctl.selector + '{background-position:' + px2 + '% ' + py2 + '%!important;}#about-page ' + ctl.selector + ' img{object-position:' + px2 + '% ' + py2 + '%!important;}\n'; }
     - if (ctl.order != null && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{order:' + Number(ctl.order) + '!important;}\n'
     - if (ctl.width === 'full' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:100%!important;flex:0 0 100%!important;}\n'
     - if (ctl.width === 'w67' && ctl.selector) ctrlCss += '#about-page ' + ctl.selector + '{width:calc(66.666% - 0.33rem)!important;flex:0 0 calc(66.666% - 0.33rem)!important;}\n'
@@ -139,11 +141,12 @@ if site.data.about
             [data-theme='dark'] .author-content-item.map {
               background-image: url(#{mapBackgroundDark});
             }
-          .author-content-item.map.single
+          .author-content-item.map.single(data-location=item.map.StrengthenTitle data-lat=item.map.lat || '' data-lng=item.map.lng || '' data-zoom=item.map.zoom || '')
             - let mapTitle = item.map.title
             - let mapStrengthenTitle = item.map.StrengthenTitle
             span.map-title=mapTitle
               b=mapStrengthenTitle
+          script(src=url_for('/js/about-map.js'))
           .author-content-item.selfInfo.single
             - let { selfInfoTips1, selfInfoContentYear, selfInfoTips2, selfInfoContent2, selfInfoTips3, selfInfoContent3 } = item.selfInfo
             div
@@ -161,13 +164,16 @@ if site.data.about
       
       .author-content
         .author-content-item.personalities
-          - let {author_name, personality_type, photo_url, personality_img, name_url, personality_type_color} = item.personalities
-          .author-content-item-tips=_p('about.personality')
+          - let {author_name, personality_type, photo_url, personality_img, name_url, personality_type_color, tips: persTips, footer_text: persFooter} = item.personalities
+          .author-content-item-tips= persTips || _p('about.personality')
           span.author-content-item-title= author_name
           .title2(style=`color:${personality_type_color ? personality_type_color : "#ac899c"}`)= personality_type
           .post-tips
-            - const learnMoreText = _p('about.learn_more_at', '<a href="https://www.16personalities.com/" target="_blank" rel="noopener nofollow">16personalities</a>', '<a target="_blank" rel="noopener external nofollow" href="' + name_url + '">' + author_name + '</a>')
-            != learnMoreText
+            if typeof persFooter === 'string'
+              = persFooter
+            else
+              - const learnMoreText = _p('about.learn_more_at', '<a href="https://www.16personalities.com/" target="_blank" rel="noopener nofollow">16personalities</a>', '<a target="_blank" rel="noopener external nofollow" href="' + name_url + '">' + author_name + '</a>')
+              != learnMoreText
           .image
             img.no-lightbox(src=url_for(personality_img), alt=_p('about.personality_img_alt'))
         .author-content-item.myphoto

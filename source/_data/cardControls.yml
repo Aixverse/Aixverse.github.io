@@ -59,7 +59,7 @@ items:
   - id: personalities
     selector: .author-content-item.personalities
     enable: true
-    bgColor: '#36355f'
+    bgColor: '#2b1e38'
     bgImage: ''
     imgOpacity: 60
   - id: myphoto
@@ -68,6 +68,8 @@ items:
     bgColor: ''
     bgImage: /img/202612/1797572559177-tdlw.jpg
     imgOpacity: 60
+    imgPosX: 50
+    imgPosY: 59
   - id: maxim
     selector: .author-content-item.maxim
     enable: true
@@ -90,20 +92,22 @@ items:
     selector: .author-content-item.comic-content
     enable: true
     bgColor: ''
-    bgImage: ''
+    bgImage: /img/202612/1797573482379-6xd3.gif
     imgOpacity: 60
   - id: like
     selector: .author-content-item.like-technology
     enable: true
-    bgColor: ''
-    bgImage: ''
+    bgColor: linear-gradient(135deg,#5a56d6,#3b82f6)
+    bgImage: /img/202612/1797576119460-cq2q.webp
     imgOpacity: 60
+    minHeight: 300
   - id: music
     selector: .author-content-item.like-music
     enable: true
     bgColor: ''
     bgImage: ''
     imgOpacity: 60
+    minHeight: 300
   - id: reward
     selector: .author-content-item.reward
     enable: true

@@ -40,7 +40,8 @@
     background: /img/bg/home_bg.jpg
     backgroundDark: /img/bg/home_bg.jpg
     title: 现在位于
-    StrengthenTitle: 中国
+    StrengthenTitle: 郑州
+    zoom: '4'
   selfInfo:
     selfInfoTips1: 出生于
     selfInfoContentYear: 1995
@@ -74,15 +75,18 @@
     comic_list: []
   like:
     like_tips: 喜欢
-    like_title: 热爱技术与设计
-    like_bottom: 用代码实现想法，用设计表达态度
-    like_bg: /img/covers/cover1.jpg
+    like_title: 热爱 AI 与加密
+    like_bottom: 用 AI 实现想法，用加密实现梦想
+    like_bg: /img/202612/1797576095666-udhx.webp
   music:
     music_tips: 音乐
     music_title: 听着歌写代码
     music_link: /music/
-    music_bg: /img/covers/cover2.jpg
+    music_bg: /img/202612/1797576488413-wgdz.jpg
   reward_list:
-    - name: 感谢支持
-      amount: 1
+    - name: 感谢“热心读者”支持
+      amount: 10
+      datatime: '2026-12-18 06:56:42'
+    - name: 感谢“六六”支持
+      amount: 100
       datatime: '2026-01-01 00:00:00'
