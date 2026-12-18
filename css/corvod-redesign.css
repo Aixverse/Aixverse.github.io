@@ -878,3 +878,22 @@
   background: rgba(235, 110, 158, 0.85);
   border-color: rgba(255, 200, 220, 0.6);
 }
+
+/* ==================== 手机端文章封面图完整显示（不裁切上下边缘） ==================== */
+@media screen and (max-width: 679px) {
+  html[data-theme] body #recent-posts > .recent-post-item > .post_cover {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  html[data-theme] body #recent-posts > .recent-post-item > .post_cover > a {
+    display: block !important;
+    height: auto !important;
+  }
+  html[data-theme] body #recent-posts > .recent-post-item > .post_cover img.post_bg {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+}
