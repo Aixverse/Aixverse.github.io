@@ -1286,7 +1286,7 @@ inject:
     # 后台生成的样式（双图 + 左上角标志）
     - <link rel="stylesheet" href="/css/admin-custom.css">
     # 博客纯 Bug 修复与细节微调（100% 保留原版布局，不被后台覆写）
-    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261218v11">
+    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261218v12">
 
   bottom:
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
