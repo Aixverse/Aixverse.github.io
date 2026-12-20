@@ -902,3 +902,22 @@
     display: block !important;
   }
 }
+
+/* ==================== 博客顶部 Corvod 品牌 Logo（深浅双主题自适应） ==================== */
+#nav #site-name .corvod-blog-brand {
+  display: inline-flex;
+  align-items: center;
+  height: 35px;
+}
+#nav #site-name .corvod-blog-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+  color: var(--anzhiyu-fontcolor, #f5f5f7);
+}
+#nav #site-name .site-heart svg {
+  width: 22px;
+  height: 22px;
+  fill: none !important;
+  color: var(--anzhiyu-fontcolor, #f5f5f7);
+}

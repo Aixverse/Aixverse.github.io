@@ -122,7 +122,7 @@ katex:
 # --------------------------------------
 
 # Favicon（网站图标）
-favicon: /favicon.ico
+favicon: /favicon.svg
 
 # Avatar (头像)
 avatar:
@@ -458,34 +458,10 @@ footer:
       #   shields: https://npm.elemecdn.com/anzhiyu-blog@2.2.0/img/badge/Copyright-BY-NC-SA.svg
       #   message: 本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可
   socialBar:
-    enable: false
-    centerImg:
-    left:
-      # - title: email
-      #   link: mailto:anzhiyu-c@qq.com
-      #   icon: anzhiyu-icon-envelope
-      # - title: 微博
-      #   link: https://weibo.com/u/6378063631
-      #   icon: anzhiyu-icon-weibo
-      # - title: facebook
-      #   link: https://www.facebook.com/profile.php?id=100092208016287&sk=about
-      #   icon: anzhiyu-icon-facebook1
-      # - title: RSS
-      #   link: atom.xml
-      #   icon: anzhiyu-icon-rss
-    right:
-      # - title: Github
-      #   link: https://github.com/anzhiyu-c
-      #   icon: anzhiyu-icon-github
-      # - title: Bilibili
-      #   link: https://space.bilibili.com/372204786
-      #   icon: anzhiyu-icon-bilibili
-      # - title: 抖音
-      #   link: https://v.douyin.com/DwCpMEy/
-      #   icon: anzhiyu-icon-tiktok
-      # - title: CC
-      #   link: /copyright
-      #   icon: anzhiyu-icon-copyright-line
+    enable: true
+    centerImg: null
+    left: []
+    right: []
   list:
     enable: true
     randomFriends: 0
@@ -523,41 +499,22 @@ footer:
       #       link: /copyright/
   footerBar:
     enable: true
-    authorLink: /
+    authorLink: https://t.me/Jackson_Chenyi
     cc:
       enable: false
       link: /copyright
-    linkList: [] # 底部右侧链接，后续在后台自定义
-      # - link: https://image.anheyu.com
-      #   text: 图床
-      # - link: https://beian.miit.gov.cn/
-      #   text: 湘ICP备-xxxxxxx号
+    linkList:
+      - text: Corvod
+        link: https://corvod.com
     subTitle:
       enable: false
-      # Typewriter Effect (打字效果)
       effect: true
-      # Effect Speed Options (打字效果速度参数)
-      startDelay: 300 # time before typing starts in milliseconds
-      typeSpeed: 150 # type speed in milliseconds
-      backSpeed: 50 # backspacing speed in milliseconds
-      # loop (循环打字)
+      startDelay: 300
+      typeSpeed: 150
+      backSpeed: 50
       loop: true
-      # source 调用第三方服务
-      # source: false 关闭调用
-      # source: 1  调用一言网的一句话（简体） https://hitokoto.cn/
-      # source: 2  调用一句网（简体） http://yijuzhan.com/
-      # source: 3  调用今日诗词（简体） https://www.jinrishici.com/
-      # subtitle 会先显示 source , 再显示 sub 的内容
       source: 1
-      # 如果关闭打字效果，subtitle 只会显示 sub 的第一行文字
-      sub:
-        # - 生活明朗&#44; 万物可爱&#44; 人间值得&#44; 未来可期.
-
-# Analysis
-# --------------------------------------
-
-# Baidu Analytics
-# https://tongji.baidu.com/web/welcome/login
+      sub: null
 baidu_analytics:
 
 # Google Analytics
@@ -789,7 +746,7 @@ preloader:
   source: 3
   # pace theme (see https://codebyzach.github.io/pace/)
   pace_css_url:
-  avatar: /img/202611/1795903449236-prqs.png
+  avatar: /favicon.svg
 
 # aside (侧边栏)
 # --------------------------------------
@@ -1286,7 +1243,7 @@ inject:
     # 后台生成的样式（双图 + 左上角标志）
     - <link rel="stylesheet" href="/css/admin-custom.css">
     # 博客纯 Bug 修复与细节微调（100% 保留原版布局，不被后台覆写）
-    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261218v13">
+    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261220v1">
 
   bottom:
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
