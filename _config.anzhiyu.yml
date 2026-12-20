@@ -14,10 +14,10 @@ nav:
       item:
         - name: 主站
           link: https://corvod.com
-          icon: /img/202612/1797578093060-99jw.svg
+          icon: /img/siteicon/app-corvod.svg
         - name: 导航
           link: https://daohang.corvod.com
-          icon: /img/202612/1797577670600-jqi3.svg
+          icon: /img/siteicon/app-nav.svg
     - title: 交互
       item:
         - name: 圣诞树
