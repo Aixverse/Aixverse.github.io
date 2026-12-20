@@ -122,7 +122,7 @@ katex:
 # --------------------------------------
 
 # Favicon（网站图标）
-favicon: /favicon.svg
+favicon: /favicon.svg?v=nf2
 
 # Avatar (头像)
 avatar:
@@ -992,11 +992,11 @@ pwa:
   startup_image_enable: true
   manifest: /manifest.json
   theme_color: var(--anzhiyu-main)
-  mask_icon: /img/siteicon/apple-icon-180.png
-  apple_touch_icon: /img/siteicon/apple-icon-180.png
-  bookmark_icon: /img/siteicon/apple-icon-180.png
-  favicon_32_32: /img/siteicon/32.png
-  favicon_16_16: /img/siteicon/16.png
+  mask_icon: /img/siteicon/apple-icon-180.png?v=nf2
+  apple_touch_icon: /img/siteicon/apple-icon-180.png?v=nf2
+  bookmark_icon: /img/siteicon/apple-icon-180.png?v=nf2
+  favicon_32_32: /img/siteicon/32.png?v=nf2
+  favicon_16_16: /img/siteicon/16.png?v=nf2
 
 # Open graph meta tags
 # https://developers.facebook.com/docs/sharing/webmasters/
