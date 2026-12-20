@@ -42,22 +42,11 @@ nav#nav
                 path(d="M592 184C545 141 593 60 659.5 92.5L644 113C613 99 589 136 608 162ZM669 99C716 143 667 221 601.5 190L617 169C648 184 672 146 653 121Z")
                 path(fill-rule="evenodd" d="M814 43V195H787V182C758 215 700 193 700 141C700 89 756 68 786.5 100V54ZM728 141A29.25 31.5 0 1 0 786.5 141A29.25 31.5 0 1 0 728 141")
         i.anzhiyufont.anzhiyu-icon-house-chimney
-        //- 移动端显示 1:1 小D 暖珊瑚橙点缀图标
+        //- 移动端保留原有小心心图标
         span.site-heart(aria-hidden="true" title=config.title)
-          svg(viewBox="80 80 864 864" xmlns="http://www.w3.org/2000/svg")
-            g(fill="none" stroke="currentColor")
-              path(stroke-width="34" stroke-linecap="square" d="M787 191L834 143Q796 115 746 115H278A163 163 0 0 0 115 278V746A163 163 0 0 0 278 909H746A163 163 0 0 0 909 746V278Q909 228 885 195L838 242")
-              path(stroke-width="24" d="M246 287C214 326 226 410 269 482C257 539 255 560 214 601C243 671 347 756 512 756S781 671 810 601C769 560 767 539 755 482C798 410 810 326 778 287")
-              path(fill="currentColor" stroke="none" d="M255 265Q310 234 411 313Q512 278 613 313Q714 234 769 265L755 283Q703 264 617 338Q512 298 407 338Q321 264 269 283Z")
-              path(stroke="#E59866" stroke-width="20" d="M282 315Q320 327 359 364Q319 397 294 441")
-              path(stroke-width="20" d="M742 315Q704 327 665 364Q705 397 730 441")
-              g(stroke-width="20")
-                path(d="M408 421C418 402 442 409 457 429C477 458 449 457 425 447Q401 437 408 421Z")
-                path(transform="translate(1024) scale(-1 1)" d="M408 421C418 402 442 409 457 429C477 458 449 457 425 447Q401 437 408 421Z")
-                ellipse(cx="430" cy="521" rx="25.5" ry="33.5")
-                path(d="M567 533C584 506 618 505 635 531M512 631L482 601Q471 586 491 585Q512 584 533 585Q553 586 542 601ZM512 631V652M450 653C467 673 496 673 512 653C528 673 557 673 574 653")
-              path(stroke-width="20" d="M305 701C267 611 321 561 368 557C379 556 384 564 377 572C324 636 352 715 423 745")
-              path(transform="translate(1024) scale(-1 1)" stroke-width="20" d="M305 701C267 611 321 561 368 557C379 556 384 564 377 572C324 636 352 715 423 745")
+          svg(viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg")
+            path(d="M0 0H24V24H0z" fill="none")
+            path(d="M16.5 3C19.538 3 22 5.5 22 9c0 7-7.5 11-10 12.5C9.5 20 2 16 2 9c0-3.5 2.5-6 5.5-6C9.36 3 11 4 12 5c1-1 2.64-2 4.5-2z")
       if (theme.nav.clock)
         !=partial('includes/anzhiyu/clock', {}, {cache: true})
 
