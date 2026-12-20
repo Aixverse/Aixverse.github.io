@@ -916,8 +916,10 @@
   color: var(--anzhiyu-fontcolor, #f5f5f7);
 }
 #nav #site-name .site-heart svg {
-  width: 22px;
-  height: 22px;
-  fill: none !important;
-  color: var(--anzhiyu-fontcolor, #f5f5f7);
+  width: 17px;
+  height: 17px;
+  fill: #ff6e6e !important;
+}
+[data-theme="dark"] #nav #site-name .site-heart svg {
+  fill: #ff8a8a !important;
 }
