@@ -21,6 +21,16 @@
         a.darkmode_switchbutton.menu-child(href='javascript:void(0);' title=_p("aside.display_mode"))
           i.anzhiyufont.anzhiyu-icon-circle-half-stroke
           span=_p("aside.display_mode")
+      #sidebar-music-card
+        .smc-top
+          .smc-info
+            span.smc-badge 音乐
+            span#smc-title.smc-title 点击播放音乐
+          button#smc-fab-toggle.smc-fab-toggle(type="button" title="显示或隐藏左下角悬浮球") 悬浮球
+        .smc-controls
+          button#smc-prev.smc-btn(type="button" aria-label="上一首") ⏮
+          button#smc-play.smc-btn.smc-play(type="button" aria-label="播放 / 暂停") ▶ 播放
+          button#smc-next.smc-btn(type="button" aria-label="下一首") ⏭
     if theme.sidebar && theme.sidebar.nav_menu_project
       .back-menu-list-groups
         each group in theme.nav.menu

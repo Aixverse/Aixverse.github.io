@@ -46,6 +46,88 @@
             })
           });
           el.aplayer = ap;
+          var fab = document.getElementById('mobile-music-fab');
+          var fabBtn = document.getElementById('mobile-music-toggle');
+          var fabNext = document.getElementById('mobile-music-next');
+          var smcCard = document.getElementById('sidebar-music-card');
+          var smcTitle = document.getElementById('smc-title');
+          var smcPlay = document.getElementById('smc-play');
+          var smcPrev = document.getElementById('smc-prev');
+          var smcNext = document.getElementById('smc-next');
+          var smcFabToggle = document.getElementById('smc-fab-toggle');
+          var FAB_KEY = 'corvod_mobile_music_fab_hidden';
+          function applyFabVisibility() {
+            var hidden = localStorage.getItem(FAB_KEY) === '1';
+            document.body.classList.toggle('hide-mobile-music-fab', hidden);
+            if (smcFabToggle) {
+              smcFabToggle.classList.toggle('is-off', hidden);
+              smcFabToggle.textContent = hidden ? '悬浮球：关' : '悬浮球：开';
+            }
+          }
+          function syncFab() {
+            var playing = !!(ap && ap.audio && !ap.audio.paused);
+            var cur = ap && ap.list && ap.list.audios && ap.list.audios[ap.list.index];
+            if (fab) fab.classList.toggle('is-playing', playing);
+            if (fabBtn) fabBtn.setAttribute('aria-label', playing ? '暂停音乐' : '播放音乐');
+            if (smcCard) smcCard.classList.toggle('is-playing', playing);
+            if (smcTitle && cur) smcTitle.textContent = cur.name + (cur.artist ? ' · ' + cur.artist : '');
+            if (smcPlay) smcPlay.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+          }
+          ap.on('play', syncFab);
+          ap.on('pause', syncFab);
+          ap.on('ended', syncFab);
+          ap.on('listswitch', function () { setTimeout(syncFab, 30); });
+          if (fabBtn && !fabBtn.dataset.bound) {
+            fabBtn.dataset.bound = '1';
+            fabBtn.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              ap.toggle();
+            });
+          }
+          if (fabNext && !fabNext.dataset.bound) {
+            fabNext.dataset.bound = '1';
+            fabNext.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              ap.skipForward();
+              if (ap.audio.paused) ap.play();
+            });
+          }
+          if (smcPlay && !smcPlay.dataset.bound) {
+            smcPlay.dataset.bound = '1';
+            smcPlay.addEventListener('click', function (e) {
+              e.preventDefault();
+              ap.toggle();
+            });
+          }
+          if (smcPrev && !smcPrev.dataset.bound) {
+            smcPrev.dataset.bound = '1';
+            smcPrev.addEventListener('click', function (e) {
+              e.preventDefault();
+              ap.skipBack();
+              if (ap.audio.paused) ap.play();
+            });
+          }
+          if (smcNext && !smcNext.dataset.bound) {
+            smcNext.dataset.bound = '1';
+            smcNext.addEventListener('click', function (e) {
+              e.preventDefault();
+              ap.skipForward();
+              if (ap.audio.paused) ap.play();
+            });
+          }
+          if (smcFabToggle && !smcFabToggle.dataset.bound) {
+            smcFabToggle.dataset.bound = '1';
+            smcFabToggle.addEventListener('click', function (e) {
+              e.preventDefault();
+              var nextHidden = localStorage.getItem(FAB_KEY) !== '1';
+              localStorage.setItem(FAB_KEY, nextHidden ? '1' : '0');
+              applyFabVisibility();
+            });
+          }
+          applyFabVisibility();
+          syncFab();
         }
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', mountLocalAPlayer);
@@ -56,3 +138,13 @@
       })();
   else
     meting-js(id=nav_music_id server=nav_music_server type="playlist" mutex="true" preload="none" theme="var(--anzhiyu-main)" data-lrctype="0" order="random" volume=nav_music_volume)
+
+#mobile-music-fab(aria-label="移动端音乐播放")
+  button#mobile-music-toggle(type="button" aria-label="播放音乐" title="播放 / 暂停")
+    svg.mm-disc(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+      circle(cx="12" cy="12" r="9")
+      circle(cx="12" cy="12" r="2.6" fill="currentColor" stroke="none")
+      path(d="M12 6a6 6 0 0 1 6 6")
+  button#mobile-music-next(type="button" aria-label="下一首" title="下一首")
+    svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
+      path(d="M6 6l8.5 6L6 18V6zm10 0h2v12h-2V6z")
