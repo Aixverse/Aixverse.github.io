@@ -1,0 +1,111 @@
+{
+  "profile": {
+    "name": "Corvod 实验室",
+    "bio": "Jackson｜关注 AI、产品开发与 Crypto 技术",
+    "tagline": "实测工具，记录开发，只分享真能用上的方法和踩过的坑。",
+    "footer": "© Corvod 实验室",
+    "avatarMode": "logo",
+    "avatarUrl": "/links/assets/corvod-xiaod.svg",
+    "customAvatarUrl": ""
+  },
+  "seo": {
+    "title": "Corvod 实验室 · Links",
+    "description": "Jackson｜关注 AI、产品开发与 Crypto 技术。实测工具，记录开发，只分享真能用上的方法和踩过的坑。",
+    "url": "https://blog.corvod.com/links/",
+    "ogImage": "https://blog.corvod.com/img/weixin-qr-corvod.jpg"
+  },
+  "appearance": {
+    "bgMode": "navy",
+    "bgColor": "#070D1A",
+    "bgGradient": "linear-gradient(150deg, #060B17 0%, #0B162C 52%, #081224 100%)",
+    "bgImage": "",
+    "bgOverlay": 0.62,
+    "bgBlur": 0,
+    "accent": "#06B6D4",
+    "showGrid": true
+  },
+  "links": [
+    {
+      "id": "blog",
+      "title": "博客",
+      "desc": "AI 工具实测与 Crypto 笔记",
+      "url": "https://blog.corvod.com",
+      "icon": "blog",
+      "type": "link",
+      "enabled": true
+    },
+    {
+      "id": "zhihu",
+      "title": "知乎",
+      "desc": "AI、产品开发与 Crypto 技术观察",
+      "url": "https://www.zhihu.com/people/cfc80817fb247419911ed806e8757535",
+      "icon": "zhihu",
+      "type": "link",
+      "enabled": true
+    },
+    {
+      "id": "site",
+      "title": "个人网站",
+      "desc": "corvod.com",
+      "url": "https://corvod.com",
+      "icon": "globe",
+      "type": "link",
+      "enabled": true
+    },
+    {
+      "id": "nav",
+      "title": "网站导航",
+      "desc": "Web3 DApp 与 AI 工具导航",
+      "url": "https://daohang.corvod.com",
+      "icon": "compass",
+      "type": "link",
+      "enabled": true
+    },
+    {
+      "id": "wechat",
+      "title": "公众号",
+      "desc": "Corvod 实验室",
+      "url": "",
+      "icon": "wechat",
+      "type": "wechat",
+      "qrImage": "/img/weixin-qr-corvod.jpg?v=crop2",
+      "copyText": "Corvod 实验室",
+      "qrHint": "微信扫码或长按识别关注公众号",
+      "enabled": true
+    }
+  ],
+  "socials": [
+    {
+      "id": "email",
+      "label": "Email",
+      "icon": "mail",
+      "url": "mailto:hi@corvod.com",
+      "copyText": "hi@corvod.com",
+      "enabled": true
+    },
+    {
+      "id": "telegram",
+      "label": "Telegram",
+      "icon": "telegram",
+      "url": "https://t.me/Jackson_Chenyi",
+      "copyText": "",
+      "enabled": true
+    },
+    {
+      "id": "xhs",
+      "label": "小红书",
+      "icon": "xhs",
+      "url": "https://xhslink.com/o/Its06dEGXG",
+      "copyText": "",
+      "enabled": true
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "icon": "x",
+      "url": "https://x.com/corvod_jackson",
+      "copyText": "",
+      "enabled": true
+    }
+  ]
+}
