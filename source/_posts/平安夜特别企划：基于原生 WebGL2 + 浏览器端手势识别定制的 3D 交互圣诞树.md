@@ -1,11 +1,11 @@
 ---
 title: 平安夜特别企划：基于原生 WebGL2 + 浏览器端手势识别定制的 3D 交互圣诞树
 date: "2026-12-24 20:25:02"
-updated: "2026-12-24 20:25:02"
+updated: "2026-12-24 20:25:42"
 cover: /img/202612/1798114874845-s9wb.png
 ---
 
-> **在线免费体验**：[https://christmas.corvod.com/](https://christmas.corvod.com/)（免下载，支持电脑与手机浏览器，纯端侧手势识别不上传任何摄像头画面）
+> **在线免费体验**：[https://shengdanshu.corvod.com/](https://christmas.corvod.com/)（免下载，支持电脑与手机浏览器，纯端侧手势识别不上传任何摄像头画面）
 
 > **开源致谢**：本项目基于开源仓库 [Octy-10/xmas](https://github.com/Octy-10/xmas) 二次定制与部署
 
