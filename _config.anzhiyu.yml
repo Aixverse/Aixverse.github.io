@@ -441,22 +441,7 @@ footer:
   # https://img.shields.io/badge/CDN-jsDelivr-orange?style=flat&logo=jsDelivr
   bdageitem:
     enable: false
-    list:
-      - link: https://hexo.io/ #徽标指向网站链接
-        shields: https://npm.elemecdn.com/anzhiyu-blog@2.1.5/img/badge/Frame-Hexo.svg #徽标API
-        message: 博客框架为Hexo_v5.4.0 #徽标提示语
-      - link: https://hexo.anheyu.com/
-        shields: https://npm.elemecdn.com/anzhiyu-theme-static@1.0.9/img/Theme-AnZhiYu-2E67D3.svg
-        message: 本站使用AnZhiYu主题
-      # - link: https://www.dogecloud.com/
-      #   shields: https://npm.elemecdn.com/anzhiyu-blog@2.2.0/img/badge/CDN-多吉云-3693F3.svg
-      #   message: 本站使用多吉云为静态资源提供CDN加速
-      # - link: https://github.com/
-      #   shields: https://npm.elemecdn.com/anzhiyu-blog@2.1.5/img/badge/Source-Github.svg
-      #   message: 本站项目由Github托管
-      # - link: http://creativecommons.org/licenses/by-nc-sa/4.0/
-      #   shields: https://npm.elemecdn.com/anzhiyu-blog@2.2.0/img/badge/Copyright-BY-NC-SA.svg
-      #   message: 本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可
+    list: []
   socialBar:
     enable: true
     centerImg: /img/202612/1798177834225-yooe.jpg
@@ -494,6 +479,20 @@ footer:
             link: /about/
           - title: 公众号
             link: /about/
+          - title: 联系我
+            link: mailto:hi@corvod.com
+      - title: 交互网页
+        links:
+          - title: 圣诞树
+            link: https://shengdanshu.corvod.com/
+          - title: 拆包
+            link: https://jackson.corvod.com/
+      - title: 我的网站
+        links:
+          - title: Corvod 主站
+            link: https://corvod.com
+          - title: 导航网
+            link: https://daohang.corvod.com/
       #   links:
       #     - title: 即刻短文
       #       link: /essay/
