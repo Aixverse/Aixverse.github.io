@@ -1102,3 +1102,10 @@ body.hide-mobile-music-fab #mobile-music-fab {
 [data-theme="dark"] #nav #site-name .site-heart svg {
   fill: #ff8a8a !important;
 }
+#footer_deal .deal_link_img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  border-radius: 3px;
+}
