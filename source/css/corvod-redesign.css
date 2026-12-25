@@ -1109,3 +1109,39 @@ body.hide-mobile-music-fab #mobile-music-fab {
   display: block;
   border-radius: 3px;
 }
+
+/* ==================== 手机端文章长标题自适应高度（防截断、防遮挡元数据） ==================== */
+@media screen and (max-width: 768px) {
+  #page-header.post-bg {
+    height: auto !important;
+    min-height: clamp(240px, 64vw, 300px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+  }
+  #page-header.post-bg #post-info {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 5.2rem 18px 2.8rem !important;
+    z-index: 3 !important;
+  }
+  #page-header.post-bg #post-info .post-title {
+    font-size: clamp(1.25rem, 5.2vw, 1.65rem) !important;
+    line-height: 1.38 !important;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    margin: 10px 0 12px !important;
+  }
+  #page-header.post-bg #post-info #post-meta {
+    margin-top: 4px !important;
+    line-height: 1.75 !important;
+  }
+}
