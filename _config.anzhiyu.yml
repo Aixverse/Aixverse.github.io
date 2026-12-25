@@ -459,9 +459,21 @@ footer:
       #   message: 本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可
   socialBar:
     enable: true
-    centerImg: null
-    left: []
-    right: []
+    centerImg: /img/202612/1798177834225-yooe.jpg
+    left:
+      - title: 小红书
+        link: https://www.xiaohongshu.com/user/profile/632846f20000000023024078
+        icon: /img/202612/1798178332388-ptz8.svg
+      - title: 知乎
+        link: mailto:hi@corvod.com
+        icon: /img/202612/1798178265471-pvqh.svg
+    right:
+      - title: GitHub
+        link: https://github.com/Aixverse
+        icon: /img/202612/1798178141537-3qe9.svg
+      - title: X
+        link: https://x.com/corvod_jackson
+        icon: /img/202612/1798178114440-2mfg.svg
   list:
     enable: true
     randomFriends: 0
@@ -1243,7 +1255,7 @@ inject:
     # 后台生成的样式（双图 + 左上角标志）
     - <link rel="stylesheet" href="/css/admin-custom.css">
     # 博客纯 Bug 修复与细节微调（100% 保留原版布局，不被后台覆写）
-    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261220v4">
+    - <link rel="stylesheet" href="/css/corvod-redesign.css?v=20261225v1">
 
   bottom:
     # 增强版星空：canvas + 本地脚本（替换 CDN 原版，星点更多更大更亮）
