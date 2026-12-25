@@ -441,7 +441,40 @@ footer:
   # https://img.shields.io/badge/CDN-jsDelivr-orange?style=flat&logo=jsDelivr
   bdageitem:
     enable: false
-    list: []
+    list:
+      enable: true
+      randomFriends: 0
+      project:
+        - title: 博客
+          links:
+            - title: 首页
+              link: /
+            - title: 归档
+              link: /archives/
+            - title: 分类
+              link: /categories/
+            - title: 标签
+              link: /tags/
+        - title: 关于
+          links:
+            - title: 关于本人
+              link: /about/
+            - title: 公众号
+              link: /about/
+            - title: 联系我
+              link: mailto:hi@corvod.com
+        - title: 我的网站
+          links:
+            - title: Corvod 主站
+              link: https://corvod.com
+            - title: 导航网
+              link: https://daohang.corvod.com/
+        - title: 交互网页
+          links:
+            - title: 圣诞树
+              link: https://shengdanshu.corvod.com/
+            - title: 拆包
+              link: https://jackson.corvod.com/
   socialBar:
     enable: true
     centerImg: /img/202612/1798177834225-yooe.jpg
