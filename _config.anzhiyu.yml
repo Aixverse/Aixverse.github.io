@@ -1292,10 +1292,10 @@ CDN:
     # instantsearch:
     # docsearch_js:
     # docsearch_css:
-    # pjax:
+    pjax: /vendor/pjax.min.js
     # blueimp_md5:
     # valine:
-    # twikoo:
+    twikoo: /vendor/twikoo.all.min.js
     # waline_js:
     # waline_css:
     # sharejs:
@@ -1307,24 +1307,24 @@ CDN:
     # canvas_ribbon:
     # canvas_fluttering_ribbon:
     # canvas_nest:
-    # lazyload:
-    # instantpage:
+    lazyload: /vendor/lazyload.iife.min.js
+    instantpage: /vendor/instantpage.min.js
     # typed:
     # pangu:
-    # fancybox_css:
-    # fancybox:
+    fancybox_css: /vendor/fancybox.min.css
+    fancybox: /vendor/fancybox.umd.min.js
     # medium_zoom:
-    # snackbar_css:
-    # snackbar:
+    snackbar_css: /vendor/snackbar.min.css
+    snackbar: /vendor/snackbar.min.js
     # activate_power_mode:
     # fireworks:
     # click_heart:
     # ClickShowText:
     # fontawesome:
-    # flickr_justified_gallery_js:
-    # flickr_justified_gallery_css:
-    # aplayer_css:
-    # aplayer_js:
+    flickr_justified_gallery_js: /vendor/fjGallery.min.js
+    flickr_justified_gallery_css: /vendor/fjGallery.min.css
+    aplayer_css: /vendor/APlayer.min.css
+    aplayer_js: /vendor/APlayer.min.js
     # meting_js:
     # meting_api:
     # prismjs_js:
@@ -1338,7 +1338,7 @@ CDN:
     # gsap_js:
     # busuanzi:
     # rightmenu:
-    # waterfall:
+    waterfall: /vendor/waterfall.min.js
     # ali_iconfont_css:
-    # accesskey_js:
+    accesskey_js: /vendor/accesskey.min.js
     # colorthief:
