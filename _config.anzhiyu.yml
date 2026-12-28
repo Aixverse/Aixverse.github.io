@@ -26,6 +26,9 @@ nav:
         - name: 抽卡
           link: https://jackson.corvod.com/
           icon: /img/202612/1797577988549-l44b.svg
+        - name: Agent 游乐园
+          link: https://playground.corvod.com/
+          icon: /img/202612/1798449156581-gqky.jpg
 mourn:
   enable: false
   days: [4-5, 5-12, 7-7, 9-18, 12-13]
